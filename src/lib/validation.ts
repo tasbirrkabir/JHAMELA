@@ -64,8 +64,13 @@ export const reportSubmissionSchema = z.object({
 
   experienceText: z.string().trim().max(MAX_EXPERIENCE_LEN).nullable().optional(),
 
-  // Optional user-submitted link — 100% optional, never required, never inherited from service metadata
-  userLink: z.string().trim().max(500).url().nullable().optional(),
+  // Optional user-submitted link — 100% optional, never required, never inherited from service metadata.
+  // Only http/https schemes allowed — rejects javascript:, data:, vbscript:, file:, etc. (XSS prevention)
+  userLink: z.string().trim().max(500).url().nullable().optional()
+    .refine(
+      (url) => url === null || url === undefined || /^https?:\/\//i.test(url),
+      { message: "Only http/https URLs are allowed" }
+    ),
 
   // anti-abuse
   botToken: z.string().min(1, "Bot verification missing"),
