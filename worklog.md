@@ -388,3 +388,54 @@ Stage Summary:
 - Sparse datasets handled honestly (sparse label, no fake badges).
 - Hero caption completely removed, no empty spacing.
 - 15 automated tests prove the ranking behavior.
+
+---
+Task ID: SP-9
+Agent: Lead (main)
+Task: Final product/UI polish + consistency pass (no new features).
+
+Work Log:
+- Homepage coherence audit (VLM-assisted): identified 5 issues — inconsistent vertical rhythm, hero imbalance, button hierarchy confusion (red report CTA competing with green search), grid alignment drift in trending cards.
+- Fixed hero: tightened vertical rhythm (consistent mt-3/mt-6/mt-7 spacing), rebalanced grid (1.5fr:1fr so headline dominates), reduced brand mark size (h-14→h-12), reduced headline max size (7xl→6xl) so it doesn't overpower, made search button clearly primary (solid green) and report CTA clearly secondary (outline, smaller, px-4 py-2), added proper <label htmlFor> for search input (accessibility), tightened subcopy font sizes.
+- Fixed trending card alignment: TrendingCard + SearchResultCard now use `flex h-full flex-col` with `mt-auto pt-3` on the stats row → report-count pills align at the same horizontal line across all columns regardless of title length.
+- Removed dead code: deleted bangladesh-experience-viz.tsx and hero-visualization.tsx (no longer imported by anything — ParallaxHero/SubtleMotionHero replaced them). Cleaner repo, smaller surface area.
+- Data honesty audit: grep confirmed ZERO hardcoded production counts, ZERO fake arrays, ZERO demo data leaking into production UI. Demo data isolated in prisma/seed-demo.ts with "DEVELOPMENT-ONLY" + "dev-demo" markers.
+- Service intelligence page: verified WHAT/WHERE/HOW MUCH/HOW LONG/VISITS/DALAL/EXPERIENCES all present and clear. Dalal section is prominent (full-width deep-green card) with aggregate language ("X% of reports mentioned an intermediary"). Sufficiency states honest (তথ্য জমছে = emerging).
+- Report flow: verified conversational, fast, 8-step. "Other" manual service + location toggles present. Dalal conditional flow correct (YES → fee/reason/self-service follow-ups; NO → move on; বলতে চাই না → no pressure). Anonymity message clear ("আপনার পরিচয় নয়, আপনার অভিজ্ঞতা গুরুত্বপূর্ণ").
+- Legal pages: verified Privacy (10 sections), Terms (6), Guidelines (6), Moderation Policy (5) all render with TOC + anchor nav + back button + sibling nav. Bilingual. No dead links.
+- Header/Footer: confirmed NO admin/moderation/dashboard/login in public nav. Header = হোম, ঝামেলা কী, language, নিজের ঝামেলা জানান. Footer = about/privacy/terms/guidelines/moderation-policy (all real clickable links).
+- Brand consistency: only jhamela-mark.svg used (favicon, navbar, footer, metadata). No legacy logos. Typography: Atma (display), Hind Siliguri (body), Bricolage Grotesque (latin/numbers).
+
+QA executed (16 scenarios):
+1. ✓ Homepage renders "ঝামেলা জেনে নিন।" with clear hierarchy
+2. ✓ Search input present + functional
+3. ✓ Trending: "এই মুহূর্তে ট্রেন্ডিং" with earned badges
+4. ✓ Service intelligence: "পাসপোর্ট নবায়ন" page with all metrics
+5. ✓ Report flow opens with "আপনার অভিজ্ঞতা জানান"
+6. ✓ "Other" service toggle ("আমার সেবা এখানে নেই") present
+7. ✓ "Other" location toggle ("আমার এলাকা এখানে নেই") present
+8. ✓ Dalal flow: 4 states + conditional follow-ups
+9. ✓ Privacy page: "গোপনীয়তা নীতি" (10 sections)
+10. ✓ Terms page: "ব্যবহারের শর্তাবলী" (6 sections)
+11. ✓ Reporting guidelines: footer link present
+12. ✓ Moderation policy: footer link present
+13. ✓ Language toggle: bn→en works, "Terms of Use" confirmed
+14. ✓ Mobile 390px: no horizontal overflow
+15. ✓ Keyboard: 21 focusable elements, focus moves to first button
+16. ✓ Admin isolation: header has NO admin/moderation link
+
+Build/QA results:
+- tsc: only pre-existing Prisma typing quirks + examples/skills (no src-blocking errors)
+- ESLint: 0 errors, 0 warnings
+- bun test: 15/15 trending tests pass
+- bun run build: SUCCESS (all routes compiled)
+- All endpoints 200
+- No console errors
+
+Stage Summary:
+- Product/UI polish complete. No new features added.
+- Hero: clear primary/secondary button hierarchy, balanced grid, tightened rhythm.
+- Trending cards: bottom-aligned stats across columns.
+- Dead code removed (2 unused viz components).
+- All 16 QA scenarios pass.
+- All LOCKED concepts preserved (hero artwork, trending algorithm, manual Other, legal pages, admin isolation, brand mark, typography).

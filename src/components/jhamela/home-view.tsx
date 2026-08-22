@@ -93,41 +93,41 @@ export function HomeView() {
       <section className="relative overflow-hidden border-b-[3px] border-brutal">
         {/* Diagonal stripe accent banner */}
         <div className="brutal-stripes absolute right-0 top-0 h-2 w-full opacity-90" aria-hidden="true" />
-        <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:pt-16">
-          <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
-            {/* Left: message + search */}
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pt-14">
+          <div className="grid items-center gap-10 lg:grid-cols-[1.5fr_1fr]">
+            {/* Left: message + search — this is the primary information hierarchy */}
             <div>
               {/* Brand mark small */}
-              <div className="mb-4 flex items-center gap-3">
-                
-                <img src="/brand/jhamela-mark.svg" alt="JHAMELA" className="h-14 w-14" />
+              <div className="mb-6 flex items-center gap-3">
+                <img src="/brand/jhamela-mark.svg" alt="JHAMELA" className="h-12 w-12" />
                 <div>
-                  <div className="font-display-bn text-4xl leading-none text-[var(--brand-primary)] sm:text-5xl">
+                  <div className="font-display-bn text-3xl leading-none text-[var(--brand-primary)] sm:text-4xl">
                     {BRAND.nameBn}
                   </div>
-                  <div className="font-latin text-xs uppercase tracking-[0.2em] text-[var(--fg-muted)]">
+                  <div className="font-latin text-[10px] uppercase tracking-[0.2em] text-[var(--fg-muted)]">
                     {BRAND.nameEn} · Bangladesh
                   </div>
                 </div>
               </div>
 
-              {/* Primary positioning */}
-              <h1 className="font-display-bn text-4xl font-bold leading-[1.1] text-[var(--fg-primary)] sm:text-6xl lg:text-7xl">
+              {/* Primary positioning — strongest hierarchy */}
+              <h1 className="font-display-bn text-4xl font-bold leading-[1.1] text-[var(--fg-primary)] sm:text-5xl lg:text-6xl">
                 {t("brand.tagline")}
               </h1>
-              <p className="font-body-bn mt-4 max-w-xl text-base text-[var(--fg-muted)] sm:text-lg">
+              <p className="font-body-bn mt-3 max-w-xl text-base text-[var(--fg-muted)] sm:text-lg">
                 {t("brand.subtagline")}
               </p>
 
-              {/* Search bar — discovery is primary (PRD §8) */}
-              <form onSubmit={onSubmit} className="mt-6">
-                <div className="font-body-bn mb-2 text-sm font-semibold text-[var(--fg-primary)]">
+              {/* Search bar — discovery is the PRIMARY action (PRD §8) */}
+              <form onSubmit={onSubmit} className="mt-7">
+                <label htmlFor="jh-search-input" className="font-body-bn mb-2 block text-sm font-semibold text-[var(--fg-primary)]">
                   {t("search.title")}
-                </div>
+                </label>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <div className="brutal-card-sm flex flex-1 items-center gap-2 bg-[var(--bg-surface)] p-2">
                     <Search className="h-5 w-5 shrink-0 text-[var(--fg-muted)]" />
                     <input
+                      id="jh-search-input"
                       type="text"
                       value={query}
                       onChange={(e) => onQueryChange(e.target.value)}
@@ -149,22 +149,22 @@ export function HomeView() {
                 </div>
               </form>
 
-              {/* CTAs: discovery primary, report secondary */}
+              {/* Secondary CTA: report — clearly secondary (outline style, smaller) */}
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => startReport(null)}
-                  className="brutal-btn flex items-center gap-2 bg-[var(--brand-accent)] px-5 py-3 font-body-bn text-base font-bold text-white"
+                  className="brutal-btn flex items-center gap-2 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 font-body-bn text-sm font-bold text-[var(--fg-primary)]"
                 >
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                   {t("cta.report")}
                 </button>
-                <span className="font-body-bn text-sm text-[var(--fg-muted)]">
+                <span className="font-body-bn text-xs text-[var(--fg-muted)]">
                   {t("brand.promise")}
                 </span>
               </div>
             </div>
 
-            {/* Right: JHAMELA hero artwork with subtle motion + parallax */}
+            {/* Right: JHAMELA hero artwork — supporting visual, not overpowering */}
             <div className="hidden lg:block">
               <div className="brutal-card overflow-hidden">
                 <ParallaxHero />
@@ -276,7 +276,7 @@ function SearchResultCard({ hit, onOpen }: { hit: SearchHitDTO; onOpen: () => vo
   return (
     <button
       onClick={onOpen}
-      className="brutal-card-sm group p-4 text-left transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+      className="brutal-card-sm group flex h-full flex-col p-4 text-left transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -290,7 +290,7 @@ function SearchResultCard({ hit, onOpen }: { hit: SearchHitDTO; onOpen: () => vo
         </span>
       </div>
       {/* Stats */}
-      <div className="mt-3 flex items-center gap-3 text-xs">
+      <div className="mt-auto flex flex-wrap items-center gap-3 pt-3 text-xs">
         <span className="brutal-pill border-2 border-[var(--border-strong)] bg-[var(--bg-canvas)] font-latin">
           {bnCount} {t("search.reports")}
         </span>
@@ -339,7 +339,7 @@ function TrendingCard({ svc, onOpen }: { svc: TrendingService; onOpen: () => voi
   return (
     <button
       onClick={onOpen}
-      className="brutal-card-sm group p-4 text-left transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+      className="brutal-card-sm group flex h-full flex-col p-4 text-left transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -363,8 +363,8 @@ function TrendingCard({ svc, onOpen }: { svc: TrendingService; onOpen: () => voi
         </div>
       )}
 
-      {/* Real counts */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+      {/* Real counts — pinned to bottom for grid alignment */}
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-3 text-xs">
         <span className="brutal-pill border-2 border-[var(--border-strong)] bg-[var(--bg-canvas)] font-latin">
           {bnLifetime} {t("search.reports")}
         </span>
