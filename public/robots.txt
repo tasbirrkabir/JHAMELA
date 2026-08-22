@@ -1,21 +1,56 @@
 # JHAMELA — robots.txt
 # Anonymous public-experience intelligence for Bangladesh.
-# SEO rule (SEO.md §4): only index pages with meaningful community data.
+# GEO: allow public content discovery, block admin/internal/submit endpoints.
 
 User-agent: Googlebot
 Allow: /
+Allow: /llms.txt
 Disallow: /api/admin
 Disallow: /api/reports
 Disallow: /api/bot
+Disallow: /api/hero
 
 User-agent: Bingbot
 Allow: /
+Allow: /llms.txt
 Disallow: /api/admin
 Disallow: /api/reports
 Disallow: /api/bot
+Disallow: /api/hero
 
+# AI crawlers — allow for GEO discovery
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+
+User-agent: Claude-Web
+Allow: /
+Allow: /llms.txt
+
+User-agent: anthropic-ai
+Allow: /
+Allow: /llms.txt
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: Google-Extended
+Allow: /
+Allow: /llms.txt
+
+# All other crawlers
 User-agent: *
 Allow: /
+Allow: /llms.txt
 Disallow: /api/
 
 Sitemap: /sitemap.xml

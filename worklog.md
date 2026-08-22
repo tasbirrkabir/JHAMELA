@@ -849,3 +849,77 @@ FINAL SECURITY VERIFICATION:
 - lint: 0 errors ✓
 - tests: 15/15 pass ✓
 - build: SUCCESS ✓
+
+---
+Task ID: SP-19
+Agent: Lead (main)
+Task: GEO (Generative Engine Optimization) layer implementation.
+
+ARCHITECTURE AUDIT:
+- Routing: single-route SPA on `/` with client-side view states (env constraint: only `/` user-visible)
+- Sitemap: dynamic `src/app/sitemap.ts` — includes services with approved reports
+- Robots: `public/robots.txt` — allows public, disallows admin/API
+- Metadata: `src/app/layout.tsx` — title, description, OG, Twitter, robots
+- Service pages: client-rendered via Zustand view state (not server-rendered)
+- Structured data: NONE existed before
+- Sufficiency: `insufficient` / `emerging` / `meaningful` system in `src/lib/aggregation.ts`
+- Official URLs: `officialInfoUrl` field on Service model (JHAMELA-curated)
+
+GEO IMPLEMENTATION:
+
+1. /llms.txt — created `public/llms.txt`
+   - Concise, machine-readable description of JHAMELA
+   - What JHAMELA is / is NOT
+   - What data may be available
+   - Important source distinction (official vs community)
+   - When JHAMELA may be useful
+   - Trust and methodology
+   - Key resources (real URLs)
+
+2. Structured data (JSON-LD) — created `src/lib/structured-data.ts` + `src/components/jhamela/json-ld.tsx`
+   - Organization schema: name, alternateName, description, url, logo, areaServed: Bangladesh, knowsLanguage
+   - WebSite schema: name, alternateName, url, description, inLanguage, publisher
+   - Dataset schema: name, description, creator, keywords, spatialCoverage, variableMeasured, license
+   - Service page schema: WebPage + Dataset (with real report count + sufficiency)
+   - BreadcrumbList schema for service pages
+   - All injected via <script type="application/ld+json"> in layout head
+
+3. GEO metadata — created `src/lib/geo-metadata.ts`
+   - getHomepageMetadata(): title, description, OG, Twitter, canonical, robots, alternates
+   - getServiceMetadata(): per-service metadata with real report count + sufficiency state
+   - Only indexes service pages with >0 approved reports
+
+4. Sitemap updated — `src/app/sitemap.ts`
+   - Homepage, services with approved reports (query param format), legal pages, llms.txt
+   - Excludes: admin, API, report submission, pending/hidden services
+   - Fixed _count._all → _count.id (Prisma 6 typing)
+
+5. Robots updated — `public/robots.txt`
+   - Allows GPTBot, ChatGPT-User, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Google-Extended
+   - Allows /llms.txt
+   - Disallows /api/admin, /api/reports, /api/bot, /api/hero
+   - Sitemap reference
+
+6. JSON-LD injected into layout — `src/app/layout.tsx`
+   - Organization + WebSite + Dataset schemas in <head>
+
+VERIFICATION:
+- llms.txt: served correctly, machine-readable ✓
+- sitemap.xml: includes services with reports + legal pages + llms.txt, excludes admin ✓
+- robots.txt: allows AI crawlers (GPTBot, ClaudeBot, PerplexityBot, etc.), blocks admin ✓
+- JSON-LD: 3 schemas (Organization, WebSite, Dataset) on homepage ✓
+- No fake data: all counts from real DB ✓
+- No admin URLs in sitemap: 0 admin entries ✓
+- Mobile 390px: no overflow ✓
+- tsc: 0 errors ✓
+- lint: 0 errors ✓
+- tests: 15/15 pass ✓
+- build: SUCCESS ✓
+
+NOT IMPLEMENTED (and why):
+- Question-answer pages (/jante-chai/[slug]): current SPA architecture (env constraint: only `/` route) makes server-rendered question pages infeasible without architectural changes. The sitemap + llms.txt + structured data make JHAMELA's content semantically discoverable instead.
+- Server-rendered service pages: same env constraint. Service pages are client-rendered via Zustand. The GEO layer works around this with `?service=` query params in the sitemap + structured data.
+- FAQPage schema: would require real user questions with data-backed answers. Not mass-generated to avoid thin pages.
+
+CAN THIS GUARANTEE CHATGPT, CLAUDE, OR GEMINI WILL MENTION JHAMELA?
+NO. GEO improves discoverability and retrieval readiness, but individual AI model responses, training, browsing, retrieval systems, ranking, and citation decisions remain outside JHAMELA's control.

@@ -4,6 +4,8 @@ import "./globals.css";
 import { LocaleProvider } from "@/components/locale-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SmoothScrollProvider } from "@/components/jhamela/smooth-scroll-provider";
+import { JsonLd } from "@/components/jhamela/json-ld";
+import { getHomepageJsonLd } from "@/lib/geo-metadata";
 import { Toaster } from "@/components/ui/toaster";
 
 // Local font files per DESIGN_SYSTEM.md (Atma, Hind Siliguri, Bricolage Grotesque).
@@ -101,6 +103,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="bn" suppressHydrationWarning>
+      <head>
+        {/* GEO: JSON-LD structured data for AI systems and search engines */}
+        <JsonLd data={getHomepageJsonLd()} />
+      </head>
       <body
         className={`${atma.variable} ${hindSiliguri.variable} ${bricolage.variable} antialiased`}
       >
