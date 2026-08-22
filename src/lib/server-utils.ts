@@ -80,8 +80,8 @@ export function toLocationDTO(l: Location): {
 export function toReportDTO(
   r: Report & { service?: Service | null; location?: Location | null }
 ): {
-  id: string; serviceId: string; serviceSlug: string; serviceNameBn: string; serviceNameEn: string;
-  locationId: string; locationLabelBn: string; locationLabelEn: string;
+  id: string; serviceId: string | null; serviceSlug: string; serviceNameBn: string; serviceNameEn: string;
+  locationId: string | null; locationLabelBn: string; locationLabelEn: string;
   totalCost: number | null; extraCost: number | null; timeTakenDays: number | null;
   visitCount: number | null; intermediaryStatus: string; intermediaryFee: number | null;
   hassleRating: number; experienceText: string | null; evidenceAttached: boolean;

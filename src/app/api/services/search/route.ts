@@ -96,12 +96,15 @@ export async function GET(req: NextRequest) {
 
   // Hydrate report counts + aggregates (only approved reports)
   const serviceIds = ranked.map((r) => r.service.id);
-  const reportCounts = await db.report.groupBy({
+  const reportCountsRaw = await db.report.groupBy({
     by: ["serviceId"],
-    where: { serviceId: { in: serviceIds }, moderationStatus: "approved" },
-    _count: { _all: true },
+    where: { serviceId: { in: serviceIds, not: null }, moderationStatus: "approved" },
+    _count: { id: true },
   });
-  const countMap = new Map(reportCounts.map((r) => [r.serviceId, r._count._all]));
+  const reportCounts = reportCountsRaw.filter(
+    (r): r is typeof r & { serviceId: string } => r.serviceId !== null
+  );
+  const countMap = new Map(reportCounts.map((r) => [r.serviceId, r._count.id]));
 
   const results = await Promise.all(
     ranked.map(async (r) => {
@@ -127,13 +130,17 @@ export async function GET(req: NextRequest) {
 
   // Popular fallback: if no matches, return popular services (those with most reports)
   if (results.length === 0) {
-    const popular = await db.report.groupBy({
+    const popularRaw = await db.report.groupBy({
       by: ["serviceId"],
-      where: { moderationStatus: "approved" },
-      _count: { _all: true },
-      orderBy: { _count: { _all: "desc" } },
+      where: { moderationStatus: "approved", serviceId: { not: null } },
+      _count: { id: true },
+      orderBy: { _count: { id: "desc" } },
       take: 6,
     });
+    // Narrow away null serviceId
+    const popular = popularRaw.filter(
+      (p): p is typeof p & { serviceId: string } => p.serviceId !== null
+    );
     const popularServices = await db.service.findMany({
       where: { id: { in: popular.map((p) => p.serviceId) } },
       include: { category: true },
@@ -149,7 +156,8 @@ export async function GET(req: NextRequest) {
           take: 500,
         });
         const agg = computeAggregate(reports);
-        const count = popular.find((p) => p.serviceId === s.id)?._count._all ?? 0;
+        const matched = popular.find((p) => p.serviceId === s.id);
+        const count = matched ? matched._count.id : 0;
         return {
           service: toServiceDTO(s),
           reportCount: count,

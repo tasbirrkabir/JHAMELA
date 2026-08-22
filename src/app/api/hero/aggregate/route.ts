@@ -19,7 +19,7 @@ export interface HeroAggregate {
   byService: HeroCluster[];
   byLocation: HeroCluster[];
   intermediaryRate: number | null; // 0..1 among determinate reports
-  lastUpdated: string; // ISO timestamp of most recent approved report
+  lastUpdated: string | null; // ISO timestamp of most recent approved report, or null if none
   computedAt: string;  // ISO — when this aggregate was computed
 }
 
@@ -35,13 +35,17 @@ export async function GET(req: NextRequest) {
 
   // By service (only services with ≥1 approved report — no empty clusters)
   // Filter out null serviceId (reports with "Other" manual service entry)
-  const byServiceGroups = await db.report.groupBy({
+  const byServiceGroupsRaw = await db.report.groupBy({
     by: ["serviceId"],
     where: { moderationStatus: "approved", serviceId: { not: null } },
     _count: { id: true },
     orderBy: { _count: { id: "desc" } },
   });
-  const serviceIds = byServiceGroups.map((g) => g.serviceId).filter((id): id is string => id !== null);
+  // Narrow away null serviceId (schema is nullable, but the where-clause guarantees non-null here)
+  const byServiceGroups = byServiceGroupsRaw.filter(
+    (g): g is typeof g & { serviceId: string } => g.serviceId !== null
+  );
+  const serviceIds = byServiceGroups.map((g) => g.serviceId);
   const services = serviceIds.length > 0
     ? await db.service.findMany({ where: { id: { in: serviceIds } }, select: { id: true, slug: true, nameBn: true, nameEn: true } })
     : [];
@@ -55,20 +59,22 @@ export async function GET(req: NextRequest) {
     .filter((x): x is HeroCluster => x !== null);
 
   // By location
-  const byLocationGroups = await db.report.groupBy({
+  const byLocationGroupsRaw = await db.report.groupBy({
     by: ["locationId"],
     where: { moderationStatus: "approved", locationId: { not: null } },
     _count: { id: true },
     orderBy: { _count: { id: "desc" } },
   });
-  const locationIds = byLocationGroups.map((g) => g.locationId).filter((id): id is string => id !== null);
+  const byLocationGroups = byLocationGroupsRaw.filter(
+    (g): g is typeof g & { locationId: string } => g.locationId !== null
+  );
+  const locationIds = byLocationGroups.map((g) => g.locationId);
   const locations = locationIds.length > 0
     ? await db.location.findMany({ where: { id: { in: locationIds } }, select: { id: true, slug: true, district: true, districtBn: true, division: true, divisionBn: true } })
     : [];
   const locationMap = new Map(locations.map((l) => [l.id, l]));
   const byLocation: HeroCluster[] = byLocationGroups
     .map((g) => {
-      if (!g.locationId) return null;
       const l = locationMap.get(g.locationId);
       if (!l) return null;
       return {

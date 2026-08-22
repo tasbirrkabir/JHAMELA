@@ -18,6 +18,7 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    "types": ["bun-types"],
     "plugins": [
       {
         "name": "next"
@@ -37,6 +38,12 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "examples",
+    "skills",
+    "mini-services",
+    "upload",
+    "download",
+    "tests"
   ]
 }

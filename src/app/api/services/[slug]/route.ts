@@ -23,10 +23,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
   if (!service) return errorResponse("NOT_FOUND", "Service not found.", undefined, 404);
 
   // Location (optional)
-  let location = null;
+  let location: { id: string; slug: string; district: string; districtBn: string; division: string; divisionBn: string } | null = null;
   if (locationSlug && locationSlug !== "all") {
-    location = await db.location.findUnique({ where: { slug: locationSlug } });
-    if (!location) return errorResponse("NOT_FOUND", "Location not found.", undefined, 404);
+    const found = await db.location.findUnique({ where: { slug: locationSlug } });
+    if (!found) return errorResponse("NOT_FOUND", "Location not found.", undefined, 404);
+    location = found;
   }
 
   // Eligible reports: approved, within scope (service + optional location)
@@ -77,11 +78,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
 
   // Locations that have reports for this service (for the location selector)
   const locationsWithReports = await db.report.findMany({
-    where: { serviceId: service.id, moderationStatus: "approved" },
+    where: { serviceId: service.id, moderationStatus: "approved", locationId: { not: null } },
     select: { locationId: true },
     distinct: ["locationId"],
   });
-  const locationIds = [...new Set(locationsWithReports.map((r) => r.locationId))];
+  // Narrow away null locationId (schema nullable; filtered by where-clause)
+  const locationIds = [
+    ...new Set(
+      locationsWithReports
+        .map((r) => r.locationId)
+        .filter((id): id is string => id !== null)
+    ),
+  ];
   const availableLocations = await db.location.findMany({
     where: { id: { in: locationIds } },
     orderBy: { division: "asc" },

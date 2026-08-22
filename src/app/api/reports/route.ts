@@ -45,15 +45,17 @@ export async function POST(req: NextRequest) {
   }
 
   // Validate service + location existence (only when canonical mode used)
-  let service = null;
-  let location = null;
+  let service: { id: string } | null = null;
+  let location: { id: string } | null = null;
   if (data.serviceType === "canonical" && data.serviceId) {
-    service = await db.service.findUnique({ where: { id: data.serviceId } });
-    if (!service) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
+    const found = await db.service.findUnique({ where: { id: data.serviceId }, select: { id: true } });
+    if (!found) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
+    service = found;
   }
   if (data.locationType === "canonical" && data.locationId) {
-    location = await db.location.findUnique({ where: { id: data.locationId } });
-    if (!location) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
+    const found = await db.location.findUnique({ where: { id: data.locationId }, select: { id: true } });
+    if (!found) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
+    location = found;
   }
 
   // Idempotency: if same key already used, return existing status
@@ -71,9 +73,12 @@ export async function POST(req: NextRequest) {
   const hash = dedupHash({
     serviceId: data.serviceType === "canonical" ? (data.serviceId ?? "") : `other:${(data.serviceText ?? "").toLowerCase()}`,
     locationId: data.locationType === "canonical" ? (data.locationId ?? "") : `other:${(data.locationText ?? "").toLowerCase()}`,
-    totalCost: data.totalCost, timeTakenDays: data.timeTakenDays,
-    visitCount: data.visitCount, intermediaryStatus: data.intermediaryStatus,
-    hassleRating: data.hassleRating, experienceText: data.experienceText ?? null,
+    totalCost: data.totalCost ?? null,
+    timeTakenDays: data.timeTakenDays ?? null,
+    visitCount: data.visitCount ?? null,
+    intermediaryStatus: data.intermediaryStatus,
+    hassleRating: data.hassleRating,
+    experienceText: data.experienceText ?? null,
   });
 
   const recentWindow = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -102,9 +107,11 @@ export async function POST(req: NextRequest) {
   // Risk assessment + content redaction (also redact manual service/location text)
   const risk = assessRisk({
     experienceText: data.experienceText ?? null,
-    totalCost: data.totalCost, extraCost: data.extraCost,
+    totalCost: data.totalCost ?? null,
+    extraCost: data.extraCost ?? null,
     intermediaryFee: data.intermediaryFee ?? null,
-    timeTakenDays: data.timeTakenDays, visitCount: data.visitCount,
+    timeTakenDays: data.timeTakenDays ?? null,
+    visitCount: data.visitCount ?? null,
   });
 
   // Redact manual service/location text through the same PII pipeline

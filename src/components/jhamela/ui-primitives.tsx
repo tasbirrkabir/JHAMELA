@@ -1,7 +1,9 @@
 "use client";
 
+import * as React from "react";
 import type { SufficiencyState } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/locale-provider";
 
 // Format BDT amount for display
 export function formatBdt(amount: number | null, locale: "bn" | "en"): string {
@@ -49,12 +51,10 @@ export function relativeTime(
   return t("card.relativeTime.months", { n: locale === "bn" ? toBnDigits(months) : months });
 }
 
-export { SufficiencyBadge, StatCard, HassleLevel };
-
 // ---------------------------------------------------------------------------
 // Sufficiency badge
 // ---------------------------------------------------------------------------
-import { useLocale } from "@/components/locale-provider";
+// (useLocale imported at top of file)
 
 export function SufficiencyBadge({ state, className }: { state: SufficiencyState; className?: string }) {
   const { t } = useLocale();
@@ -82,7 +82,7 @@ export function StatCard({
 }: {
   label: string;
   value: string;
-  sublabel?: string;
+  sublabel?: React.ReactNode;
   accent?: boolean;
 }) {
   return (
