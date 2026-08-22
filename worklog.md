@@ -222,3 +222,42 @@ Stage Summary:
 - Fully data-driven — zero hardcoded fake numbers. Zero-data and error states are truthful.
 - Privacy preserved — only aggregate approved data consumed, no individual report/identity exposed.
 - Performance: SVG-based (not DOM-heavy), 45s polling paused when tab hidden, cleanup on unmount.
+
+---
+Task ID: SP-5
+Agent: Lead (main)
+Task: Use supplied hero panel image as exact static base + add animation/data overlay only.
+
+Work Log:
+- Installed the supplied approved hero panel image as static base: public/brand/hero-panel-base.png (500x469 PNG, untouched).
+- Rebuilt HeroVisualization to use the image as Layer 1 (exact static base) + a transparent SVG overlay as Layer 2.
+- Pixel-analyzed the image to find exact coordinates: card bg #0B3F32, baked-in count number at x62-144/y391-407, top status at x18-218/y12-34, left scattered figures at x37-179/y100-349, Bangladesh crowd center at (281,225).
+- Overlay layer (transparent SVG, viewBox 0 0 500 469):
+  1. Dynamic count: covers the baked-in "2,803+" with a card-green rect, renders the REAL approved count (e.g. "২৬টি") in red Bricolage Grotesque + "অনুমোদিত অভিজ্ঞতা" label in Hind Siliguri. Truthful — bound to /api/hero/aggregate totalApproved.
+  2. Dynamic status badge: covers baked-in top status, renders a pulsing dot + "লাইভ তথ্য" (live) / "তথ্য জমা হচ্ছে" (empty) / "তথ্য পাওয়া যাচ্ছে না" (error) / "লোড হচ্ছে" (loading). Never fakes live when API fails.
+  3. EnteringFigures: 6 small red figures animate from the left scattered region along curved paths toward the crowd center (~3s staggered formation). On delta (new approved reports), up to 4 new figures enter (~700-1200ms). GPU-friendly CSS keyframes (transform/opacity only).
+  4. CrowdBreathing: very subtle opacity pulse over the crowd region (5s ease-in-out, max 9% opacity, screen blend) — makes the crowd feel alive without distraction.
+- prefers-reduced-motion: static image + dynamic text only (no EnteringFigures, no CrowdBreathing). The real count still updates as text.
+- Accessible: sr-only live region announces the count for screen readers. The visual is never the only source of info.
+- Removed the old BangladeshExperienceViz-generated SVG crowd (which redesigned the visual). Now using the supplied image as-is.
+- Home-view integration unchanged: <HeroVisualization /> renders in the right hero column (lg:block).
+
+Verification (agent-browser + VLM + curl):
+- Base image loads (200), renders full-fidelity in the hero card ✓
+- VLM confirms: "the base visual is the same image — the dark green card, red Bangladesh crowd, scattered red figures, dashed paths are identical" ✓
+- Dynamic count matches real API: API=26, displayed="২৬টি" ✓
+- Count updates on new approved reports: approved a report → 25→26 on next fetch ✓
+- Entering figures animation: 6 animated groups on load, fades into crowd after ~3s ✓
+- Live status badge: "লাইভ তথ্য" with pulsing green dot ✓
+- Error/empty/loading states coded truthfully ✓
+- ESLint: 0 errors 0 warnings ✓
+- All endpoints 200 ✓
+
+Stage Summary:
+- The hero uses the EXACT supplied image as the static base (untouched).
+- Only MOTION and REAL-TIME DATA BEHAVIOR are added on top (transparent overlay).
+- At rest, the hero looks identical to the supplied image.
+- Animation: entering figures (~3s formation), subtle crowd breathing, delta on new reports.
+- Data: real approved count from /api/hero/aggregate, bilingual numerals, truthful status.
+- Accessibility: reduced-motion static fallback, sr-only live region.
+- The crowd is a VISUAL REPRESENTATION of the dataset (not 1 figure = 1 report); the numeric count is always truthful.
