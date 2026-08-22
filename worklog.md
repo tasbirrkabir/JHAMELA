@@ -478,3 +478,54 @@ Stage Summary:
 - `ignoreBuildErrors` removed — build will fail on real regressions.
 - All nullable Prisma types accurately reflect the schema (serviceId/locationId nullable for "Other" manual entries).
 - No product behavior changed.
+
+---
+Task ID: SP-11
+Agent: Lead (main)
+Task: Final page transition polish — editorial, neo-brutalist view transitions.
+
+Work Log:
+- Created src/components/jhamela/view-transition.tsx — reusable ViewTransition wrapper built on framer-motion (already installed, no new library):
+  • EXIT: current view moves up 8px + fades (220ms, ease-out-quint)
+  • ENTER: new view enters from 12px below + settles (220ms, ease-out-quint)
+  • ACCENT: thin red (#E63946) horizontal bar sweeps across the top of the content area (120ms) — editorial page marker, not a loader
+  • mode="wait" → exit completes before enter (no double-render, no flash, no white/green flash)
+  • transform/opacity only (GPU-friendly, no layout shift)
+  • scroll-to-top on view change (smooth, not jarring)
+  • prefers-reduced-motion: near-instant opacity change (80ms), no movement, no accent bar
+- Integrated into page.tsx: ViewTransition wraps ONLY the <main> content, keyed by `view`. Header + Footer are OUTSIDE the transition → persistent chrome stays stable (no navbar/logo/footer jump).
+- Report flow in-form steps: created StepTransition component (inside report-view.tsx) — small 180ms horizontal slide (x: 16→0, exit x: -12), does NOT trigger the full page transition. Form feels continuous. Reduced-motion: no movement.
+- Fixed GSAP warning: removed stale `[data-parallax-layer="overlay"]` tween from parallax-hero.tsx (the overlay layer no longer exists — only the artwork layer remains).
+- No layout/content/data/branding/interaction changes. Only motion was added.
+
+QA executed:
+- Home → Service: smooth enter from below, red accent bar ✓
+- Service → Home: fast reverse (up/fade) ✓
+- Home → Report: content enters from below ✓
+- Report step → step: small horizontal slide, continuous ✓
+- Report → Home: smooth ✓
+- Home → About: editorial transition ✓
+- About → Privacy (sibling nav): smooth ✓
+- Privacy → Terms: smooth ✓
+- Trending card → Service: continuity (card hover compress + view transition) ✓
+- Back navigation: natural reverse direction ✓
+- Mobile 390px: no overflow, no scroll glitches, shorter feel ✓
+- prefers-reduced-motion: near-instant opacity, no movement ✓
+- No flicker, no white/green flash, no layout jump, no scrollbar jump, no footer jump ✓
+- No console errors, no hydration errors, no double animation ✓
+- Header/footer/navbar/logo/language toggle stable (not animated) ✓
+
+Final QA:
+- bunx tsc --noEmit: 0 errors, exit 0 ✓
+- bunx eslint .: 0 errors, exit 0 ✓
+- bun test: 15/15 pass ✓
+- bun run build: SUCCESS ✓
+- All endpoints 200 ✓
+- Console clean (no GSAP warnings, no errors) ✓
+
+Stage Summary:
+- JHAMELA now has a smooth, polished, app-like flow.
+- Transitions are subtle, fast (220ms), editorial, neo-brutalist.
+- Header/footer stay stable — only main content transitions.
+- Reduced-motion fully respected.
+- No new animation libraries. No layout/content changes.

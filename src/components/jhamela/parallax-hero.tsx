@@ -27,20 +27,9 @@ export function ParallaxHero() {
     const layers = layersRef.current;
     const ctx = gsap.context(() => {
       // Subtle parallax: artwork layer moves up slower than scroll, creating depth
-      // Layer 1 (artwork): yPercent 12 (slowest)
-      // Layer 2 (motion overlay): yPercent 6 (slightly faster, parallax separation)
+      // Artwork layer parallax: moves up slightly slower than scroll for depth.
       gsap.to('[data-parallax-layer="artwork"]', {
         yPercent: 12,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.5,
-        },
-      });
-      gsap.to('[data-parallax-layer="overlay"]', {
-        yPercent: 6,
         ease: "none",
         scrollTrigger: {
           trigger: containerRef.current,

@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { fetchBotToken } from "@/lib/pow-client";
+import { usePrefersReducedMotion } from "@/components/jhamela/hero-data-provider";
 import type { IntermediaryStatus, SelfServicePossible } from "@/lib/types";
 import { INTERMEDIARY_STATUSES, SELF_SERVICE_OPTIONS } from "@/lib/validation";
 import {
@@ -273,6 +275,9 @@ export function ReportView() {
           </div>
         )}
 
+        {/* In-form step transition — small horizontal/vertical slide, NOT the full page transition */}
+        <StepTransition step={step}>
+
         {/* Honeypot (hidden from humans) */}
         <input
           type="text"
@@ -510,6 +515,7 @@ export function ReportView() {
             </div>
           </Step>
         )}
+        </StepTransition>
       </div>
 
       {/* Nav */}
@@ -679,3 +685,28 @@ function ModeToggle({ active, onClick, label }: { active: boolean; onClick: () =
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// StepTransition — small in-form step transition (~160–200ms).
+// Does NOT run the full page transition. Keeps the form feeling continuous.
+// Slides content slightly + fades. Respects prefers-reduced-motion.
+// ---------------------------------------------------------------------------
+function StepTransition({ step, children }: { step: number; children: React.ReactNode }) {
+  const reduced = usePrefersReducedMotion();
+  if (reduced) {
+    return <div>{children}</div>;
+  }
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={step}
+        initial={{ opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -12 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
+  );
+}
