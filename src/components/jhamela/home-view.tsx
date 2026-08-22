@@ -4,50 +4,51 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
-import { Search, ArrowRight, Users, ShieldCheck, TrendingUp } from "lucide-react";
+import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info } from "lucide-react";
 import type { SearchHitDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { ParallaxHero } from "@/components/jhamela/parallax-hero";
+
+type TrendState = "surging" | "trending" | "popular" | "sparse";
+
+interface TrendingService {
+  service: SearchHitDTO["service"] & { reportCount?: number };
+  approvedReportCount: number;
+  recent7Count: number;
+  recent30Count: number;
+  trendScore: number; // internal, never shown to users
+  trendState: TrendState;
+}
 
 export function HomeView() {
   const { t, locale } = useLocale();
   const { openService, startReport, openAbout } = useApp();
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<SearchHitDTO[] | null>(null);
-  const [popular, setPopular] = React.useState<SearchHitDTO[]>([]);
+  const [trending, setTrending] = React.useState<TrendingService[]>([]);
+  const [trendingLoading, setTrendingLoading] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
   const [searched, setSearched] = React.useState(false);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fetch popular services on mount — services with the most approved reports first.
+  // Fetch trending services (ranked by backend) on mount.
+  // The backend owns the ranking — frontend only renders the returned order.
   React.useEffect(() => {
     let cancelled = false;
     (async () => {
+      setTrendingLoading(true);
       try {
-        const res = await fetch("/api/categories?withServices=true&withCounts=true");
-        if (!res.ok) return;
+        const res = await fetch("/api/services/trending?limit=6", { cache: "no-store" });
+        if (!res.ok) throw new Error();
         const data = await res.json();
-        const all: SearchHitDTO[] = (data.categories ?? []).flatMap((c: { services?: Array<SearchHitDTO["service"] & { reportCount?: number; sufficiencyState?: SearchHitDTO["sufficiencyState"] }> }) =>
-          (c.services ?? []).map((s) => ({
-            service: s,
-            reportCount: s.reportCount ?? 0,
-            sufficiencyState: s.sufficiencyState ?? "insufficient",
-            medianCost: null,
-            intermediaryRate: null,
-          }))
-        );
-        // Sort by report count desc, then by name — so services with data surface first
-        all.sort((a, b) => b.reportCount - a.reportCount);
-        if (!cancelled) {
-          setPopular(all.slice(0, 6));
-        }
+        if (!cancelled) setTrending(data.services ?? []);
       } catch {
-        /* ignore */
+        if (!cancelled) setTrending([]);
+      } finally {
+        if (!cancelled) setTrendingLoading(false);
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
   // Debounced search
@@ -65,7 +66,6 @@ export function HomeView() {
         if (!res.ok) throw new Error();
         const data = await res.json();
         setResults(data.results ?? []);
-        if (data.popular) setPopular(data.popular);
       } catch {
         setResults([]);
       } finally {
@@ -169,9 +169,6 @@ export function HomeView() {
               <div className="brutal-card overflow-hidden">
                 <ParallaxHero />
               </div>
-              <p className="font-body-bn mt-3 text-center text-xs text-[var(--fg-muted)]">
-                {locale === "bn" ? "অসংখ্য অভিজ্ঞতা থেকে তৈরি বাংলাদেশের চিত্র।" : "Bangladesh, formed from countless experiences."}
-              </p>
             </div>
           </div>
         </div>
@@ -202,18 +199,44 @@ export function HomeView() {
           </div>
         )}
 
-        {/* Popular / discovery */}
+        {/* Trending / discovery — ranked by backend from real approved data */}
         {!searched && (
           <div>
-            <div className="mb-4 flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-[var(--brand-accent)]" />
-              <h2 className="font-display-bn text-2xl font-bold">{t("search.popular")}</h2>
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-[var(--brand-accent)]" />
+                <h2 className="font-display-bn text-2xl font-bold">{t("search.trending")}</h2>
+              </div>
+              <div className="group relative">
+                <Info className="h-4 w-4 text-[var(--fg-muted)] cursor-help" aria-hidden="true" />
+                <span className="sr-only">{t("search.trending.tooltip")}</span>
+                <div className="pointer-events-none absolute right-0 top-6 z-20 hidden w-64 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-xs shadow-hard group-hover:block">
+                  <p className="font-body-bn text-[var(--fg-muted)]">{t("search.trending.tooltip")}</p>
+                </div>
+              </div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {popular.map((hit) => (
-                <SearchResultCard key={hit.service.id} hit={hit} onOpen={() => openService(hit.service.slug)} />
-              ))}
-            </div>
+
+            {trendingLoading ? (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="brutal-card-sm h-28 animate-pulse bg-[var(--bg-muted-surface)]" />
+                ))}
+              </div>
+            ) : trending.length === 0 ? (
+              <div className="brutal-card-sm p-6 text-center">
+                <p className="font-body-bn text-[var(--fg-muted)]">{t("search.trending.noData")}</p>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {trending.map((svc) => (
+                  <TrendingCard
+                    key={svc.service.id}
+                    svc={svc}
+                    onOpen={() => openService(svc.service.slug)}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -280,6 +303,76 @@ function SearchResultCard({ hit, onOpen }: { hit: SearchHitDTO; onOpen: () => vo
           <span className="font-latin text-[var(--fg-muted)]">
             {t("dalal.title")}: {formatPercent(hit.intermediaryRate, locale)}
           </span>
+        )}
+      </div>
+    </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// TrendingCard — renders a single trending service with its earned trend badge.
+// Badge is only shown when the backend trendState says so (surging/trending).
+// No fake badges. Real counts only.
+// ---------------------------------------------------------------------------
+function TrendingCard({ svc, onOpen }: { svc: TrendingService; onOpen: () => void }) {
+  const { t, locale } = useLocale();
+  const name = locale === "bn" ? svc.service.nameBn : svc.service.nameEn;
+  const cat = locale === "bn" ? svc.service.categoryNameBn : svc.service.categoryNameEn;
+  const bnLifetime = locale === "bn" ? toBnDigits(svc.approvedReportCount) : String(svc.approvedReportCount);
+
+  // Trend badge: only "surging" and "trending" states earn a visible badge.
+  // "popular" and "sparse" show no badge (honest — they haven't earned it).
+  const showBadge = svc.trendState === "surging" || svc.trendState === "trending";
+  const badgeLabel = showBadge ? t(`search.trending.${svc.trendState}`) : "";
+  const badgeIcon = svc.trendState === "surging" ? <ArrowUpRight className="h-3 w-3" /> : <Flame className="h-3 w-3" />;
+  const badgeClass =
+    svc.trendState === "surging"
+      ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10 text-[var(--brand-accent)]"
+      : "border-[var(--state-warning)] bg-[var(--state-warning)]/10 text-[var(--state-warning)]";
+
+  // Recent-activity line: show this-week count only when there IS recent activity
+  const hasRecent = svc.recent7Count > 0;
+  const recentLabel = hasRecent
+    ? t("search.trending.reportsThisWeek", { n: locale === "bn" ? toBnDigits(svc.recent7Count) : svc.recent7Count })
+    : null;
+
+  return (
+    <button
+      onClick={onOpen}
+      className="brutal-card-sm group p-4 text-left transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-body-bn truncate text-base font-bold">{name}</h3>
+          {cat && (
+            <span className="font-body-bn text-xs text-[var(--fg-muted)]">{cat}</span>
+          )}
+        </div>
+        <span className="font-latin shrink-0 text-xs font-bold uppercase tracking-wide text-[var(--brand-accent)]">
+          →
+        </span>
+      </div>
+
+      {/* Trend badge — earned, not automatic */}
+      {showBadge && (
+        <div className="mt-2">
+          <span className={`brutal-pill border-2 font-body-bn text-[10px] font-bold ${badgeClass}`}>
+            {badgeIcon}
+            {badgeLabel}
+          </span>
+        </div>
+      )}
+
+      {/* Real counts */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <span className="brutal-pill border-2 border-[var(--border-strong)] bg-[var(--bg-canvas)] font-latin">
+          {bnLifetime} {t("search.reports")}
+        </span>
+        {recentLabel && (
+          <span className="font-body-bn text-[var(--fg-muted)]">{recentLabel}</span>
+        )}
+        {svc.trendState === "sparse" && (
+          <span className="font-body-bn text-[var(--state-warning)]">{t("search.trending.sparse")}</span>
         )}
       </div>
     </button>

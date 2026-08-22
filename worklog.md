@@ -341,3 +341,50 @@ Stage Summary:
 - GSAP + Lenis parallax scroll adds depth without overpowering the artwork.
 - prefers-reduced-motion: completely static.
 - The artwork is preserved EXACTLY — no redesign, no recolor, no composition change.
+
+---
+Task ID: SP-8
+Agent: Lead (main)
+Task: Real data-driven trending/ranking system + hero caption removal.
+
+Work Log:
+- Created src/lib/trending.ts — pure, deterministic, testable ranking engine:
+  • trendScore = (recent7Score * 0.60) + (recent30Score * 0.25) + (lifetimeScore * 0.15)
+  • Log-normalization: log(1+count)/log(1+max) — prevents high-volume services from always dominating
+  • Trend states: "surging" (≥2 recent7 + normalized ≥0.4), "trending" (≥2 recent30), "popular" (lifetime ≥3, no recent), "sparse" (<3 lifetime — sinks to bottom)
+  • Tie-breaking: trendScore desc → recent7Count desc → lifetimeCount desc → slug alpha
+  • eligibleForTrending: excludes zero-report services (no fake cards)
+- Created GET /api/services/trending?limit=6 — computes real ranking from approved reports via 3 groupBy queries (lifetime, recent30, recent7). Backend owns the ordering. Cache 30s + stale-while-revalidate 60s.
+- Added i18n keys: search.trending ("এই মুহূর্তে ট্রেন্ডিং" / "Trending now"), tooltip, surge/trending/popular/sparse labels, reportsThisWeek, noData.
+- Rebuilt home-view trending section:
+  • Fetches /api/services/trending on mount (no client-side sorting — backend owns ranking)
+  • Heading: "এই মুহূর্তে ট্রেন্ডিং" + info tooltip with transparency text
+  • Loading skeleton, empty state ("তথ্য এখনও জমেনি"), trending cards
+  • TrendingCard: shows service name + category, earned trend badge (only surging/trending — popular/sparse show NO badge), real lifetime count, "এই সপ্তাহে Nটি রিপোর্ট" when recent7 > 0, "তথ্য এখনও কম" label for sparse
+  • No fake badges, no hardcoded ordering, no fabricated counts
+- Removed hero caption: deleted the "অসংখ্য অভিজ্ঞতা থেকে তৈরি বাংলাদেশের চিত্র" <p> below the hero artwork. No replacement, no empty spacing — image sits cleanly at the card edge.
+- Wrote src/lib/__tests__/trending.test.ts — 15 tests covering: eligibility, score calc, normalization, recency weighting (CASE 1-4), surge detection, ranking order, ties, zero-report exclusion, sparse dataset, empty input, normalization-anti-domination. ALL 15 PASS.
+
+Verification (bun test + agent-browser + curl):
+- 15/15 trending tests pass (score, normalize, recency, threshold, surge, ties, sparse, new-report-update) ✓
+- Trending API: returns ranked services with real approved counts + trendState (Birth Certificate #1 surging, Passport #2 surging, NID #3 surging, sparse services sink) ✓
+- Homepage: heading "এই মুহূর্তে ট্রেন্ডিং", 6 cards, 3 earned badges ✓
+- Bilingual: bn "এই মুহূর্তে ট্রেন্ডিং" / en "Trending now" ✓
+- Mobile 390px: no overflow, 6 cards render ✓
+- Hero caption removed (no text below artwork, no empty spacing) ✓
+- No hardcoded service order (backend ranking drives order) ✓
+- No fake badges (only surging/trending earn badges) ✓
+- No fake counts (real approved report counts only) ✓
+- ESLint: 0 errors 0 warnings ✓
+- All endpoints 200 ✓
+
+Stage Summary:
+- "Popular services" is now a truthful "Trending now" system ranked by real approved data.
+- Recent activity affects ranking (a surging underdog can outrank a stagnant giant via log-normalization).
+- Lifetime popularity alone does NOT equal trending.
+- One or two reports cannot dominate (sparse threshold + normalization).
+- No service order is hardcoded — backend owns ranking.
+- Trend labels are earned by actual data (surging/trending only).
+- Sparse datasets handled honestly (sparse label, no fake badges).
+- Hero caption completely removed, no empty spacing.
+- 15 automated tests prove the ranking behavior.
