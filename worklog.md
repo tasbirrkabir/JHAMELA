@@ -303,3 +303,41 @@ Stage Summary:
 - Data: real approved count drives both the label and the visual density. Truthful at all data levels.
 - Text is crisp HTML/SVG (Atma/Hind Siliguri/Bricolage Grotesque).
 - Premium, editorial, neo-brutalist, data-driven — not a pasted image with cheap animation.
+
+---
+Task ID: SP-7
+Agent: Lead (main)
+Task: Hero artwork with subtle "living poster" motion + GSAP/Lenis parallax scroll.
+
+Work Log:
+- Installed the supplied artwork as public/brand/hero-artwork.png (1254x1254 PNG, untouched — red textured background, black crowd silhouettes, central figure, white "LET'S TALK" sign).
+- Installed gsap + @studio-freight/lenis packages.
+- Created SmoothScrollProvider (smooth-scroll-provider.tsx): initializes Lenis smooth scroll (1.1s duration, smoothWheel) + GSAP ScrollTrigger integration. Cleans up on unmount. Skips for prefers-reduced-motion.
+- Wrapped RootLayout with SmoothScrollProvider (inside ThemeProvider > LocaleProvider).
+- Created SubtleMotionHero (subtle-motion-hero.tsx): uses the EXACT artwork as base + transparent SVG overlay with ONLY subtle motion:
+  • Background texture: very slow grain shift (6s opacity pulse, 2.5% opacity, overlay blend)
+  • "LET'S TALK" sign: gentle sway (±0.5deg rotate, 5s) + tiny paper vibration (0.3px, 0.8s) + subtle highlight glow (5s)
+  • Central figure: subtle breathing (scale 1.000→1.004, 4.5s)
+  • Crowd: very slight organic movement (opacity shift + translateY -0.5px, 5.5s) + occasional tiny red texture sparks (6.5-7s)
+  • All motion is opacity/transform-based (GPU-friendly), 4-6s seamless loops, ease-in-out. First/last frames match.
+  • prefers-reduced-motion: static image only, no overlay.
+- Created ParallaxHero (parallax-hero.tsx): GSAP ScrollTrigger drives subtle parallax on the artwork layer (yPercent 12 on scroll, scrub 0.5). Respects reduced-motion.
+- Integrated into home-view: right hero column now renders <ParallaxHero /> inside a brutal-card + caption. Replaced the previous native-vector HeroVisualization.
+
+Verification (agent-browser + VLM + curl):
+- Artwork renders crisp (VLM confirms: red textured background, black crowd silhouettes, white LET'S TALK sign, central figure) ✓
+- 5 motion overlay elements animating (sign sway, sign glow, sign vibrate, figure breathe, crowd shift) ✓
+- Parallax transform applied on scroll (yPercent) ✓
+- Lenis smooth scroll initialized ✓
+- Mobile 390px: no overflow, hero hidden (lg:block) ✓
+- prefers-reduced-motion: static image fallback coded ✓
+- ESLint: 0 errors 0 warnings ✓
+- All endpoints 200 ✓
+
+Stage Summary:
+- Hero is a "living poster": the exact supplied artwork with only very subtle, premium, editorial motion on top.
+- Motion is restrained (≤0.5deg sway, ≤0.4% scale, ≤2.5% opacity) — the user initially thinks "this is a poster", then notices "oh, it's subtly moving".
+- Seamless 4-6s loops, no jump cuts.
+- GSAP + Lenis parallax scroll adds depth without overpowering the artwork.
+- prefers-reduced-motion: completely static.
+- The artwork is preserved EXACTLY — no redesign, no recolor, no composition change.
