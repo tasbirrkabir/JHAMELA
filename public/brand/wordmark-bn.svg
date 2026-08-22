@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 130" width="420" height="130" role="img" aria-label="ঝামেলা wordmark">
-  <text lang="bn" x="215" y="100" text-anchor="middle" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="86" fill="#0A0A0A">ঝামেলা</text>
-  <text lang="bn" x="210" y="95" text-anchor="middle" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="86" fill="#E63946">ঝামেলা</text>
+<!-- JHAMELA Bengali wordmark — editorial display. Red with hard black offset shadow. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 140" width="460" height="140" role="img" aria-label="ঝামেলা wordmark">
+  <!-- hard shadow -->
+  <text lang="bn" x="232" y="104" text-anchor="middle" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="92" fill="#0A0A0A" letter-spacing="-1">ঝামেলা</text>
+  <!-- main -->
+  <text lang="bn" x="228" y="100" text-anchor="middle" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="92" fill="#E63946" letter-spacing="-1">ঝামেলা</text>
+  <!-- accent dot (crowd-figure echo) -->
+  <circle cx="52" cy="86" r="5" fill="#0B3D2E"/>
+  <circle cx="410" cy="86" r="5" fill="#0B3D2E"/>
 </svg>

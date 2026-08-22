@@ -103,3 +103,47 @@ Stage Summary:
   5. Evidence upload flow designed (schema fields, API contract) but UI file upload not implemented in MVP (evidenceAttached defaults false; API_CONTRACT.md §4 two-step upload-intent flow sketched for future).
   6. Dev demo data (20 reports) is clearly isolated in prisma/seed-demo.ts — must NOT run in production.
 - Files created: src/lib/{i18n,types,validation,aggregation,moderation,anti-abuse,server-utils,admin-auth,app-store,seed-data,pow-client}.ts; src/components/{locale-provider,theme-provider,jhamela/{header,footer,home-view,service-view,report-view,about-view,moderation-view,ui-primitives,report-card}}.tsx; src/app/api/{bot/challenge,services/search,services/[slug],services/[slug]/reports,reports,locations,categories,admin/reports,admin/reports/[id],admin/stats,health}/route.ts; src/app/{layout,page,globals.css,sitemap.ts}; prisma/{schema.prisma,seed.ts,seed-demo.ts}; public/{brand/*,robots.txt}.
+
+---
+Task ID: SP-2
+Agent: Lead (main)
+Task: Second-pass hardening — brand redesign, admin isolation, legal pages, manual entry, footer/header rebuild, sitemap verify.
+
+Work Log:
+- Brand mark redesign: rewrote favicon.svg (32x32, crowd dots in Bangladesh landmass), jhamela-mark.svg (48x48, 7 figures in landmass), jhamela-hero.svg (600x600, 196 crowd figures generated via Python point-in-polygon), wordmark-bn.svg (red ঝামেলা + hard shadow + green accent dots), og-default.svg (1200x630, 133 figures + bilingual text block). All share the SAME visual language (deep green field, red crowd-figures, thick black border, hard offset shadow). VLM-verified as professional/cohesive.
+- Admin isolation (hard requirement): removed "মডারেশন" from header desktop nav + mobile menu. Renamed View type: moderation → admin (kept as internal view, accessible only programmatically via openAdmin()). Footer "মডারেশন নীতি" now links to the public Moderation POLICY page (not the admin dashboard). Verified via agent-browser: no admin/moderation/dashboard/login link in any public surface.
+- Legal pages: created src/lib/legal-content.ts with 4 substantive bilingual docs (Privacy 10 sections, Terms 6 sections, Guidelines 6 sections, Moderation Policy 5 sections). Created src/components/jhamela/legal-view.tsx generic renderer with TOC + anchor links + sibling nav. Wired into page.tsx. Verified all content covers required topics (anonymous reporting, what's collected/not collected, hashed signals, moderation, aggregation, evidence, retention, rights; user responsibility, prohibited content, false reports, disclaimer; no targeting, no phone/NID/address, no threats, anonymous-not-unlimited; pipeline, auto-checks, states, actions, correction).
+- Report form manual "Other" entry: added serviceType/serviceText + locationType/locationText state. ModeToggle component (canonical/other). When "Other" selected, shows manual text input with help + PII warning. Updated zod validation (serviceId/locationId now nullable + optional; serviceType/locationType enum; serviceText/locationText min 2 max 120). Updated submit payload. Updated canProceed for manual mode. Updated review summary to show "অন্যান্য: <text>". Verified end-to-end: submitted report with "পাসপোর্টের হারানো বই পুনরুদ্ধার" + "রাজশাহী পাসপোর্ট অফিস" — stored with serviceType=other, serviceId=None, raw text preserved.
+- PII redaction extended to manual text: assessRisk() now runs on serviceText + locationText; redacted versions stored; reports with PII in manual text flagged needs_review. Verified: "কল করুন 01711234567 নাম্বারে" → stored as "কল করুন [ফোন মুছে ফেলা হয়েছে] নাম্বারে".
+- DB schema: added serviceId String? (nullable), locationId String?, serviceType String @default("canonical"), serviceText String?, locationType String @default("canonical"), locationText String? to Report model. Made service/location relations optional. Pushed schema. Re-seeded dev demo data.
+- Admin reports API + moderation-view: now surface serviceType/serviceText/locationType/locationText. AdminReportRow shows "Other" badge + raw text for moderator review.
+- Header rebuild: public nav = হোম, ঝামেলা কী, language toggle, নিজের ঝামেলা জানান only. No admin/moderation.
+- Footer rebuild: 3-column info architecture (brand+tagline | JHAMELA group: about/privacy/terms | Important group: guidelines/moderation-policy + disclaimer). All 5 footer items are real clickable links. Crowd-figure accent dots echo brand. No admin entry.
+- Sitemap: confirmed working (200) on Next.js 16.1.3 — `export default async function sitemap(): Promise<MetadataRoute.Sitemap>` is the correct format. No "Export default doesn't exist" error. Only includes services with approved reports (thin-page prevention).
+- Validation: made totalCost/extraCost/timeTakenDays/visitCount optional in zod (was rejecting valid submissions missing those keys). Route now coerces undefined → null.
+
+Verification (agent-browser):
+- Home renders Bengali headline "ঝামেলা জেনে নিন।" ✓
+- Public nav (desktop + mobile 320px) has NO admin/moderation/dashboard/login ✓
+- Footer has 5 real clickable links, no admin entry ✓
+- Privacy page: 10 sections, TOC anchors work, covers anonymous/collected/not-collected/hashed/moderation/aggregation/evidence/retention/rights ✓
+- Terms page: 6 sections, covers responsibility/prohibited/false-reports/disclaimer ✓
+- Guidelines page: covers no-targeting/no-phone/no-NID/no-address/no-threats/anonymous-not-unlimited ✓
+- Moderation policy page: pipeline/states/actions/correction ✓
+- Report flow with "Other" manual service + location: submitted successfully, stored with serviceType=other + raw text ✓
+- PII redaction on manual service text: phone redacted server-side ✓
+- Language toggle bn↔en: works, persists via cookie, all legal pages bilingual ✓
+- Mobile 320px: no horizontal overflow, no admin in nav ✓
+- Keyboard: 21 focusable elements, Tab moves focus, focus ring visible ✓
+- Admin endpoints: 401 without code, 401 wrong code, 401 no-auth action ✓
+- All 9 API endpoints return 200 ✓
+- ESLint: 0 errors 0 warnings ✓
+- Dev log: no errors/warnings ✓
+
+Stage Summary:
+- All second-pass requirements implemented and verified.
+- Brand system now cohesive across favicon/nav/hero/footer/wordmark/OG.
+- Public site is cleanly separated from admin (admin accessible only programmatically, never from public nav/footer).
+- All footer links resolve to real pages with substantive bilingual content.
+- Report form allows manual "Other" entry for service + location; raw text preserved + PII-redacted; flagged for moderator review.
+- No locked architectural decision violated. No fake production data (dev demo clearly isolated in prisma/seed-demo.ts).

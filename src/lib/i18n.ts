@@ -159,6 +159,14 @@ const bn: Dict = {
   "report.costUnit": "৳",
   "report.daysUnit": "দিন",
   "report.visitsUnit": "বার",
+  "report.other": "অন্যান্য",
+  "report.service.other": "আমার সেবা এখানে নেই",
+  "report.location.other": "আমার এলাকা এখানে নেই",
+  "report.service.other.placeholder": "সেবার নাম লিখুন (যেমনঃ পাসপোর্টের হারানো বই পুনরুদ্ধার)",
+  "report.location.other.placeholder": "এলাকা / অফিসের নাম লিখুন (যেমনঃ রাজশাহী পাসপোর্ট অফিস)",
+  "report.service.other.help": "আপনার সেবা তালিকায় না থাকলে নাম লিখে দিন। ব্যক্তিগত তথ্য দেবেন না।",
+  "report.location.other.help": "যেখানে অভিজ্ঞতা হয়েছে সেটি লিখুন। নির্দিষ্ট ব্যক্তির নাম দেবেন না।",
+  "report.manual.text": "নিজের লিখে দিন",
 
   // Report card
   "card.evidence": "প্রমাণ যুক্ত",
@@ -251,6 +259,17 @@ const bn: Dict = {
   "about.principle2": "সম্প্রদায়ের অভিজ্ঞতা — কোনো সরকারি সিদ্ধান্ত নয়",
   "about.principle3": "ধরা পড়া ব্যক্তিকে নয়, ধরা পড়া প্যাটার্ন জানায়",
   "about.principle4": "একটি অভিজ্ঞতা একটি তথ্যবিন্দু, কোনো চূড়ান্ত সিদ্ধান্ত নয়",
+
+  // Legal / info pages
+  "legal.privacy.title": "গোপনীয়তা নীতি",
+  "legal.privacy.updated": "সর্বশেষ হালনাগাদ",
+  "legal.terms.title": "ব্যবহারের শর্তাবলী",
+  "legal.guidelines.title": "অভিজ্ঞতা জানানোর নিয়ম",
+  "legal.moderation.title": "মডারেশন নীতি",
+  "legal.back": "ফিরে যান",
+  "legal.contact": "যোগাযোগ",
+  "legal.toc": "বিষয়বস্তু",
+  "legal.section": "ধারা",
 };
 
 const en: Dict = {
@@ -383,6 +402,14 @@ const en: Dict = {
   "report.costUnit": "৳",
   "report.daysUnit": "days",
   "report.visitsUnit": "visits",
+  "report.other": "Other",
+  "report.service.other": "My service isn't listed",
+  "report.location.other": "My location isn't listed",
+  "report.service.other.placeholder": "Type the service name (e.g. Lost passport book recovery)",
+  "report.location.other.placeholder": "Type the area / office (e.g. Rajshahi passport office)",
+  "report.service.other.help": "If your service isn't in the list, type it here. No personal info.",
+  "report.location.other.help": "Type where the experience happened. Don't name specific individuals.",
+  "report.manual.text": "Type your own",
 
   "card.evidence": "Evidence attached",
   "card.communityReport": "Community report",
@@ -467,6 +494,17 @@ const en: Dict = {
   "about.principle2": "Community experience — not a government verdict",
   "about.principle3": "Reports patterns, not targeted individuals",
   "about.principle4": "A single report is a data point, not a verdict",
+
+  // Legal / info pages
+  "legal.privacy.title": "Privacy Policy",
+  "legal.privacy.updated": "Last updated",
+  "legal.terms.title": "Terms of Use",
+  "legal.guidelines.title": "Reporting Guidelines",
+  "legal.moderation.title": "Moderation Policy",
+  "legal.back": "Back",
+  "legal.contact": "Contact",
+  "legal.toc": "Contents",
+  "legal.section": "Section",
 };
 
 export const dictionaries: Record<Locale, Dict> = { bn, en };

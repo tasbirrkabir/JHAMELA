@@ -8,12 +8,17 @@ import { Lock, Check, X, EyeOff, AlertTriangle, Loader2, RefreshCw } from "lucid
 
 interface AdminReport {
   id: string;
-  serviceId: string;
+  serviceId: string | null;
   serviceSlug: string;
   serviceNameBn: string;
   serviceNameEn: string;
+  serviceType: string;
+  serviceText: string | null;
+  locationId: string | null;
   locationLabelBn: string;
   locationLabelEn: string;
+  locationType: string;
+  locationText: string | null;
   totalCost: number | null;
   extraCost: number | null;
   timeTakenDays: number | null;
@@ -240,8 +245,15 @@ function AdminReportRow({
   onAct: (id: string, action: "approve" | "reject" | "hide" | "needs_review") => void;
 }) {
   const { t, locale } = useLocale();
-  const name = locale === "bn" ? report.serviceNameBn : report.serviceNameEn;
-  const loc = locale === "bn" ? report.locationLabelBn : report.locationLabelEn;
+  // Manual / "Other" entry: show the raw text + an "Other" badge for the moderator
+  const isOtherService = report.serviceType === "other";
+  const isOtherLocation = report.locationType === "other";
+  const name = isOtherService
+    ? `${t("report.other")}: ${report.serviceText ?? ""}`
+    : (locale === "bn" ? report.serviceNameBn : report.serviceNameEn);
+  const loc = isOtherLocation
+    ? `${t("report.other")}: ${report.locationText ?? ""}`
+    : (locale === "bn" ? report.locationLabelBn : report.locationLabelEn);
 
   const statusColor: Record<string, string> = {
     pending: "border-[var(--state-warning)] bg-[var(--state-warning)]/10 text-[var(--state-warning)]",
@@ -257,6 +269,11 @@ function AdminReportRow({
         <div className="min-w-0 flex-1">
           <div className="font-body-bn flex items-center gap-2 font-bold">
             {name}
+            {isOtherService && (
+              <span className="brutal-pill border-2 border-[var(--brand-accent)] bg-[var(--brand-accent)]/10 text-[10px] text-[var(--brand-accent)]">
+                {t("report.other")}
+              </span>
+            )}
             <span className={`brutal-pill border-2 text-[10px] ${statusColor[report.moderationStatus] ?? ""}`}>
               {report.moderationStatus}
             </span>
@@ -268,7 +285,13 @@ function AdminReportRow({
             )}
           </div>
           <div className="font-body-bn text-xs text-[var(--fg-muted)]">
-            {loc} · {relativeTime(report.submittedAt, locale, t)}
+            {loc}
+            {isOtherLocation && (
+              <span className="brutal-pill ml-1 inline-flex border-2 border-[var(--brand-accent)] bg-[var(--brand-accent)]/10 text-[9px] text-[var(--brand-accent)]">
+                {t("report.other")}
+              </span>
+            )}
+            {" · "}{relativeTime(report.submittedAt, locale, t)}
           </div>
         </div>
       </div>

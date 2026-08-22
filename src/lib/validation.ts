@@ -39,13 +39,20 @@ export const moderationStatusSchema = z.enum(MODERATION_STATUSES);
 export const sufficiencySchema = z.enum(SUFFICIENCY_STATES);
 
 export const reportSubmissionSchema = z.object({
-  serviceId: z.string().min(1, "serviceId required"),
-  locationId: z.string().min(1, "locationId required"),
+  // Service selection — either canonical (serviceId) OR manual "other" (serviceText)
+  serviceId: z.string().min(1).nullable().optional(),
+  serviceType: z.enum(["canonical", "other"]).default("canonical"),
+  serviceText: z.string().trim().min(2).max(120).nullable().optional(),
 
-  totalCost: z.number().int().nonnegative().max(MAX_COST_BDT).nullable(),
+  // Location selection — either canonical (locationId) OR manual "other" (locationText)
+  locationId: z.string().min(1).nullable().optional(),
+  locationType: z.enum(["canonical", "other"]).default("canonical"),
+  locationText: z.string().trim().min(2).max(120).nullable().optional(),
+
+  totalCost: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
   extraCost: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
-  timeTakenDays: z.number().int().nonnegative().max(MAX_TIME_DAYS).nullable(),
-  visitCount: z.number().int().nonnegative().max(MAX_VISITS).nullable(),
+  timeTakenDays: z.number().int().nonnegative().max(MAX_TIME_DAYS).nullable().optional(),
+  visitCount: z.number().int().nonnegative().max(MAX_VISITS).nullable().optional(),
 
   intermediaryStatus: intermediaryStatusSchema,
   intermediaryFee: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
@@ -61,6 +68,16 @@ export const reportSubmissionSchema = z.object({
   honeypot: z.string().max(0, "Spam detected").optional().default(""),
   idempotencyKey: z.string().min(8).max(64),
 })
+// A canonical service requires serviceId; an "other" service requires serviceText
+.refine(
+  (d) => (d.serviceType === "canonical" && d.serviceId) || (d.serviceType === "other" && d.serviceText && d.serviceText.trim().length >= 2),
+  { message: "Select a service or enter one manually.", path: ["serviceId"] }
+)
+// Same for location
+.refine(
+  (d) => (d.locationType === "canonical" && d.locationId) || (d.locationType === "other" && d.locationText && d.locationText.trim().length >= 2),
+  { message: "Select a location or enter one manually.", path: ["locationId"] }
+)
 // Intermediary fee only meaningful when intermediary used
 .refine(
   (d) => d.intermediaryFee == null || d.intermediaryStatus === "yes",

@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- JHAMELA favicon — simplified crowd-of-figures forming Bangladesh silhouette.
+     Legible at 16px: bold red landmass with 3 white crowd-figure dots. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="JHAMELA favicon">
-  <rect x="6" y="6" width="24" height="24" rx="5" ry="5" fill="#0A0A0A"/>
-  <rect x="3" y="3" width="24" height="24" rx="5" ry="5" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="2.5"/>
-  <circle cx="15" cy="11" r="4.0" fill="#E63946"/>
-  <circle cx="10" cy="20" r="3.8" fill="#E63946"/>
-  <circle cx="20" cy="20" r="3.8" fill="#E63946"/>
+  <!-- hard shadow -->
+  <rect x="6" y="6" width="22" height="22" rx="4" fill="#0A0A0A"/>
+  <!-- field -->
+  <rect x="3" y="3" width="22" height="22" rx="4" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="2.5"/>
+  <!-- simplified Bangladesh landmass (NW notch top-left, SE taper) -->
+  <path d="M 9 8 L 14 7 L 18 8 L 20 11 L 21 15 L 20 19 L 17 21 L 13 21 L 10 19 L 8 16 L 7 12 L 8 9 Z" fill="#E63946"/>
+  <!-- 3 crowd figures (white dots with body) -->
+  <g fill="#FFFBF0">
+    <circle cx="12" cy="12" r="1.6"/>
+    <rect x="11.2" y="13.2" width="1.6" height="2.2" rx="0.6"/>
+    <circle cx="15.5" cy="14" r="1.6"/>
+    <rect x="14.7" y="15.2" width="1.6" height="2.2" rx="0.6"/>
+    <circle cx="13.5" cy="17" r="1.4"/>
+    <rect x="12.8" y="18" width="1.4" height="2" rx="0.5"/>
+  </g>
 </svg>

@@ -44,13 +44,17 @@ export async function POST(req: NextRequest) {
     return errorResponse("RATE_LIMITED", "Too many submissions. Please try again later.", undefined, 429);
   }
 
-  // Validate service + location exist
-  const [service, location] = await Promise.all([
-    db.service.findUnique({ where: { id: data.serviceId } }),
-    db.location.findUnique({ where: { id: data.locationId } }),
-  ]);
-  if (!service) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
-  if (!location) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
+  // Validate service + location existence (only when canonical mode used)
+  let service = null;
+  let location = null;
+  if (data.serviceType === "canonical" && data.serviceId) {
+    service = await db.service.findUnique({ where: { id: data.serviceId } });
+    if (!service) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
+  }
+  if (data.locationType === "canonical" && data.locationId) {
+    location = await db.location.findUnique({ where: { id: data.locationId } });
+    if (!location) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
+  }
 
   // Idempotency: if same key already used, return existing status
   if (data.idempotencyKey) {
@@ -65,7 +69,8 @@ export async function POST(req: NextRequest) {
 
   // Duplicate / near-duplicate detection (MODERATION.md §5)
   const hash = dedupHash({
-    serviceId: data.serviceId, locationId: data.locationId,
+    serviceId: data.serviceType === "canonical" ? (data.serviceId ?? "") : `other:${(data.serviceText ?? "").toLowerCase()}`,
+    locationId: data.locationType === "canonical" ? (data.locationId ?? "") : `other:${(data.locationText ?? "").toLowerCase()}`,
     totalCost: data.totalCost, timeTakenDays: data.timeTakenDays,
     visitCount: data.visitCount, intermediaryStatus: data.intermediaryStatus,
     hassleRating: data.hassleRating, experienceText: data.experienceText ?? null,
@@ -82,7 +87,7 @@ export async function POST(req: NextRequest) {
   // Also check text similarity if there is free text
   if (!isDuplicate && data.experienceText && data.experienceText.length > 30) {
     const recentText = await db.report.findMany({
-      where: { serviceId: data.serviceId, submittedAt: { gte: recentWindow } },
+      where: { serviceId: data.serviceType === "canonical" ? data.serviceId : undefined, submittedAt: { gte: recentWindow } },
       take: 20,
       select: { experienceText: true },
     });
@@ -94,7 +99,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Risk assessment + content redaction
+  // Risk assessment + content redaction (also redact manual service/location text)
   const risk = assessRisk({
     experienceText: data.experienceText ?? null,
     totalCost: data.totalCost, extraCost: data.extraCost,
@@ -102,24 +107,40 @@ export async function POST(req: NextRequest) {
     timeTakenDays: data.timeTakenDays, visitCount: data.visitCount,
   });
 
+  // Redact manual service/location text through the same PII pipeline
+  const serviceTextRisk = data.serviceType === "other" && data.serviceText
+    ? assessRisk({ experienceText: data.serviceText, totalCost: null, extraCost: null, intermediaryFee: null, timeTakenDays: null, visitCount: null })
+    : null;
+  const locationTextRisk = data.locationType === "other" && data.locationText
+    ? assessRisk({ experienceText: data.locationText, totalCost: null, extraCost: null, intermediaryFee: null, timeTakenDays: null, visitCount: null })
+    : null;
+
   // Initial moderation state (DATA_MODEL.md §3: pending | needs_review | rejected)
   let initialStatus: "pending" | "needs_review" = "pending";
   if (isDuplicate) {
-    // Duplicate -> needs review (do NOT auto-reject a human claim; MODERATION.md §5)
     initialStatus = "needs_review";
   } else if (risk.initialModerationStatus === "needs_review") {
+    initialStatus = "needs_review";
+  } else if (serviceTextRisk && serviceTextRisk.riskScore >= 25) {
+    // Manual entries with PII need review
+    initialStatus = "needs_review";
+  } else if (locationTextRisk && locationTextRisk.riskScore >= 25) {
     initialStatus = "needs_review";
   }
 
   // Persist report
   const report = await db.report.create({
     data: {
-      serviceId: data.serviceId,
-      locationId: data.locationId,
-      totalCost: data.totalCost,
+      serviceId: data.serviceType === "canonical" ? data.serviceId : null,
+      locationId: data.locationType === "canonical" ? data.locationId : null,
+      serviceType: data.serviceType,
+      serviceText: data.serviceType === "other" ? (serviceTextRisk?.redactedText ?? data.serviceText) : null,
+      locationType: data.locationType,
+      locationText: data.locationType === "other" ? (locationTextRisk?.redactedText ?? data.locationText) : null,
+      totalCost: data.totalCost ?? null,
       extraCost: data.extraCost ?? null,
-      timeTakenDays: data.timeTakenDays,
-      visitCount: data.visitCount,
+      timeTakenDays: data.timeTakenDays ?? null,
+      visitCount: data.visitCount ?? null,
       intermediaryStatus: data.intermediaryStatus,
       intermediaryFee: data.intermediaryFee ?? null,
       intermediaryReason: data.intermediaryReason ?? null,

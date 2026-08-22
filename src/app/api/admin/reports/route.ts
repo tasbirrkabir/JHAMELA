@@ -29,6 +29,11 @@ export async function GET(req: NextRequest) {
       moderationStatus: r.moderationStatus,
       riskScore: r.riskScore,
       riskFlags: JSON.parse(r.riskFlags || "[]") as string[],
+      // Manual / "Other" entry fields (for moderator review)
+      serviceType: r.serviceType,
+      serviceText: r.serviceText,
+      locationType: r.locationType,
+      locationText: r.locationText,
       submittedAt: r.submittedAt.toISOString(),
       moderatedAt: r.moderatedAt ? r.moderatedAt.toISOString() : null,
     })),

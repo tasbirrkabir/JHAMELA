@@ -1,501 +1,162 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="ogTitle ogDesc">
-  <title id="ogTitle">ঝামেলা - JHAMELA</title>
-  <desc id="ogDesc">Anonymous public-experience intelligence platform for Bangladesh.</desc>
-  <defs>
-    <clipPath id="bdClipOG"><path d="M 200,140 L 290,135 L 380,138 L 425,165 L 460,215 L 472,275 L 470,335 L 450,395 L 415,440 L 365,470 L 295,485 L 220,470 L 165,440 L 135,390 L 125,330 L 128,260 L 145,200 L 168,168 L 200,200 Z"/></clipPath>
-    <g id="figS"><circle cx="0" cy="0" r="2.4" fill="currentColor"/><path d="M -2.3,3.6 L 2.3,3.6 L 2.9,10.1 L -2.9,10.1 Z" fill="currentColor"/></g>
-    <g id="figM"><circle cx="0" cy="0" r="3.0" fill="currentColor"/><path d="M -2.9,4.2 L 2.9,4.2 L 3.5,12.2 L -3.5,12.2 Z" fill="currentColor"/></g>
-    <g id="figL"><circle cx="0" cy="0" r="3.6" fill="currentColor"/><path d="M -3.5,4.8 L 3.5,4.8 L 4.1,14.3 L -4.1,14.3 Z" fill="currentColor"/></g>
-  </defs>
-  <rect x="18" y="18" width="1180" height="610" rx="20" ry="20" fill="#0A0A0A"/>
-  <rect x="10" y="10" width="1180" height="610" rx="20" ry="20" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="8"/>
-  <circle cx="680.2" cy="390.4" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="346.1" cy="401.6" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1066.1" cy="136.3" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="733.5" cy="316.9" r="2.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="632.2" cy="283.8" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="754.6" cy="201.7" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="595.6" cy="60.0" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="868.9" cy="272.9" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1087.9" cy="346.7" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="163.7" cy="61.9" r="2.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="354.3" cy="151.6" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="884.8" cy="100.2" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="306.7" cy="185.4" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="628.1" cy="203.5" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="241.4" cy="92.7" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1024.9" cy="456.0" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="171.2" cy="114.9" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="390.9" cy="62.8" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="261.3" cy="139.9" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="551.9" cy="299.9" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="644.5" cy="477.5" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="110.1" cy="304.3" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="919.8" cy="93.3" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="46.9" cy="339.1" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="389.5" cy="536.7" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="216.1" cy="312.1" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="68.2" cy="79.9" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="861.6" cy="293.7" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="607.9" cy="178.5" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1126.4" cy="304.7" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="482.7" cy="487.7" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="150.3" cy="135.6" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="739.1" cy="193.1" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="897.2" cy="580.7" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="524.7" cy="491.5" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1020.6" cy="457.8" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="613.0" cy="514.7" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="852.2" cy="159.9" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="338.2" cy="362.5" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="256.4" cy="137.5" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="111.5" cy="558.0" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="684.0" cy="597.5" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="37.7" cy="565.3" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1074.9" cy="493.9" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="75.2" cy="41.9" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="932.2" cy="160.0" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="447.8" cy="485.6" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1018.5" cy="581.8" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="982.6" cy="39.3" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1013.2" cy="382.7" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="176.2" cy="219.5" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="595.1" cy="286.4" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="123.5" cy="145.8" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="144.3" cy="266.3" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="942.0" cy="340.5" r="1.4" fill="#082A1F" opacity="0.4"/>
-  <circle cx="758.7" cy="163.9" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="119.7" cy="222.2" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="318.0" cy="204.7" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="39.8" cy="286.0" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="351.5" cy="443.2" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="78.2" cy="120.9" r="2.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="424.2" cy="96.7" r="2.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="765.3" cy="575.2" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="953.4" cy="53.6" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="935.9" cy="324.1" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="469.9" cy="529.5" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="740.8" cy="137.5" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1036.8" cy="275.1" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="353.7" cy="446.2" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="744.6" cy="163.7" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1114.0" cy="486.7" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="485.4" cy="86.2" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="210.4" cy="154.5" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="216.9" cy="248.7" r="1.4" fill="#082A1F" opacity="0.4"/>
-  <circle cx="229.8" cy="272.0" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="140.5" cy="107.2" r="1.4" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1060.5" cy="553.1" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="134.5" cy="528.0" r="2.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1055.2" cy="332.6" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="699.1" cy="480.6" r="2.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="592.7" cy="318.8" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="645.7" cy="339.9" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="552.4" cy="551.8" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="319.4" cy="203.6" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="375.7" cy="501.4" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1028.3" cy="488.5" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="543.4" cy="499.2" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="716.0" cy="526.5" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="429.7" cy="98.0" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="391.0" cy="341.9" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="969.2" cy="400.5" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="972.6" cy="217.2" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="429.9" cy="194.9" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="929.0" cy="543.2" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="846.9" cy="65.6" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="390.9" cy="544.6" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="612.3" cy="232.9" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="307.4" cy="65.5" r="0.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="657.1" cy="450.9" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="325.6" cy="593.3" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="522.1" cy="220.2" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1125.6" cy="437.6" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="231.8" cy="491.7" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="373.7" cy="199.1" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="701.3" cy="207.6" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="102.2" cy="335.1" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="394.6" cy="524.5" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="779.1" cy="264.6" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="743.2" cy="194.7" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="636.9" cy="144.1" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="896.1" cy="36.7" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="248.3" cy="222.1" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1130.4" cy="209.0" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="425.4" cy="566.1" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="788.0" cy="77.2" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="877.1" cy="550.6" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="656.6" cy="258.0" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="769.1" cy="378.4" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="879.7" cy="564.1" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1028.8" cy="452.0" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="944.8" cy="238.2" r="1.8" fill="#082A1F" opacity="0.4"/>
-  <circle cx="1032.1" cy="541.2" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="819.4" cy="314.0" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="758.6" cy="538.8" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="269.9" cy="461.6" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="264.9" cy="109.3" r="0.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="659.1" cy="504.3" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="931.9" cy="56.5" r="1.1" fill="#082A1F" opacity="0.4"/>
-  <circle cx="653.3" cy="462.1" r="1.4" fill="#082A1F" opacity="0.4"/>
-  <circle cx="814.0" cy="235.0" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="623.8" cy="31.1" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="430.1" cy="404.2" r="1.0" fill="#082A1F" opacity="0.4"/>
-  <circle cx="307.7" cy="594.6" r="1.6" fill="#082A1F" opacity="0.4"/>
-  <circle cx="498.4" cy="476.3" r="1.7" fill="#082A1F" opacity="0.4"/>
-  <circle cx="961.3" cy="348.5" r="1.5" fill="#082A1F" opacity="0.4"/>
-  <circle cx="140.5" cy="274.3" r="1.3" fill="#082A1F" opacity="0.4"/>
-  <circle cx="321.8" cy="238.0" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="283.8" cy="94.8" r="1.2" fill="#082A1F" opacity="0.4"/>
-  <circle cx="223.0" cy="43.3" r="1.9" fill="#082A1F" opacity="0.4"/>
-  <circle cx="654.4" cy="45.1" r="1.4" fill="#082A1F" opacity="0.4"/>
-  <g transform="translate(60,99) scale(0.72)">
-    <rect x="44" y="44" width="556" height="556" rx="28" ry="28" fill="#0A0A0A"/>
-    <rect x="30" y="30" width="540" height="540" rx="28" ry="28" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="8"/>
-    <g clip-path="url(#bdClipOG)">
-      <g color="#E63946">
-        <use href="#figM" x="256.64" y="137.24"/>
-        <use href="#figS" x="323.04" y="136.58"/>
-        <use href="#figL" x="214.32" y="152.37"/>
-        <use href="#figM" x="230.98" y="152.47"/>
-        <use href="#figM" x="248.70" y="154.22"/>
-        <use href="#figM" x="261.80" y="153.01"/>
-        <use href="#figM" x="282.61" y="150.92"/>
-        <use href="#figS" x="312.79" y="153.34"/>
-        <use href="#figS" x="331.45" y="153.86"/>
-        <use href="#figL" x="349.25" y="153.92"/>
-        <use href="#figM" x="364.89" y="151.58"/>
-        <use href="#figS" x="385.29" y="150.25"/>
-        <use href="#figM" x="398.67" y="151.92"/>
-        <use href="#figS" x="204.20" y="166.76"/>
-        <use href="#figS" x="220.01" y="168.32"/>
-        <use href="#figM" x="239.57" y="167.24"/>
-        <use href="#figL" x="255.32" y="167.11"/>
-        <use href="#figL" x="289.21" y="167.82"/>
-        <use href="#figM" x="304.62" y="171.25"/>
-        <use href="#figM" x="324.22" y="166.64"/>
-        <use href="#figM" x="342.82" y="169.98"/>
-        <use href="#figM" x="356.34" y="170.36"/>
-        <use href="#figL" x="374.15" y="167.62"/>
-        <use href="#figL" x="393.76" y="170.53"/>
-        <use href="#figM" x="423.64" y="167.90"/>
-        <use href="#figL" x="162.62" y="188.00"/>
-        <use href="#figS" x="179.76" y="187.50"/>
-        <use href="#figS" x="214.25" y="185.89"/>
-        <use href="#figL" x="229.16" y="187.50"/>
-        <use href="#figM" x="246.51" y="188.23"/>
-        <use href="#figL" x="262.14" y="184.26"/>
-        <use href="#figL" x="279.23" y="187.63"/>
-        <use href="#figM" x="317.35" y="186.75"/>
-        <use href="#figL" x="331.67" y="187.86"/>
-        <use href="#figM" x="347.76" y="184.96"/>
-        <use href="#figS" x="364.80" y="185.60"/>
-        <use href="#figM" x="382.27" y="185.79"/>
-        <use href="#figM" x="399.60" y="188.09"/>
-        <use href="#figM" x="417.12" y="183.59"/>
-        <use href="#figS" x="431.52" y="187.50"/>
-        <use href="#figM" x="155.36" y="203.04"/>
-        <use href="#figM" x="173.06" y="202.72"/>
-        <use href="#figM" x="188.06" y="203.96"/>
-        <use href="#figM" x="204.89" y="205.21"/>
-        <use href="#figM" x="224.21" y="201.80"/>
-        <use href="#figS" x="240.70" y="201.19"/>
-        <use href="#figS" x="253.86" y="201.70"/>
-        <use href="#figS" x="274.42" y="204.99"/>
-        <use href="#figL" x="290.80" y="201.21"/>
-        <use href="#figM" x="305.60" y="205.26"/>
-        <use href="#figS" x="326.45" y="204.66"/>
-        <use href="#figS" x="341.08" y="202.20"/>
-        <use href="#figM" x="359.11" y="200.60"/>
-        <use href="#figM" x="372.59" y="202.16"/>
-        <use href="#figL" x="389.82" y="205.43"/>
-        <use href="#figS" x="407.02" y="201.83"/>
-        <use href="#figM" x="424.85" y="201.15"/>
-        <use href="#figS" x="444.59" y="201.79"/>
-        <use href="#figM" x="142.86" y="222.19"/>
-        <use href="#figS" x="159.92" y="221.78"/>
-        <use href="#figM" x="178.77" y="219.20"/>
-        <use href="#figM" x="194.84" y="218.15"/>
-        <use href="#figS" x="211.05" y="218.31"/>
-        <use href="#figM" x="229.06" y="219.03"/>
-        <use href="#figM" x="262.75" y="217.58"/>
-        <use href="#figM" x="299.59" y="219.66"/>
-        <use href="#figM" x="314.47" y="220.03"/>
-        <use href="#figM" x="331.21" y="221.66"/>
-        <use href="#figS" x="348.52" y="219.24"/>
-        <use href="#figM" x="363.85" y="221.20"/>
-        <use href="#figL" x="380.92" y="221.71"/>
-        <use href="#figM" x="398.91" y="218.71"/>
-        <use href="#figM" x="415.29" y="219.73"/>
-        <use href="#figM" x="436.36" y="220.24"/>
-        <use href="#figS" x="450.05" y="219.28"/>
-        <use href="#figM" x="151.71" y="234.61"/>
-        <use href="#figM" x="171.43" y="237.15"/>
-        <use href="#figM" x="189.08" y="238.90"/>
-        <use href="#figM" x="207.42" y="235.25"/>
-        <use href="#figL" x="219.72" y="238.68"/>
-        <use href="#figS" x="240.17" y="238.56"/>
-        <use href="#figL" x="256.02" y="238.67"/>
-        <use href="#figM" x="273.42" y="238.96"/>
-        <use href="#figS" x="288.65" y="234.66"/>
-        <use href="#figM" x="305.02" y="238.68"/>
-        <use href="#figM" x="342.49" y="238.24"/>
-        <use href="#figM" x="358.80" y="234.83"/>
-        <use href="#figM" x="372.87" y="235.83"/>
-        <use href="#figM" x="393.20" y="239.38"/>
-        <use href="#figM" x="408.90" y="237.92"/>
-        <use href="#figS" x="426.71" y="234.89"/>
-        <use href="#figM" x="457.80" y="235.84"/>
-        <use href="#figL" x="144.83" y="252.09"/>
-        <use href="#figS" x="164.39" y="256.18"/>
-        <use href="#figM" x="180.60" y="256.34"/>
-        <use href="#figS" x="194.55" y="256.23"/>
-        <use href="#figL" x="211.21" y="254.12"/>
-        <use href="#figL" x="231.60" y="254.04"/>
-        <use href="#figM" x="261.52" y="253.96"/>
-        <use href="#figM" x="279.20" y="253.22"/>
-        <use href="#figL" x="295.51" y="255.25"/>
-        <use href="#figL" x="317.13" y="255.07"/>
-        <use href="#figL" x="331.36" y="253.46"/>
-        <use href="#figM" x="364.01" y="255.67"/>
-        <use href="#figM" x="381.75" y="252.83"/>
-        <use href="#figL" x="399.37" y="256.28"/>
-        <use href="#figL" x="417.65" y="256.07"/>
-        <use href="#figM" x="435.10" y="251.75"/>
-        <use href="#figM" x="139.38" y="269.80"/>
-        <use href="#figS" x="154.29" y="270.47"/>
-        <use href="#figM" x="169.54" y="273.03"/>
-        <use href="#figM" x="190.03" y="273.48"/>
-        <use href="#figM" x="220.70" y="269.79"/>
-        <use href="#figM" x="240.25" y="270.56"/>
-        <use href="#figS" x="255.38" y="270.19"/>
-        <use href="#figM" x="275.34" y="269.13"/>
-        <use href="#figM" x="291.81" y="269.58"/>
-        <use href="#figL" x="306.50" y="270.73"/>
-        <use href="#figS" x="325.86" y="268.61"/>
-        <use href="#figL" x="357.46" y="273.13"/>
-        <use href="#figS" x="377.36" y="269.74"/>
-        <use href="#figL" x="392.11" y="271.91"/>
-        <use href="#figM" x="409.74" y="272.32"/>
-        <use href="#figM" x="423.70" y="272.41"/>
-        <use href="#figS" x="443.73" y="270.02"/>
-        <use href="#figM" x="145.51" y="285.55"/>
-        <use href="#figL" x="164.29" y="288.72"/>
-        <use href="#figL" x="177.67" y="286.74"/>
-        <use href="#figM" x="195.04" y="285.61"/>
-        <use href="#figM" x="212.60" y="286.79"/>
-        <use href="#figM" x="228.63" y="285.67"/>
-        <use href="#figL" x="247.91" y="286.49"/>
-        <use href="#figL" x="264.02" y="286.53"/>
-        <use href="#figS" x="282.60" y="286.65"/>
-        <use href="#figM" x="296.97" y="290.26"/>
-        <use href="#figM" x="313.62" y="287.59"/>
-        <use href="#figS" x="330.23" y="287.47"/>
-        <use href="#figS" x="347.21" y="285.76"/>
-        <use href="#figM" x="367.99" y="289.92"/>
-        <use href="#figS" x="385.16" y="287.15"/>
-        <use href="#figM" x="401.23" y="285.66"/>
-        <use href="#figL" x="432.90" y="287.26"/>
-        <use href="#figM" x="453.32" y="286.54"/>
-        <use href="#figL" x="168.67" y="302.81"/>
-        <use href="#figM" x="189.24" y="306.99"/>
-        <use href="#figM" x="207.29" y="305.58"/>
-        <use href="#figS" x="221.08" y="303.88"/>
-        <use href="#figL" x="254.67" y="304.88"/>
-        <use href="#figM" x="272.43" y="303.76"/>
-        <use href="#figL" x="292.14" y="303.41"/>
-        <use href="#figM" x="308.61" y="306.36"/>
-        <use href="#figM" x="355.67" y="305.26"/>
-        <use href="#figM" x="389.98" y="304.99"/>
-        <use href="#figM" x="407.67" y="304.58"/>
-        <use href="#figM" x="427.24" y="306.73"/>
-        <use href="#figM" x="444.70" y="303.97"/>
-        <use href="#figM" x="461.19" y="303.50"/>
-        <use href="#figM" x="144.48" y="324.46"/>
-        <use href="#figL" x="178.87" y="323.60"/>
-        <use href="#figS" x="193.70" y="320.97"/>
-        <use href="#figL" x="215.36" y="322.42"/>
-        <use href="#figM" x="231.83" y="321.75"/>
-        <use href="#figM" x="249.23" y="320.03"/>
-        <use href="#figS" x="262.59" y="321.34"/>
-        <use href="#figM" x="279.77" y="322.50"/>
-        <use href="#figM" x="295.56" y="321.14"/>
-        <use href="#figL" x="314.06" y="320.52"/>
-        <use href="#figM" x="329.82" y="320.01"/>
-        <use href="#figS" x="349.70" y="319.96"/>
-        <use href="#figM" x="365.55" y="320.92"/>
-        <use href="#figM" x="382.06" y="322.33"/>
-        <use href="#figM" x="401.82" y="324.48"/>
-        <use href="#figS" x="418.14" y="320.52"/>
-        <use href="#figM" x="433.62" y="323.60"/>
-        <use href="#figS" x="450.80" y="320.31"/>
-        <use href="#figM" x="135.23" y="337.92"/>
-        <use href="#figL" x="152.04" y="338.95"/>
-        <use href="#figL" x="169.49" y="337.13"/>
-        <use href="#figL" x="187.91" y="336.77"/>
-        <use href="#figL" x="207.02" y="339.60"/>
-        <use href="#figM" x="223.43" y="337.61"/>
-        <use href="#figS" x="240.65" y="337.41"/>
-        <use href="#figS" x="256.09" y="338.42"/>
-        <use href="#figS" x="274.12" y="340.99"/>
-        <use href="#figM" x="307.50" y="339.25"/>
-        <use href="#figM" x="323.60" y="339.41"/>
-        <use href="#figS" x="340.73" y="338.69"/>
-        <use href="#figM" x="357.95" y="337.68"/>
-        <use href="#figS" x="390.14" y="338.65"/>
-        <use href="#figL" x="443.02" y="338.39"/>
-        <use href="#figM" x="461.79" y="341.48"/>
-        <use href="#figL" x="147.08" y="354.33"/>
-        <use href="#figM" x="159.83" y="355.25"/>
-        <use href="#figL" x="180.98" y="354.87"/>
-        <use href="#figS" x="196.01" y="358.10"/>
-        <use href="#figS" x="213.03" y="355.10"/>
-        <use href="#figM" x="228.31" y="358.18"/>
-        <use href="#figS" x="245.34" y="357.42"/>
-        <use href="#figL" x="264.68" y="355.30"/>
-        <use href="#figS" x="281.40" y="357.91"/>
-        <use href="#figL" x="298.65" y="355.47"/>
-        <use href="#figM" x="317.45" y="356.39"/>
-        <use href="#figM" x="350.60" y="354.77"/>
-        <use href="#figM" x="380.67" y="354.25"/>
-        <use href="#figS" x="400.06" y="357.98"/>
-        <use href="#figS" x="417.77" y="353.61"/>
-        <use href="#figM" x="432.03" y="355.29"/>
-        <use href="#figM" x="451.45" y="354.52"/>
-        <use href="#figM" x="138.86" y="374.41"/>
-        <use href="#figM" x="151.56" y="373.72"/>
-        <use href="#figL" x="171.73" y="372.72"/>
-        <use href="#figS" x="186.74" y="375.02"/>
-        <use href="#figS" x="204.53" y="371.69"/>
-        <use href="#figL" x="219.56" y="373.25"/>
-        <use href="#figM" x="237.50" y="373.54"/>
-        <use href="#figM" x="257.57" y="371.37"/>
-        <use href="#figL" x="270.74" y="374.95"/>
-        <use href="#figM" x="287.53" y="374.72"/>
-        <use href="#figM" x="322.66" y="370.69"/>
-        <use href="#figM" x="341.98" y="374.73"/>
-        <use href="#figL" x="358.27" y="372.68"/>
-        <use href="#figL" x="373.83" y="373.71"/>
-        <use href="#figM" x="393.90" y="370.58"/>
-        <use href="#figM" x="410.22" y="375.22"/>
-        <use href="#figM" x="427.90" y="372.14"/>
-        <use href="#figM" x="443.65" y="373.96"/>
-        <use href="#figS" x="145.35" y="389.04"/>
-        <use href="#figM" x="177.03" y="392.14"/>
-        <use href="#figM" x="193.64" y="387.71"/>
-        <use href="#figS" x="213.99" y="391.18"/>
-        <use href="#figL" x="229.32" y="391.59"/>
-        <use href="#figL" x="244.83" y="391.84"/>
-        <use href="#figM" x="282.74" y="391.56"/>
-        <use href="#figM" x="316.29" y="388.52"/>
-        <use href="#figM" x="329.60" y="388.78"/>
-        <use href="#figL" x="348.34" y="389.10"/>
-        <use href="#figS" x="367.76" y="390.59"/>
-        <use href="#figM" x="382.68" y="391.37"/>
-        <use href="#figS" x="418.60" y="388.35"/>
-        <use href="#figS" x="435.31" y="392.39"/>
-        <use href="#figS" x="155.00" y="406.99"/>
-        <use href="#figM" x="168.90" y="408.44"/>
-        <use href="#figM" x="188.64" y="406.28"/>
-        <use href="#figL" x="220.53" y="405.82"/>
-        <use href="#figM" x="238.40" y="408.92"/>
-        <use href="#figM" x="256.16" y="408.27"/>
-        <use href="#figS" x="272.24" y="406.13"/>
-        <use href="#figS" x="290.81" y="408.21"/>
-        <use href="#figS" x="308.37" y="407.40"/>
-        <use href="#figS" x="325.93" y="405.69"/>
-        <use href="#figS" x="342.02" y="408.72"/>
-        <use href="#figM" x="356.74" y="406.13"/>
-        <use href="#figL" x="374.14" y="405.45"/>
-        <use href="#figS" x="390.01" y="409.31"/>
-        <use href="#figM" x="411.42" y="408.47"/>
-        <use href="#figS" x="424.48" y="407.69"/>
-        <use href="#figM" x="181.04" y="423.65"/>
-        <use href="#figM" x="195.61" y="422.64"/>
-        <use href="#figL" x="214.37" y="425.00"/>
-        <use href="#figM" x="230.71" y="423.77"/>
-        <use href="#figL" x="244.99" y="423.60"/>
-        <use href="#figM" x="264.65" y="422.75"/>
-        <use href="#figM" x="281.61" y="423.55"/>
-        <use href="#figL" x="296.42" y="424.77"/>
-        <use href="#figS" x="314.95" y="426.37"/>
-        <use href="#figL" x="330.30" y="425.41"/>
-        <use href="#figM" x="347.01" y="424.37"/>
-        <use href="#figL" x="366.06" y="424.70"/>
-        <use href="#figS" x="382.55" y="426.24"/>
-        <use href="#figS" x="399.46" y="425.31"/>
-        <use href="#figM" x="416.28" y="421.78"/>
-        <use href="#figM" x="189.55" y="441.67"/>
-        <use href="#figM" x="203.63" y="443.32"/>
-        <use href="#figM" x="223.59" y="442.58"/>
-        <use href="#figL" x="239.24" y="439.13"/>
-        <use href="#figM" x="257.75" y="439.84"/>
-        <use href="#figS" x="272.63" y="439.43"/>
-        <use href="#figM" x="288.91" y="439.72"/>
-        <use href="#figM" x="306.64" y="441.69"/>
-        <use href="#figS" x="326.14" y="442.77"/>
-        <use href="#figS" x="343.03" y="442.42"/>
-        <use href="#figS" x="358.67" y="438.57"/>
-        <use href="#figS" x="375.78" y="439.75"/>
-        <use href="#figM" x="390.67" y="442.38"/>
-        <use href="#figM" x="212.97" y="455.79"/>
-        <use href="#figM" x="229.96" y="457.99"/>
-        <use href="#figM" x="244.53" y="459.70"/>
-        <use href="#figM" x="264.83" y="459.70"/>
-        <use href="#figM" x="283.30" y="455.88"/>
-        <use href="#figM" x="295.64" y="458.55"/>
-        <use href="#figM" x="314.15" y="460.41"/>
-        <use href="#figM" x="333.99" y="455.67"/>
-        <use href="#figM" x="348.19" y="459.81"/>
-        <use href="#figS" x="366.13" y="459.35"/>
-      </g>
-      <g color="#C8323F">
-        <use href="#figS" x="295.61" y="151.81"/>
-        <use href="#figS" x="169.02" y="169.67"/>
-        <use href="#figS" x="272.83" y="168.92"/>
-        <use href="#figM" x="407.63" y="169.09"/>
-        <use href="#figS" x="297.25" y="186.24"/>
-        <use href="#figM" x="247.00" y="218.39"/>
-        <use href="#figL" x="279.45" y="219.87"/>
-        <use href="#figM" x="324.63" y="237.90"/>
-        <use href="#figM" x="444.22" y="236.02"/>
-        <use href="#figM" x="245.66" y="255.99"/>
-        <use href="#figM" x="348.30" y="253.64"/>
-        <use href="#figM" x="452.26" y="254.72"/>
-        <use href="#figM" x="203.46" y="268.95"/>
-        <use href="#figM" x="342.98" y="270.87"/>
-        <use href="#figS" x="460.68" y="271.99"/>
-        <use href="#figS" x="416.37" y="287.16"/>
-        <use href="#figL" x="135.47" y="304.32"/>
-        <use href="#figM" x="153.55" y="306.56"/>
-        <use href="#figL" x="241.08" y="305.67"/>
-        <use href="#figL" x="323.10" y="304.31"/>
-        <use href="#figM" x="339.49" y="306.26"/>
-        <use href="#figM" x="376.92" y="307.44"/>
-        <use href="#figL" x="163.54" y="322.77"/>
-        <use href="#figL" x="291.29" y="336.69"/>
-        <use href="#figM" x="374.79" y="337.40"/>
-        <use href="#figM" x="409.05" y="336.70"/>
-        <use href="#figM" x="427.17" y="340.39"/>
-        <use href="#figM" x="331.71" y="354.38"/>
-        <use href="#figM" x="366.43" y="356.82"/>
-        <use href="#figM" x="308.21" y="372.76"/>
-        <use href="#figS" x="159.89" y="392.05"/>
-        <use href="#figS" x="262.04" y="388.53"/>
-        <use href="#figS" x="298.66" y="388.94"/>
-        <use href="#figL" x="400.19" y="388.58"/>
-        <use href="#figL" x="206.95" y="404.93"/>
-      </g>
-    </g>
-    <path d="M 200,140 L 290,135 L 380,138 L 425,165 L 460,215 L 472,275 L 470,335 L 450,395 L 415,440 L 365,470 L 295,485 L 220,470 L 165,440 L 135,390 L 125,330 L 128,260 L 145,200 L 168,168 L 200,200 Z" fill="none" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="round" opacity="0.5"/>
-  </g>
-  <text lang="bn" x="546" y="216" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="98" fill="#0A0A0A">ঝামেলা</text>
-  <text lang="bn" x="540" y="210" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="98" fill="#E63946">ঝামেলা</text>
-  <text x="545" y="316" font-family="'Bricolage Grotesque', 'Inter', sans-serif" font-weight="700" font-size="64" fill="#0A0A0A" letter-spacing="2">JHAMELA</text>
-  <text x="540" y="311" font-family="'Bricolage Grotesque', 'Inter', sans-serif" font-weight="700" font-size="64" fill="#FFFFFF" letter-spacing="2">JHAMELA</text>
-  <text lang="bn" x="543" y="406" font-family="'Hind Siliguri', sans-serif" font-weight="500" font-size="34" fill="#0A0A0A">ঝামেলা জেনে নিন।</text>
-  <text lang="bn" x="540" y="403" font-family="'Hind Siliguri', sans-serif" font-weight="500" font-size="34" fill="#FFFFFF">ঝামেলা জেনে নিন।</text>
-  <rect x="540" y="432" width="120" height="6" fill="#E63946" stroke="#0A0A0A" stroke-width="1.5"/>
-  <text x="540" y="478" font-family="'Bricolage Grotesque', 'Inter', sans-serif" font-weight="600" font-size="20" fill="#FFFFFF" letter-spacing="4" opacity="0.85">ANONYMOUS · BANGLADESH</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="JHAMELA — ঝামেলা জেনে নিন।">
+<defs>
+  <symbol id="fig" viewBox="-5 -5 10 12" overflow="visible">
+    <circle cx="0" cy="-2" r="2.2" fill="currentColor"/>
+    <rect x="-1.8" y="0" width="3.6" height="4.5" rx="1.4" fill="currentColor"/>
+  </symbol>
+</defs>
+<rect width="1200" height="630" fill="#0B3D2E"/>
+<rect x="12" y="12" width="1176" height="606" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+<rect x="20" y="20" width="1160" height="590" fill="none" stroke="#FFFBF0" stroke-width="1" opacity="0.15"/>
+<rect x="64" y="84" width="320" height="320" rx="24" fill="#0A0A0A"/>
+<rect x="50" y="70" width="320" height="320" rx="24" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="6"/>
+<g transform="translate(50,70)">
+<polygon points="110,140 140,120 180,125 220,138 260,165 285,205 295,255 285,310 260,360 210,390 150,380 110,350 85,300 75,240 85,180 98,155" fill="#0A2A20" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="round"/>
+<use href="#fig" x="140.34799354864825" y="128.04461439913652" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="160.51568340213504" y="127.50903290822455" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="180.54427808006318" y="127.54711513485509" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="111.8508909446116" y="147.2167581547202" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="130.61833427466155" y="145.74722634847075" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="152.2343852563544" y="145.60646679425733" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="173.38620975880033" y="146.03405755904132" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="194.08239983909073" y="144.8855538340164" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="212.79361119503804" y="147.86064830183315" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="231.7986019811821" y="147.08627688913495" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="103.0715969838853" y="160.62977262186143" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="120.91190720796303" y="162.57377860285482" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="145.77211450047267" y="160.10572289308476" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="163.4381556416643" y="164.8928668709853" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="182.04073417314717" y="161.741070326315" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="203.47937122569496" y="162.37723198780847" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="225.66808657064763" y="162.48459002451784" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="240.38999985429658" y="164.02695600784534" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="92.31474865468026" y="180.9719162953051" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="115.64389139987657" y="179.09278465724205" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="130.7025747668904" y="177.31372651598784" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="150.7760413321121" y="178.44568900218147" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="175.50089735708036" y="179.93904019417974" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="192.695124405696" y="180.2566394548642" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="214.91567902701445" y="182.14390681819108" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="234.238380256979" y="182.8788024860071" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="255.3051569631893" y="182.70638722378393" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="84.98656136940971" y="195.37405724388717" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="100.02456162031038" y="196.79367900675194" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="123.65887461154198" y="196.19167008667128" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="144.14296194281587" y="197.37294859842464" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="163.92979878229798" y="198.71870848658645" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="185.3971980603477" y="198.95981694423642" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="204.78723872717939" y="196.63427344134757" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="222.3647200958522" y="197.16913690899113" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="240.37348692971213" y="194.68408569505812" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="262.6437612099485" y="194.93956983000277" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="90.90758959367656" y="212.20878620813554" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="113.68242357785259" y="212.0218934569209" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="133.68441392673088" y="212.49130291198531" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="155.7328081435288" y="215.21367513377203" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="170.73705338457316" y="216.69362155890767" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="192.8823706276939" y="213.47111388530809" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="210.613125700489" y="213.65581502945798" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="232.87173166105995" y="215.75234061307182" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="250.13857432627148" y="217.30591343724817" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="272.17051475405407" y="215.7404055152761" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="83.85750248417222" y="229.46606332016867" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="103.11038114279657" y="234.3695512619782" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="124.63162745041218" y="232.11555438495722" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="141.9779899702866" y="230.25825003861908" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="164.836471508714" y="233.8299976599522" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="184.81995638728466" y="230.11950790037085" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="202.13337526012975" y="229.09388090444816" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="224.74068481979154" y="231.7534403749931" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="244.15513165020073" y="234.65909045804798" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="264.8513944567898" y="233.25876776641772" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="285.730003787928" y="231.10781531217117" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="90.6129428845724" y="249.0604798935371" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="111.22624017965734" y="249.98439838462687" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="135.04261316367575" y="249.1168405575692" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="152.06404141186076" y="250.09879858217138" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="170.71942178501683" y="248.5712144629196" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="194.50084275898274" y="249.10819646756394" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="212.6035504544885" y="250.05505332883519" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="234.80494141338013" y="252.0699437338929" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="252.7789632410431" y="250.70011626482588" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="274.34879199380526" y="247.26002195983133" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="290.165293104253" y="249.78487381450165" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="84.83901189219318" y="264.4370458524632" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="105.88183566068219" y="267.50360975641604" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="120.93547455438942" y="266.849713358774" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="140.08545762893664" y="269.38534106342655" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="160.61663232117508" y="268.05697737099035" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="182.6028566205449" y="268.79045756793636" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="200.16796235375858" y="264.8366787540748" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="221.44323635535" y="267.0786230089957" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="243.26611659313795" y="268.5651699786368" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="265.4601023378933" y="265.6827041437195" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="283.9748489819474" y="268.4502821945084" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="92.52376962425438" y="286.3863265060559" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="110.78457955413275" y="281.79101830557755" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="130.1122292074325" y="283.5207494743096" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="153.65132783370908" y="285.5362337934599" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="171.0340802732807" y="283.7209575947717" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="190.72201966746786" y="281.2505317225746" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="213.1100922762182" y="284.2126512492814" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="235.299366886629" y="281.22093542017757" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="251.6615024227887" y="285.51356659253287" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="272.7130555612622" y="281.047194549441" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="104.15638601528937" y="300.9140747535894" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="124.84417285671992" y="301.246511155732" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="144.19530729308173" y="303.4592128906835" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="165.53670528052064" y="303.5565296505361" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="185.03999870035923" y="299.02280661538106" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="202.35418627152376" y="300.0958787652498" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="221.4438325507196" y="298.638724601836" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="241.81668045150948" y="298.93409932391455" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="265.6370279513055" y="302.0607479927058" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="280.8578739875454" y="303.49699700194236" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="112.38954124830363" y="318.4435646499452" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="134.9946680168977" y="316.4887963592852" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="155.96443567494774" y="317.94285850669957" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="171.1744679968036" y="317.43115341002607" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="192.19571508554293" y="317.54787811550716" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="212.6427486108162" y="315.62849188496216" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="233.10460313963563" y="317.29272466624946" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="250.67709974877909" y="321.0312889016432" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="275.83017575188245" y="316.1486775656369" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="104.9186636100227" y="337.9375269635653" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="124.9138738786877" y="334.39165408876295" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="143.21959334250562" y="335.9286957155433" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="164.2025046792797" y="333.3767732470808" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="184.7975253174397" y="333.9400641923539" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="201.61354054234994" y="332.9409903386729" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="224.80977154942835" y="333.342455157407" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="240.39973520924676" y="338.016649814323" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="260.06927798714423" y="338.8058353426931" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="111.43061701676812" y="350.8167087904756" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="131.5713717512956" y="351.2468758053377" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="153.772026582286" y="353.3465150373949" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="171.73976500834615" y="353.16053159917095" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="191.62313419641558" y="354.98207366905336" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="210.22169610926565" y="350.27060338019186" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="233.30629476806752" y="351.2967389789626" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="251.47407711750162" y="352.842333295328" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="144.24035240987737" y="371.29586169331" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="165.93662840191507" y="373.3712915909761" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+<use href="#fig" x="180.08553077596676" y="371.2326898864308" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
+<use href="#fig" x="202.5844442470333" y="367.8124065246202" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="225.04761389110453" y="372.7032269274864" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="190.50334336495297" y="386.4735732333107" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
+<use href="#fig" x="211.20588032520618" y="387.82841383708575" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
+</g>
+<text lang="bn" x="442" y="200" font-family="Atma, sans-serif" font-weight="700" font-size="120" fill="#0A0A0A" letter-spacing="-2">ঝামেলা</text>
+<text lang="bn" x="438" y="196" font-family="Atma, sans-serif" font-weight="700" font-size="120" fill="#E63946" letter-spacing="-2">ঝামেলা</text>
+<text x="442" y="276" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="800" font-size="56" fill="#FFFBF0" letter-spacing="8">JHAMELA</text>
+<rect x="442" y="300" width="120" height="6" fill="#E63946"/>
+<text lang="bn" x="442" y="356" font-family="Hind Siliguri, sans-serif" font-weight="600" font-size="34" fill="#FFFBF0">ঝামেলা জেনে নিন।</text>
+<text x="442" y="392" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="500" font-size="20" fill="#FFFBF0" opacity="0.7" letter-spacing="1">Know the hassle before you go.</text>
+<text x="442" y="560" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="600" font-size="13" fill="#FFFBF0" opacity="0.5" letter-spacing="4">ANONYMOUS · BANGLADESH</text>
+<g fill="#E63946" opacity="0.8">
+<circle cx="1080" cy="540" r="4"/>
+<circle cx="1095" cy="540" r="4"/>
+<circle cx="1110" cy="540" r="4"/>
+</g>
 </svg>

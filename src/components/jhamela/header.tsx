@@ -7,34 +7,33 @@ import { BRAND } from "@/lib/i18n";
 
 export function Header() {
   const { locale, toggleLocale, t } = useLocale();
-  const { goHome, startReport, openAbout, openModeration } = useApp();
+  const { goHome, startReport, openAbout } = useApp();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-brutal bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        {/* Brand */}
         <button
           onClick={goHome}
           className="flex items-center gap-2 transition-transform hover:-translate-y-0.5"
-          aria-label="JHAMELA home"
+          aria-label={`${BRAND.nameBn} — ${BRAND.nameEn}`}
         >
-          
-          <img src="/brand/jhamela-mark.svg" alt="" className="h-9 w-9" />
+          <img src="/brand/jhamela-mark.svg" alt="" className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
           <span className="font-display-bn text-2xl leading-none text-[var(--brand-primary)] sm:text-3xl">
             {BRAND.nameBn}
           </span>
         </button>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        {/* Desktop nav — PUBLIC ONLY: home, about, language, report.
+            Admin/moderation is intentionally NOT surfaced here (hard requirement). */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           <NavButton onClick={goHome}>{t("nav.home")}</NavButton>
           <NavButton onClick={openAbout}>{t("nav.about")}</NavButton>
-          <NavButton onClick={openModeration} className="text-[var(--fg-muted)]">
-            {t("nav.moderate")}
-          </NavButton>
           <button
             onClick={toggleLocale}
             className="brutal-btn bg-[var(--bg-surface)] px-3 py-1.5 font-latin text-sm text-[var(--fg-primary)]"
-            aria-label="Switch language"
+            aria-label={locale === "bn" ? "Switch to English" : "বাংলায় পরিবর্তন করুন"}
           >
             <span className="font-latin">{locale === "bn" ? "EN" : "বাংলা"}</span>
           </button>
@@ -46,6 +45,7 @@ export function Header() {
           </button>
         </nav>
 
+        {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen((v) => !v)}
           className="brutal-btn bg-[var(--bg-surface)] p-2 md:hidden"
@@ -56,6 +56,7 @@ export function Header() {
         </button>
       </div>
 
+      {/* Mobile menu — PUBLIC ONLY */}
       {mobileOpen && (
         <div className="border-t-[3px] border-brutal bg-[var(--bg-surface)] md:hidden">
           <div className="flex flex-col gap-2 p-4">
@@ -64,9 +65,6 @@ export function Header() {
             </MobileNavButton>
             <MobileNavButton onClick={() => { openAbout(); setMobileOpen(false); }}>
               {t("nav.about")}
-            </MobileNavButton>
-            <MobileNavButton onClick={() => { openModeration(); setMobileOpen(false); }}>
-              {t("nav.moderate")}
             </MobileNavButton>
             <div className="flex gap-2">
               <button
@@ -101,7 +99,7 @@ function NavButton({
   return (
     <button
       onClick={onClick}
-      className={`font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)] ${className}`}
+      className={`font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)] focus-visible:bg-[var(--bg-muted-surface)] ${className}`}
     >
       {children}
     </button>

@@ -30,7 +30,11 @@ export function ReportView() {
   const [serviceQuery, setServiceQuery] = React.useState("");
   const [locationQuery, setLocationQuery] = React.useState("");
   const [serviceId, setServiceId] = React.useState<string | null>(null);
+  const [serviceType, setServiceType] = React.useState<"canonical" | "other">("canonical");
+  const [serviceText, setServiceText] = React.useState<string>("");
   const [locationId, setLocationId] = React.useState<string | null>(null);
+  const [locationType, setLocationType] = React.useState<"canonical" | "other">("canonical");
+  const [locationText, setLocationText] = React.useState<string>("");
   const [totalCost, setTotalCost] = React.useState<string>("");
   const [extraCost, setExtraCost] = React.useState<string>("");
   const [timeDays, setTimeDays] = React.useState<string>("");
@@ -104,8 +108,8 @@ export function ReportView() {
 
   const canProceed = React.useCallback((currentStep: string): boolean => {
     switch (currentStep) {
-      case "service": return !!serviceId;
-      case "location": return !!locationId;
+      case "service": return serviceType === "other" ? serviceText.trim().length >= 2 : !!serviceId;
+      case "location": return locationType === "other" ? locationText.trim().length >= 2 : !!locationId;
       case "cost": return true; // optional
       case "time": return true;
       case "visits": return true;
@@ -114,7 +118,7 @@ export function ReportView() {
       case "experience": return true;
       default: return false;
     }
-  }, [serviceId, locationId, intermediary, hassle]);
+  }, [serviceId, serviceType, serviceText, locationId, locationType, locationText, intermediary, hassle]);
 
   const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
@@ -128,8 +132,12 @@ export function ReportView() {
       const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
       const payload = {
-        serviceId,
-        locationId,
+        serviceId: serviceType === "canonical" ? serviceId : null,
+        serviceType,
+        serviceText: serviceType === "other" ? serviceText.trim() : null,
+        locationId: locationType === "canonical" ? locationId : null,
+        locationType,
+        locationText: locationType === "other" ? locationText.trim() : null,
         totalCost: totalCost ? Number(totalCost) : null,
         extraCost: extraCost ? Number(extraCost) : null,
         timeTakenDays: timeDays ? Number(timeDays) : null,
@@ -188,7 +196,11 @@ export function ReportView() {
                 setStep(0);
                 setStatus("form");
                 setServiceId(null);
+                setServiceType("canonical");
+                setServiceText("");
                 setLocationId(null);
+                setLocationType("canonical");
+                setLocationText("");
                 setTotalCost("");
                 setExtraCost("");
                 setTimeDays("");
@@ -274,31 +286,88 @@ export function ReportView() {
 
         {currentStep === "service" && (
           <Step title={t("report.step.service")}>
-            <SearchSelect
-              query={serviceQuery}
-              setQuery={setServiceQuery}
-              placeholder={t("report.selectServiceSearch")}
-              options={filteredServices}
-              selectedId={serviceId}
-              onSelect={setServiceId}
-              getLabel={(o) => (locale === "bn" ? o.nameBn : o.nameEn)}
-              getKey={(o) => o.id}
-            />
+            {/* Mode toggle: canonical / other */}
+            <div className="mb-3 flex gap-2">
+              <ModeToggle
+                active={serviceType === "canonical"}
+                onClick={() => { setServiceType("canonical"); setServiceText(""); }}
+                label={t("report.selectService")}
+              />
+              <ModeToggle
+                active={serviceType === "other"}
+                onClick={() => { setServiceType("other"); setServiceId(null); setServiceQuery(""); }}
+                label={t("report.service.other")}
+              />
+            </div>
+            {serviceType === "canonical" ? (
+              <SearchSelect
+                query={serviceQuery}
+                setQuery={setServiceQuery}
+                placeholder={t("report.selectServiceSearch")}
+                options={filteredServices}
+                selectedId={serviceId}
+                onSelect={setServiceId}
+                getLabel={(o) => (locale === "bn" ? o.nameBn : o.nameEn)}
+                getKey={(o) => o.id}
+              />
+            ) : (
+              <div>
+                <input
+                  type="text"
+                  value={serviceText}
+                  onChange={(e) => setServiceText(e.target.value)}
+                  maxLength={120}
+                  placeholder={t("report.service.other.placeholder")}
+                  className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--brand-accent)]"
+                  aria-label={t("report.service.other")}
+                />
+                <p className="font-body-bn mt-2 text-xs text-[var(--fg-muted)]">{t("report.service.other.help")}</p>
+                <p className="font-body-bn mt-1 text-xs text-[var(--state-warning)]">{t("report.experience.warn")}</p>
+              </div>
+            )}
           </Step>
         )}
 
         {currentStep === "location" && (
           <Step title={t("report.step.location")}>
-            <SearchSelect
-              query={locationQuery}
-              setQuery={setLocationQuery}
-              placeholder={t("report.selectLocationSearch")}
-              options={filteredLocations}
-              selectedId={locationId}
-              onSelect={setLocationId}
-              getLabel={(o) => (locale === "bn" ? o.labelBn : o.labelEn)}
-              getKey={(o) => o.id}
-            />
+            <div className="mb-3 flex gap-2">
+              <ModeToggle
+                active={locationType === "canonical"}
+                onClick={() => { setLocationType("canonical"); setLocationText(""); }}
+                label={t("report.selectLocation")}
+              />
+              <ModeToggle
+                active={locationType === "other"}
+                onClick={() => { setLocationType("other"); setLocationId(null); setLocationQuery(""); }}
+                label={t("report.location.other")}
+              />
+            </div>
+            {locationType === "canonical" ? (
+              <SearchSelect
+                query={locationQuery}
+                setQuery={setLocationQuery}
+                placeholder={t("report.selectLocationSearch")}
+                options={filteredLocations}
+                selectedId={locationId}
+                onSelect={setLocationId}
+                getLabel={(o) => (locale === "bn" ? o.labelBn : o.labelEn)}
+                getKey={(o) => o.id}
+              />
+            ) : (
+              <div>
+                <input
+                  type="text"
+                  value={locationText}
+                  onChange={(e) => setLocationText(e.target.value)}
+                  maxLength={120}
+                  placeholder={t("report.location.other.placeholder")}
+                  className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--brand-accent)]"
+                  aria-label={t("report.location.other")}
+                />
+                <p className="font-body-bn mt-2 text-xs text-[var(--fg-muted)]">{t("report.location.other.help")}</p>
+                <p className="font-body-bn mt-1 text-xs text-[var(--state-warning)]">{t("report.experience.warn")}</p>
+              </div>
+            )}
           </Step>
         )}
 
@@ -489,8 +558,12 @@ export function ReportView() {
         <div className="brutal-card-sm mt-4 bg-[var(--bg-muted-surface)] p-3 text-xs">
           <div className="font-body-bn font-semibold text-[var(--fg-muted)]">{t("report.review")}</div>
           <ul className="font-body-bn mt-1 space-y-0.5">
-            <li>✓ {selectedService ? (locale === "bn" ? selectedService.nameBn : selectedService.nameEn) : "—"}</li>
-            <li>✓ {selectedLocation ? (locale === "bn" ? selectedLocation.labelBn : selectedLocation.labelEn) : "—"}</li>
+            <li>✓ {serviceType === "other"
+              ? `${t("report.other")}: ${serviceText}`
+              : (selectedService ? (locale === "bn" ? selectedService.nameBn : selectedService.nameEn) : "—")}</li>
+            <li>✓ {locationType === "other"
+              ? `${t("report.other")}: ${locationText}`
+              : (selectedLocation ? (locale === "bn" ? selectedLocation.labelBn : selectedLocation.labelEn) : "—")}</li>
             {totalCost && <li>৳{totalCost}</li>}
             {intermediary && <li>{t(`dalal.${intermediary === "yes" ? "yes" : intermediary === "no" ? "no" : intermediary === "assisted_by_known_person" ? "assisted" : "preferNot"}`)}</li>}
             <li>{t("report.hassle." + hassle)}</li>
@@ -588,3 +661,21 @@ function SearchSelect<T extends { id: string }>({
     </div>
   );
 }
+
+function ModeToggle({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`font-body-bn flex-1 border-2 p-2 text-xs font-bold transition-colors ${
+        active
+          ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]"
+          : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted-surface)]"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
