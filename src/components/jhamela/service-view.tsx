@@ -9,6 +9,7 @@ import {
   SufficiencyBadge, StatCard, HassleLevel,
 } from "@/components/jhamela/ui-primitives";
 import { ReportCard } from "@/components/jhamela/report-card";
+import { SkeletonText, SkeletonMetric, SkeletonReportCard } from "@/components/jhamela/skeletons";
 import { hassleLevel } from "@/lib/aggregation";
 import {
   ArrowLeft, MapPin, Share2, Clock, Wallet, RefreshCw, Users, ExternalLink, FileText, TrendingUp,
@@ -78,11 +79,32 @@ export function ServiceView() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl flex-1 px-4 py-12">
-        <div className="font-body-bn animate-pulse text-[var(--fg-muted)]">{t("common.loading")}</div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto max-w-6xl flex-1 px-4 py-6">
+        <button onClick={goHome} className="brutal-btn mb-4 bg-[var(--bg-surface)] px-3 py-2 font-body-bn text-sm">
+          <ArrowLeft className="h-4 w-4" />
+          {t("service.back")}
+        </button>
+        {/* Header skeleton */}
+        <div className="brutal-card-sm p-5 sm:p-6 space-y-3">
+          <SkeletonText width="40%" />
+          <SkeletonText width="60%" className="h-3" />
+          <SkeletonText width="30%" className="h-3" />
+        </div>
+        {/* Metric cards skeleton */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="brutal-card-sm h-24 animate-pulse bg-[var(--bg-muted-surface)]" />
+            <SkeletonMetric key={i} />
+          ))}
+        </div>
+        {/* Dalal signal skeleton */}
+        <div className="mt-6 brutal-card p-5 sm:p-6 space-y-4 bg-[var(--brand-primary)]">
+          <SkeletonText width="30%" className="h-5" />
+          <SkeletonText width="50%" className="h-3" />
+        </div>
+        {/* Report cards skeleton */}
+        <div className="mt-6 space-y-3">
+          {[1, 2].map((i) => (
+            <SkeletonReportCard key={i} />
           ))}
         </div>
       </div>

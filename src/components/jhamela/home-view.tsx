@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/i18n";
 import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info } from "lucide-react";
 import type { SearchHitDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
+import { SkeletonCard } from "@/components/jhamela/skeletons";
 import { ParallaxHero } from "@/components/jhamela/parallax-hero";
 
 type TrendState = "surging" | "trending" | "popular" | "sparse";
@@ -184,12 +185,19 @@ export function HomeView() {
               {t("search.results")}
               {loading && <span className="text-sm font-normal text-[var(--fg-muted)]">…</span>}
             </div>
+            {loading && (
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3].map((i) => (
+                  <SkeletonCard key={i} />
+                ))}
+              </div>
+            )}
             {results && results.length === 0 && !loading && (
               <div className="brutal-card-sm p-6 text-center">
                 <p className="font-body-bn text-[var(--fg-muted)]">{t("search.noResults")}</p>
               </div>
             )}
-            {results && results.length > 0 && (
+            {results && results.length > 0 && !loading && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {results.map((hit) => (
                   <SearchResultCard key={hit.service.id} hit={hit} onOpen={() => openService(hit.service.slug)} />
@@ -219,7 +227,7 @@ export function HomeView() {
             {trendingLoading ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="brutal-card-sm h-28 animate-pulse bg-[var(--bg-muted-surface)]" />
+                  <SkeletonCard key={i} />
                 ))}
               </div>
             ) : trending.length === 0 ? (

@@ -653,3 +653,43 @@ Stage Summary:
 - USER DATA = ONLY WHAT THE USER ACTUALLY PROVIDES. The userLink field is 100% optional, never auto-populated, never inherited from service metadata.
 - JHAMELA-CURATED DATA = CLEARLY SEPARATED. The officialInfoUrl on the service page is explicitly labeled "অফিশিয়াল সরকারি ওয়েবসাইট ↗" and never appears on reports.
 - User-submitted URLs are validated (zod .url()), sanitized, and stored as user data — never called "official".
+
+---
+Task ID: SP-15
+Agent: Lead (main)
+Task: Skeleton loading states + admin panel polish.
+
+Work Log:
+- SKELETON SYSTEM (src/components/jhamela/skeletons.tsx):
+  • Created reusable primitives: SkeletonText, SkeletonCard, SkeletonMetric, SkeletonReportCard, SkeletonTableRow, Skeleton (generic).
+  • Neo-brutalist visual language: subtle pulse (animate-pulse), bg-muted-surface, border-strong/15.
+  • Respects prefers-reduced-motion: static opacity-60 instead of animation.
+  • Applied to: homepage trending cards (SkeletonCard), search results (SkeletonCard), service intelligence page (SkeletonText + SkeletonMetric + SkeletonReportCard for header/metrics/dalal/reports).
+  • No full-page spinners. Layout dimensions match final content to prevent layout shift.
+
+- ADMIN PANEL REBUILD (src/components/jhamela/moderation-view.tsx):
+  • Admin shell: JHAMELA ADMIN header + 3 tabs (Dashboard / Reports / Audit Log) + Logout button.
+  • Dashboard: real stats from /api/admin/stats (7 StatBoxes: total/pending/needsReview/approved/rejected/hidden/today) + recent queue (5 pending reports). Skeleton loading (SkeletonMetric + SkeletonTableRow). Error state with retry. Empty state.
+  • Reports queue: status filters (pending/needs_review/approved/rejected/hidden/all) + refresh button. Compact scannable rows with status badge, risk badge, service name, location, relative time, "view" button. Skeleton loading (SkeletonTableRow). Empty state ("এই ফিল্টারে কোনো রিপোর্ট পাওয়া যায়নি।"). Error state with retry.
+  • Report detail workspace: modal overlay with main (service/location/cost/time/visits/dalal/hassle/userLink/experienceText/riskFlags) + sidebar (Trust/Risk: risk score, PII detected, duplicate signal) + actions (Approve/Reject with reason dropdown/Hide). Every action calls the audit-event-creating API.
+  • Audit log: chronological list of moderation events (reportId, from→to status, actor, timestamp). Skeleton loading. Empty state.
+  • Security: all admin APIs remain auth-gated (401 without code). Admin NOT in public nav/footer. sessionStorage-based auth.
+  • Patterns not accusations: admin shows risk/moderation info; public UI never becomes accusation rankings.
+  • Responsive: cards on mobile, denser table layout on desktop. Touch targets ≥44px.
+  • Accessibility: keyboard navigation, visible focus, status badges paired with text (not color alone).
+
+Verification:
+- Homepage trending: SkeletonCard during loading ✓
+- Search results: SkeletonCard during loading ✓
+- Service page: SkeletonText/Metric/ReportCard during loading (header + metrics + dalal + reports) ✓
+- Admin login: auth-gated, sessionStorage ✓
+- Admin dashboard: 7 stat boxes (real data), 5 recent reports ✓
+- Admin reports: filter pills + 6 report rows + view detail ✓
+- Report detail: modal with main data + risk sidebar + Approve/Reject(reason)/Hide ✓
+- Audit log: tab navigation + chronological events ✓
+- tsc: 0 errors ✓
+- lint: 0 errors ✓
+- tests: 15/15 pass ✓
+- build: SUCCESS ✓
+- No hardcoded counts, no fake queue data ✓
+- No public admin exposure ✓
