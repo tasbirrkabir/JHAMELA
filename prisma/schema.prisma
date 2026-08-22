@@ -1,0 +1,171 @@
+// JHAMELA — Prisma schema
+// Source of truth: DATA_MODEL.md
+// Environment constraint: SQLite (equivalent relational store, acceptable per ARCHITECTURE.md).
+// Note: SQLite has no native enum type — Prisma stores enums as TEXT with app-level validation.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Moderation state of a report (DATA_MODEL.md §3)
+// Values: pending | approved | rejected | hidden | needs_review
+// ---------------------------------------------------------------------------
+model Report {
+  id                String   @id @default(cuid())
+  serviceId         String
+  locationId        String
+
+  // Required structured fields
+  totalCost          Int?     // BDT, non-negative. Nullable to allow "prefer not to say"-style omission on cost.
+  timeTakenDays     Int?     // non-negative
+  visitCount        Int?     // non-negative
+  intermediaryStatus String  // yes | no | assisted_by_known_person | prefer_not_to_say
+  hassleRating      Int      // 1..5
+
+  // Optional structured fields
+  extraCost         Int?
+  intermediaryFee   Int?
+  intermediaryReason String?
+  selfServicePossible String? // yes | no | unsure
+  experienceText    String?
+  evidenceAttached  Boolean  @default(false)
+  evidenceObjectKey  String?
+
+  // Moderation / trust (internal only — never exposed publicly in raw form)
+  moderationStatus  String   @default("pending") // pending | approved | rejected | hidden | needs_review
+  riskScore         Int      @default(0) // 0..100 internal heuristic
+  riskFlags         String   @default("[]") // JSON array of flag codes
+  dedupHash         String?  // normalized fingerprint for duplicate detection
+  clientIpHash      String?  // hashed, short-retention; not exposed publicly
+  idempotencyKey    String?
+
+  submittedAt       DateTime @default(now())
+  moderatedAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  service           Service  @relation(fields: [serviceId], references: [id])
+  location          Location @relation(fields: [locationId], references: [id])
+  moderationEvents  ModerationEvent[]
+
+  @@index([serviceId, locationId])
+  @@index([moderationStatus])
+  @@index([dedupHash])
+  @@index([idempotencyKey])
+}
+
+// ---------------------------------------------------------------------------
+// Append-only moderation event trail (DATA_MODEL.md)
+// ---------------------------------------------------------------------------
+model ModerationEvent {
+  id          String   @id @default(cuid())
+  reportId    String
+  actorId     String   // moderator identifier (internal)
+  fromStatus  String
+  toStatus    String
+  reasonCode  String?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  report      Report   @relation(fields: [reportId], references: [id])
+
+  @@index([reportId])
+}
+
+// ---------------------------------------------------------------------------
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameBn    String
+  nameEn    String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  services  Service[]
+}
+
+model Service {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameBn        String
+  nameEn        String
+  categoryId    String
+  descriptionBn String?
+  descriptionEn String?
+  officialInfoUrl String?
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  category      Category @relation(fields: [categoryId], references: [id])
+  aliases       ServiceAlias[]
+  reports       Report[]
+  aggregates    AggregateSnapshot[]
+
+  @@index([categoryId])
+}
+
+model ServiceAlias {
+  id          String   @id @default(cuid())
+  serviceId   String
+  locale      String   // "bn" | "en"
+  alias       String
+  aliasNorm   String   // normalized lowercase for matching
+  createdAt   DateTime @default(now())
+
+  service     Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId])
+  @@index([aliasNorm])
+  @@unique([serviceId, locale, aliasNorm])
+}
+
+model Location {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  countryCode String   @default("BD")
+  division    String
+  divisionBn  String
+  district     String
+  districtBn  String
+  cityArea    String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reports     Report[]
+  aggregates  AggregateSnapshot[]
+}
+
+// ---------------------------------------------------------------------------
+// Derived aggregate snapshot for fast reads (DATA_MODEL.md §AggregateSnapshot)
+// Only includes eligible (approved, non-duplicate, non-hidden) reports.
+// ---------------------------------------------------------------------------
+model AggregateSnapshot {
+  id                 String   @id @default(cuid())
+  serviceId          String
+  locationId         String?
+  reportCount        Int      @default(0)
+  medianTotalCost    Int?
+  medianExtraCost    Int?
+  medianTimeDays     Int?
+  medianVisitCount   Int?
+  intermediaryRate   Float?   // 0..1
+  selfServiceRate    Float?
+  medianHassleRating Float?
+  sufficiencyState   String   @default("insufficient") // insufficient | emerging | meaningful
+  calculationVersion Int      @default(1)
+  calculatedAt       DateTime @default(now())
+
+  service            Service  @relation(fields: [serviceId], references: [id])
+  location           Location? @relation(fields: [locationId], references: [id])
+
+  @@unique([serviceId, locationId])
+  @@index([serviceId])
+}

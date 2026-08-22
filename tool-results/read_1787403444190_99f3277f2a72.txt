@@ -1,0 +1,1017 @@
+     1→/**
+     2→ * JHAMELA — Canonical Taxonomy Seed Data
+     3→ * -----------------------------------------------
+     4→ * Source of truth: JHAMELA_PRD.md (MVP focus: Bangladesh public-service &
+     5→ * bureaucratic tasks). This module contains REAL canonical taxonomy only —
+     6→ * categories, services (bilingual + aliases) and Bangladesh administrative
+     7→ * geography. No fake community reports, no fake statistics.
+     8→ *
+     9→ * Conventions:
+    10→ *  - slugs are kebab-case, unique and stable identifiers.
+    11→ *  - Bengali strings are natural, accurate Unicode Bengali (not machine-translated).
+    12→ *  - aliases cover Bengali, English, mixed, abbreviations, colloquialisms and
+    13→ *    common spelling variants — this powers the bilingual search index.
+    14→ *  - officialInfoUrl is included only where a real, well-known Bangladesh
+    15→ *    government portal exists; otherwise it is omitted.
+    16→ */
+    17→
+    18→// ---------------------------------------------------------------------------
+    19→// Types
+    20→// ---------------------------------------------------------------------------
+    21→
+    22→export interface SeedCategory {
+    23→  slug: string
+    24→  nameBn: string
+    25→  nameEn: string
+    26→}
+    27→
+    28→export interface SeedService {
+    29→  slug: string
+    30→  nameBn: string
+    31→  nameEn: string
+    32→  categorySlug: string
+    33→  descriptionBn: string
+    34→  descriptionEn: string
+    35→  aliases: { bn: string[]; en: string[] }
+    36→  officialInfoUrl?: string
+    37→}
+    38→
+    39→export interface SeedLocation {
+    40→  slug: string
+    41→  countryCode: string // "BD"
+    42→  division: string // English division name
+    43→  divisionBn: string // Bengali division name
+    44→  district: string // English district name
+    45→  districtBn: string // Bengali district name
+    46→  cityArea?: string
+    47→  aliases: { bn: string[]; en: string[] }
+    48→}
+    49→
+    50→// ---------------------------------------------------------------------------
+    51→// Categories (8)
+    52→// ---------------------------------------------------------------------------
+    53→
+    54→export const seedCategories: SeedCategory[] = [
+    55→  {
+    56→    slug: "passport",
+    57→    nameBn: "পাসপোর্ট",
+    58→    nameEn: "Passport",
+    59→  },
+    60→  {
+    61→    slug: "nid",
+    62→    nameBn: "জাতীয় পরিচয়পত্র",
+    63→    nameEn: "National ID (NID)",
+    64→  },
+    65→  {
+    66→    slug: "birth",
+    67→    nameBn: "জন্ম নিবন্ধন",
+    68→    nameEn: "Birth Registration",
+    69→  },
+    70→  {
+    71→    slug: "driving-licence",
+    72→    nameBn: "ড্রাইভিং লাইসেন্স",
+    73→    nameEn: "Driving Licence",
+    74→  },
+    75→  {
+    76→    slug: "trade-licence",
+    77→    nameBn: "ট্রেড লাইসেন্স",
+    78→    nameEn: "Trade Licence",
+    79→  },
+    80→  {
+    81→    slug: "land",
+    82→    nameBn: "ভূমি সংক্রান্ত",
+    83→    nameEn: "Land Services",
+    84→  },
+    85→  {
+    86→    slug: "certificates",
+    87→    nameBn: "সনদপত্র ও দলিল",
+    88→    nameEn: "Certificates & Documents",
+    89→  },
+    90→  {
+    91→    slug: "public-office",
+    92→    nameBn: "অন্যান্য সরকারি সেবা",
+    93→    nameEn: "Other Public Office Services",
+    94→  },
+    95→]
+    96→
+    97→// ---------------------------------------------------------------------------
+    98→// Services (~27 across the 8 categories)
+    99→// ---------------------------------------------------------------------------
+   100→
+   101→export const seedServices: SeedService[] = [
+   102→  // --- Passport -------------------------------------------------------------
+   103→  {
+   104→    slug: "passport-new-application",
+   105→    nameBn: "নতুন পাসপোর্ট আবেদন",
+   106→    nameEn: "New Passport Application",
+   107→    categorySlug: "passport",
+   108→    descriptionBn:
+   109→      "বাংলাদেশ ই-পাসপোর্ট বা মেশিন রিডেবল পাসপোর্টের জন্য নতুন আবেদন দাখিলের সেবা।",
+   110→    descriptionEn:
+   111→      "Apply for a new Bangladeshi e-passport or machine-readable passport.",
+   112→    aliases: {
+   113→      bn: ["নতুন পাসপোর্ট", "ই পাসপোর্ট", "ই-পাসপোর্ট", "পাসপোর্ট করাবো", "ম্র পাসপোর্ট"],
+   114→      en: ["new passport", "passport application", "e-passport", "epassport", "MRP"],
+   115→    },
+   116→    officialInfoUrl: "https://www.epassport.gov.bd",
+   117→  },
+   118→  {
+   119→    slug: "passport-renewal",
+   120→    nameBn: "পাসপোর্ট নবায়ন",
+   121→    nameEn: "Passport Renewal",
+   122→    categorySlug: "passport",
+   123→    descriptionBn:
+   124→      "মেয়াদোত্তীর্ণ বা শেষ হয়ে যাওয়া পাসপোর্ট নবায়ন বা পুনরায় ইস্যুর আবেদন।",
+   125→    descriptionEn:
+   126→      "Renew or re-issue an expired or soon-to-expire Bangladeshi passport.",
+   127→    aliases: {
+   128→      bn: ["পাসপোর্ট রিনিউ", "পাসপোর্ট নবায়ন", "পাসপোর্ট রি-ইস্যু", "পুরোনো পাসপোর্ট নবায়ন"],
+   129→      en: ["passport renewal", "passport reissue", "re-issue passport", "renew passport"],
+   130→    },
+   131→    officialInfoUrl: "https://www.epassport.gov.bd",
+   132→  },
+   133→  {
+   134→    slug: "passport-correction",
+   135→    nameBn: "পাসপোর্ট তথ্য সংশোধন",
+   136→    nameEn: "Passport Data Correction",
+   137→    categorySlug: "passport",
+   138→    descriptionBn:
+   139→      "পাসপোর্টে ভুল নাম, জন্ম তারিখ বা অন্য কোনো তথ্য সংশোধনের আবেদন।",
+   140→    descriptionEn:
+   141→      "Correction of incorrect personal details (name, date of birth, etc.) on a passport.",
+   142→    aliases: {
+   143→      bn: ["পাসপোর্ট ভুল সংশোধন", "পাসপোর্টে নাম সংশোধন", "পাসপোর্ট তথ্য পরিবর্তন"],
+   144→      en: ["passport correction", "passport amendment", "passport detail change"],
+   145→    },
+   146→    officialInfoUrl: "https://www.epassport.gov.bd",
+   147→  },
+   148→  {
+   149→    slug: "passport-lost",
+   150→    nameBn: "হারানো পাসপোর্ট পুনরুদ্ধার",
+   151→    nameEn: "Lost Passport Reissue",
+   152→    categorySlug: "passport",
+   153→    descriptionBn:
+   154→      "হারিয়ে যাওয়া বা চুরি হওয়া পাসপোর্টের বিরুদ্ধে জিডি ও নতুন পাসপোর্ট ইস্যুর আবেদন।",
+   155→    descriptionEn:
+   156→      "File a GD for a lost/stolen passport and apply for a replacement passport.",
+   157→    aliases: {
+   158→      bn: ["হারানো পাসপোর্ট", "পাসপোর্ট হারিয়েছে", "পাসপোর্ট চুরি", "ডুপ্লিকেট পাসপোর্ট"],
+   159→      en: ["lost passport", "stolen passport", "duplicate passport", "passport replacement"],
+   160→    },
+   161→    officialInfoUrl: "https://www.epassport.gov.bd",
+   162→  },
+   163→
+   164→  // --- NID ------------------------------------------------------------------
+   165→  {
+   166→    slug: "nid-new-registration",
+   167→    nameBn: "নতুন জাতীয় পরিচয়পত্র নিবন্ধন",
+   168→    nameEn: "New NID Registration",
+   169→    categorySlug: "nid",
+   170→    descriptionBn:
+   171→      "নতুন ভোটার হিসেবে নিবন্ধন ও জাতীয় পরিচয়পত্র (NID) ইস্যুর আবেদন।",
+   172→    descriptionEn:
+   173→      "Register as a new voter and apply for a National ID (NID) card.",
+   174→    aliases: {
+   175→      bn: ["নতুন এনআইডি", "ভোটার কার্ড", "ভোটার আইডি", "জাপো নিবন্ধন", "নতুন ভোটার নিবন্ধন"],
+   176→      en: ["new NID", "voter card", "voter ID", "NID registration", "new voter registration"],
+   177→    },
+   178→    officialInfoUrl: "https://services.nidw.gov.bd",
+   179→  },
+   180→  {
+   181→    slug: "nid-correction",
+   182→    nameBn: "জাতীয় পরিচয়পত্র তথ্য সংশোধন",
+   183→    nameEn: "NID Data Correction",
+   184→    categorySlug: "nid",
+   185→    descriptionBn:
+   186→      "এনআইডি কার্ডে ভুল নাম, জন্ম তারিখ, ঠিকানা বা অন্য তথ্য সংশোধনের আবেদন।",
+   187→    descriptionEn:
+   188→      "Correction of personal details (name, DOB, address, etc.) on a National ID card.",
+   189→    aliases: {
+   190→      bn: ["এনআইডি সংশোধন", "ভোটার কার্ড সংশোধন", "এনআইডি তথ্য পরিবর্তন", "জাপো সংশোধন"],
+   191→      en: ["NID correction", "NID update", "voter card correction", "NID amend", "NID fix"],
+   192→    },
+   193→    officialInfoUrl: "https://services.nidw.gov.bd",
+   194→  },
+   195→  {
+   196→    slug: "nid-smart-card",
+   197→    nameBn: "এনআইডি স্মার্ট কার্ড আবেদন",
+   198→    nameEn: "NID Smart Card Application",
+   199→    categorySlug: "nid",
+   200→    descriptionBn:
+   201→      "হারানো বা নষ্ট স্মার্ট কার্ড পুনরুদ্ধার কিংবা নতুন স্মার্ট কার্ডের আবেদন।",
+   202→    descriptionEn:
+   203→      "Apply for a new or replacement NID smart card.",
+   204→    aliases: {
+   205→      bn: ["স্মার্ট কার্ড", "এনআইডি স্মার্ট কার্ড", "ভোটার স্মার্ট কার্ড", "স্মার্ট আইডি"],
+   206→      en: ["smart card", "NID smart card", "smart ID", "voter smart card"],
+   207→    },
+   208→    officialInfoUrl: "https://services.nidw.gov.bd",
+   209→  },
+   210→  {
+   211→    slug: "nid-lost-card",
+   212→    nameBn: "হারানো এনআইডি কার্ড পুনরুদ্ধার",
+   213→    nameEn: "Lost NID Card Replacement",
+   214→    categorySlug: "nid",
+   215→    descriptionBn:
+   216→      "হারিয়ে যাওয়া এনআইডি কার্ডের বিরুদ্ধে জিডি ও ডুপ্লিকেট কার্ড ইস্যুর আবেদন।",
+   217→    descriptionEn:
+   218→      "File a GD and apply for a duplicate NID card after losing the original.",
+   219→    aliases: {
+   220→      bn: ["এনআইডি হারিয়েছে", "হারানো ভোটার কার্ড", "এনআইডি ডুপ্লিকেট", "ভোটার কার্ড হারানো"],
+   221→      en: ["lost NID", "duplicate NID", "lost voter card", "NID replacement"],
+   222→    },
+   223→    officialInfoUrl: "https://services.nidw.gov.bd",
+   224→  },
+   225→
+   226→  // --- Birth registration ---------------------------------------------------
+   227→  {
+   228→    slug: "birth-certificate-new",
+   229→    nameBn: "জন্ম নিবন্ধন সনদ (নতুন)",
+   230→    nameEn: "New Birth Certificate",
+   231→    categorySlug: "birth",
+   232→    descriptionBn:
+   233→      "নতুন জন্ম নিবন্ধন সনদ তৈরির আবেদন — অনলাইন বা ইউনিয়ন/পৌরসভা/সিটি কর্পোরেশন অফিসে।",
+   234→    descriptionEn:
+   235→      "Apply for a new birth registration certificate via the online portal or local office.",
+   236→    aliases: {
+   237→      bn: ["জন্ম সনদ", "জন্ম নিবন্ধন", "জন্ম রেজিস্ট্রেশন", "জন্ম সার্টিফিকেট", "নতুন জন্ম সনদ"],
+   238→      en: ["birth certificate", "birth registration", "new birth certificate"],
+   239→    },
+   240→    officialInfoUrl: "https://bdris.gov.bd",
+   241→  },
+   242→  {
+   243→    slug: "birth-certificate-copy",
+   244→    nameBn: "জন্ম সনদের সংখ্যায়িত কপি",
+   245→    nameEn: "Birth Certificate Certified Copy",
+   246→    categorySlug: "birth",
+   247→    descriptionBn:
+   248→      "আগে থেকে থাকা জন্ম নিবন্ধন থেকে সংখ্যায়িত/অনলাইন কপি সংগ্রহের আবেদন।",
+   249→    descriptionEn:
+   250→      "Obtain a certified or online copy of an existing birth registration record.",
+   251→    aliases: {
+   252→      bn: ["জন্ম সনদের কপি", "সংখ্যায়িত কপি", "জন্ম সনদ প্রিন্ট", "জন্ম নিবন্ধন কপি"],
+   253→      en: ["birth certificate copy", "certified copy", "birth record copy", "print birth certificate"],
+   254→    },
+   255→    officialInfoUrl: "https://bdris.gov.bd",
+   256→  },
+   257→  {
+   258→    slug: "birth-certificate-correction",
+   259→    nameBn: "জন্ম সনদ সংশোধন",
+   260→    nameEn: "Birth Certificate Correction",
+   261→    categorySlug: "birth",
+   262→    descriptionBn:
+   263→      "জন্ম সনদে ভুল নাম, জন্ম তারিখ, বাবা-মায়ের নাম বা অন্য তথ্য সংশোধনের আবেদন।",
+   264→    descriptionEn:
+   265→      "Correction of incorrect personal details on a birth registration certificate.",
+   266→    aliases: {
+   267→      bn: ["জন্ম সনদ ভুল সংশোধন", "জন্ম নিবন্ধন সংশোধন", "জন্ম সনদ তথ্য পরিবর্তন"],
+   268→      en: ["birth certificate correction", "birth record amendment", "birth certificate fix"],
+   269→    },
+   270→    officialInfoUrl: "https://bdris.gov.bd",
+   271→  },
+   272→
+   273→  // --- Driving licence ------------------------------------------------------
+   274→  {
+   275→    slug: "driving-licence-new",
+   276→    nameBn: "নতুন ড্রাইভিং লাইসেন্স",
+   277→    nameEn: "New Driving Licence",
+   278→    categorySlug: "driving-licence",
+   279→    descriptionBn:
+   280→      "বিআরটিএ-র অধীনে নতুন ড্রাইভিং লাইসেন্সের আবেদন — লেখাপরীক্ষা ও প্র্যাক্টিক্যাল টেস্ট সহ।",
+   281→    descriptionEn:
+   282→      "Apply for a new driving licence via BRTA, including written and practical tests.",
+   283→    aliases: {
+   284→      bn: ["নতুন ড্রাইভিং", "ড্রাইভিং লাইসেন্স", "লাইসেন্স করাবো", "ডিএল", "ব্রিটা লাইসেন্স"],
+   285→      en: ["driving licence", "driving license", "DL", "new DL", "BRTA licence", "learner licence"],
+   286→    },
+   287→    officialInfoUrl: "https://brta.gov.bd",
+   288→  },
+   289→  {
+   290→    slug: "driving-licence-renewal",
+   291→    nameBn: "ড্রাইভিং লাইসেন্স নবায়ন",
+   292→    nameEn: "Driving Licence Renewal",
+   293→    categorySlug: "driving-licence",
+   294→    descriptionBn:
+   295→      "মেয়াদোত্তীর্ণ ড্রাইভিং লাইসেন্স নবায়ন বা মেয়াদ বৃদ্ধির আবেদন।",
+   296→    descriptionEn:
+   297→      "Renew an expired driving licence or extend its validity via BRTA.",
+   298→    aliases: {
+   299→      bn: ["ড্রাইভিং রিনিউ", "লাইসেন্স নবায়ন", "ডিএল রিনিউয়াল", "লাইসেন্স মেয়াদ বাড়ানো"],
+   300→      en: ["DL renewal", "driving licence renewal", "driving license renewal", "renew DL"],
+   301→    },
+   302→    officialInfoUrl: "https://brta.gov.bd",
+   303→  },
+   304→  {
+   305→    slug: "driving-licence-duplicate",
+   306→    nameBn: "ডুপ্লিকেট ড্রাইভিং লাইসেন্স",
+   307→    nameEn: "Duplicate Driving Licence",
+   308→    categorySlug: "driving-licence",
+   309→    descriptionBn:
+   310→      "হারানো, নষ্ট বা ক্ষতিগ্রস্ত ড্রাইভিং লাইসেন্সের বিপরীতে ডুপ্লিকেট কার্ড ইস্যুর আবেদন।",
+   311→    descriptionEn:
+   312→      "Apply for a duplicate driving licence if the original is lost, damaged or destroyed.",
+   313→    aliases: {
+   314→      bn: ["ডুপ্লিকেট লাইসেন্স", "হারানো ড্রাইভিং লাইসেন্স", "লাইসেন্ড ডুপ্লিকেট"],
+   315→      en: ["duplicate DL", "duplicate driving licence", "lost driving licence", "replacement DL"],
+   316→    },
+   317→    officialInfoUrl: "https://brta.gov.bd",
+   318→  },
+   319→
+   320→  // --- Trade licence --------------------------------------------------------
+   321→  {
+   322→    slug: "trade-licence-new",
+   323→    nameBn: "নতুন ট্রেড লাইসেন্স",
+   324→    nameEn: "New Trade Licence",
+   325→    categorySlug: "trade-licence",
+   326→    descriptionBn:
+   327→      "সিটি কর্পোরেশন, পৌরসভা বা ইউনিয়ন পরিষদ থেকে ব্যবসার জন্য নতুন ট্রেড লাইসেন্স ইস্যুর আবেদন।",
+   328→    descriptionEn:
+   329→      "Apply for a new trade licence from the city corporation, municipality or union parishad.",
+   330→    aliases: {
+   331→      bn: ["ট্রেড লাইসেন্স", "টিএল", "নতুন টিএল", "ব্যবসার লাইসেন্স", "সিটি কর্পোরেশন ট্রেড লাইসেন্স"],
+   332→      en: ["trade licence", "trade license", "TL", "new TL", "business licence", "city corporation trade licence"],
+   333→    },
+   334→  },
+   335→  {
+   336→    slug: "trade-licence-renewal",
+   337→    nameBn: "ট্রেড লাইসেন্স নবায়ন",
+   338→    nameEn: "Trade Licence Renewal",
+   339→    categorySlug: "trade-licence",
+   340→    descriptionBn:
+   341→      "মেয়াদোত্তীর্ণ ট্রেড লাইসেন্স নবায়ন ও বার্ষিক ট্যাক্স পরিশোধের আবেদন।",
+   342→    descriptionEn:
+   343→      "Renew an expired trade licence and pay the annual tax at the issuing local body.",
+   344→    aliases: {
+   345→      bn: ["ট্রেড রিনিউ", "টিএল নবায়ন", "ট্রেড লাইসেন্স রিনিউ", "ট্রেড লাইসেন্স মেয়াদ বৃদ্ধি"],
+   346→      en: ["trade licence renewal", "trade license renewal", "TL renewal", "renew trade licence"],
+   347→    },
+   348→  },
+   349→  {
+   350→    slug: "trade-licence-correction",
+   351→    nameBn: "ট্রেড লাইসেন্স সংশোধন",
+   352→    nameEn: "Trade Licence Correction",
+   353→    categorySlug: "trade-licence",
+   354→    descriptionBn:
+   355→      "ট্রেড লাইসেন্সে ভুল ব্যবসার নাম, মালিকের নাম বা ঠিকানা সংশোধনের আবেদন।",
+   356→    descriptionEn:
+   357→      "Correction of business name, owner name or address on an existing trade licence.",
+   358→    aliases: {
+   359→      bn: ["ট্রেড লাইসেন্স ভুল সংশোধন", "টিএল সংশোধন", "ট্রেড লাইসেন্স তথ্য পরিবর্তন"],
+   360→      en: ["trade licence correction", "trade license amendment", "TL correction", "TL amend"],
+   361→    },
+   362→  },
+   363→
+   364→  // --- Land -----------------------------------------------------------------
+   365→  {
+   366→    slug: "land-mutation",
+   367→    nameBn: "ভূমি মিউটেশন / নামজারি",
+   368→    nameEn: "Land Mutation (Namjari)",
+   369→    categorySlug: "land",
+   370→    descriptionBn:
+   371→      "ভূমির মালিকানা পরিবর্তনের পর নামজারি বা মিউটেশন সম্পন্ন করে নতুন মালিকের নামে রেকর্ড হালনাগাদের আবেদন।",
+   372→    descriptionEn:
+   373→      "Apply for land mutation (namjari) to update records in the new owner's name after transfer of ownership.",
+   374→    aliases: {
+   375→      bn: ["নামজারি", "মিউটেশন", "ভূমি বন্টন", "দখল নামজারি", "মিউটেশন কেস"],
+   376→      en: ["land mutation", "namjari", "mutation case", "land record update", "mutation of land"],
+   377→    },
+   378→    officialInfoUrl: "https://www.land.gov.bd",
+   379→  },
+   380→  {
+   381→    slug: "land-record-copy",
+   382→    nameBn: "ভূমির খতিয়ান / পর্চা সংগ্রহ",
+   383→    nameEn: "Land Record (Khatian / Porcha) Copy",
+   384→    categorySlug: "land",
+   385→    descriptionBn:
+   386→      "নামজারি বা মিউটেশন সম্পন্ন হওয়ার পর খতিয়ান/পর্চা সংগ্রহের আবেদন — ইউনিয়ন ভূমি অফিস বা অনলাইনে।",
+   387→    descriptionEn:
+   388→      "Obtain a copy of the land record (khatian / porcha) from the union land office or online portal.",
+   389→    aliases: {
+   390→      bn: ["খতিয়ান", "পর্চা", "এস এ খতিয়ান", "এসএ পর্চা", "ভূমি পর্চা", "মৌজা পর্চা"],
+   391→      en: ["khatian", "porcha", "land record", "SA khatian", "land porcha", "RS khatian"],
+   392→    },
+   393→    officialInfoUrl: "https://www.land.gov.bd",
+   394→  },
+   395→  {
+   396→    slug: "land-registration",
+   397→    nameBn: "ভূমি দলিল রেজিস্ট্রেশন",
+   398→    nameEn: "Land Deed Registration",
+   399→    categorySlug: "land",
+   400→    descriptionBn:
+   401→      "জমি ক্রয়-বিক্রয়ের সালিশ বা দলিল স্থানীয় সাব-রেজিস্ট্রি অফিসে রেজিস্ট্রেশনের আবেদন।",
+   402→    descriptionEn:
+   403→      "Register a sale or transfer deed for land at the local sub-registry office.",
+   404→    aliases: {
+   405→      bn: ["দলিল রেজিস্ট্রেশন", "দলিল দলিল", "জমির দলিল", "রেজিস্ট্রি অফিস", "সালিশনামা"],
+   406→      en: ["land registration", "deed registration", "sale deed", "land deed", "sub-registry"],
+   407→    },
+   408→    officialInfoUrl: "https://www.minland.gov.bd",
+   409→  },
+   410→
+   411→  // --- Certificates & documents --------------------------------------------
+   412→  {
+   413→    slug: "police-clearance-certificate",
+   414→    nameBn: "পুলিশ ক্লিয়ারেন্স সার্টিফিকেট",
+   415→    nameEn: "Police Clearance Certificate",
+   416→    categorySlug: "certificates",
+   417→    descriptionBn:
+   418→      "বিদেশ ভ্রমণ, কর্মসংস্থান বা অভিবাসনের জন্য পুলিশ ক্লিয়ারেন্স সার্টিফিকেট (PCC) ইস্যুর আবেদন।",
+   419→    descriptionEn:
+   420→      "Apply for a Police Clearance Certificate (PCC) for travel, employment or immigration.",
+   421→    aliases: {
+   422→      bn: ["পিসিসি", "পুলিশ ক্লিয়ারেন্স", "পিসিসি সার্টিফিকেট", "ক্লিয়ারেন্স সার্টিফিকেট"],
+   423→      en: ["PCC", "police clearance", "police clearance certificate", "clearance certificate"],
+   424→    },
+   425→    officialInfoUrl: "https://pcc.police.gov.bd",
+   426→  },
+   427→  {
+   428→    slug: "inheritance-certificate",
+   429→    nameBn: "ওয়ারিশ সনদ",
+   430→    nameEn: "Inheritance Certificate (Warish)",
+   431→    categorySlug: "certificates",
+   432→    descriptionBn:
+   433→      "মৃত ব্যক্তির উত্তরাধিকারীদের তালিকা ও অংশ নির্ধারণ করে ইউনিয়ন পরিষদ থেকে ওয়ারিশ সনদ সংগ্রহের আবেদন।",
+   434→    descriptionEn:
+   435→      "Obtain an inheritance (warish) certificate from the union parishad listing legal heirs and their shares.",
+   436→    aliases: {
+   437→      bn: ["ওয়ারিশ", "ওয়ারিশ সনদ", "ওয়ারিশান", "ওয়ারিশনামা", "উত্তরাধিকার সনদ"],
+   438→      en: ["warish", "warishsan", "warish certificate", "inheritance certificate", "heir certificate"],
+   439→    },
+   440→  },
+   441→  {
+   442→    slug: "citizenship-certificate",
+   443→    nameBn: "নাগরিকত্ব সনদ",
+   444→    nameEn: "Citizenship Certificate",
+   445→    categorySlug: "certificates",
+   446→    descriptionBn:
+   447→      "বাংলাদেশী নাগরিক হিসেবে পরিচয় প্রমাণে নাগরিকত্ব সনদ সংগ্রহের আবেদন — সাধারণত ইউনিয়ন পরিষদ বা পৌরসভা থেকে।",
+   448→    descriptionEn:
+   449→      "Apply for a citizenship certificate, usually issued by the union parishad or municipality.",
+   450→    aliases: {
+   451→      bn: ["নাগরিকত্ব", "নাগরিক সনদ", "নাগরিকত্ব প্রমাণপত্র"],
+   452→      en: ["citizenship certificate", "citizenship", "citizen certificate"],
+   453→    },
+   454→  },
+   455→  {
+   456→    slug: "character-certificate",
+   457→    nameBn: "চারিত্রিক সনদপত্র",
+   458→    nameEn: "Character Certificate",
+   459→    categorySlug: "certificates",
+   460→    descriptionBn:
+   461→      "চাকরি, শিক্ষা বা অভিবাসনের জন্য চারিত্রিক সনদপত্র সংগ্রহের আবেদন — সাধারণত স্থানীয় ওয়ার্ড কমিশনার বা চেয়ারম্যানের মাধ্যমে।",
+   462→    descriptionEn:
+   463→      "Apply for a character certificate for employment, education or immigration purposes.",
+   464→    aliases: {
+   465→      bn: ["চারিত্রিক সনদ", "চরিত্র সনদ", "চারিত্রিক প্রশংসা সনদ"],
+   466→      en: ["character certificate", "character reference", "good conduct certificate"],
+   467→    },
+   468→  },
+   469→
+   470→  // --- Other public-office services ----------------------------------------
+   471→  {
+   472→    slug: "tin-application",
+   473→    nameBn: "টিন (TIN) আবেদন",
+   474→    nameEn: "TIN Application",
+   475→    categorySlug: "public-office",
+   476→    descriptionBn:
+   477→      "জাতীয় রাজস্ব বোর্ড (এনবিআর)-এর অধীনে নতুন ট্যাক্স আইডেন্টিফিকেশন নম্বর (TIN) বা ই-টিন সংগ্রহের আবেদন।",
+   478→    descriptionEn:
+   479→      "Apply for a new Tax Identification Number (TIN / e-TIN) from the National Board of Revenue (NBR).",
+   480→    aliases: {
+   481→      bn: ["টিন", "ই-টিন", "এনবিআর টিন", "ট্যাক্স আইডি", "ট্যাক্স নম্বর"],
+   482→      en: ["TIN", "e-TIN", "eTIN", "tax ID", "tax identification number", "NBR TIN"],
+   483→    },
+   484→    officialInfoUrl: "https://secure.incometax.gov.bd",
+   485→  },
+   486→  {
+   487→    slug: "gas-connection-new",
+   488→    nameBn: "নতুন গ্যাস সংযোগ আবেদন",
+   489→    nameEn: "New Gas Connection Application",
+   490→    categorySlug: "public-office",
+   491→    descriptionBn:
+   492→      "আবাসিক বা বাণিজ্যিক ব্যবহারের জন্য টিটাস, কারগিল বা অন্য গ্যাস বিতরণ কোম্পানি থেকে নতুন গ্যাস সংযোগের আবেদন।",
+   493→    descriptionEn:
+   494→      "Apply for a new residential or commercial gas connection from a licensed gas distribution company.",
+   495→    aliases: {
+   496→      bn: ["গ্যাস সংযোগ", "নতুন গ্যাস লাইন", "গ্যাস কানেকশন", "পাইপ গ্যাস"],
+   497→      en: ["gas connection", "new gas connection", "gas line", "piped gas"],
+   498→    },
+   499→  },
+   500→  {
+   501→    slug: "electricity-connection-new",
+   502→    nameBn: "নতুন বিদ্যুৎ সংযোগ আবেদন",
+   503→    nameEn: "New Electricity Connection Application",
+   504→    categorySlug: "public-office",
+   505→    descriptionBn:
+   506→      "আবাসিক, বাণিজ্যিক বা শিল্প ব্যবহারের জন্য স্থানীয় বিতরণ কোম্পানি (DESCO, REB ইত্যাদি) থেকে নতুন বিদ্যুৎ সংযোগের আবেদন।",
+   507→    descriptionEn:
+   508→      "Apply for a new residential, commercial or industrial electricity connection from the local distribution utility.",
+   509→    aliases: {
+   510→      bn: ["বিদ্যুৎ সংযোগ", "নতুন বিদ্যুৎ লাইন", "ইলেকট্রিক কানেকশন", "বিদ্যুৎ কানেকশন"],
+   511→      en: ["electricity connection", "new electric connection", "power connection", "electric meter"],
+   512→    },
+   513→  },
+   514→]
+   515→
+   516→// ---------------------------------------------------------------------------
+   517→// Locations — Bangladesh: 8 divisions + major districts (~40 entries)
+   518→// ---------------------------------------------------------------------------
+   519→
+   520→export const seedLocations: SeedLocation[] = [
+   521→  // --- Barishal division ----------------------------------------------------
+   522→  {
+   523→    slug: "barishal-barishal",
+   524→    countryCode: "BD",
+   525→    division: "Barishal",
+   526→    divisionBn: "বরিশাল",
+   527→    district: "Barishal",
+   528→    districtBn: "বরিশাল",
+   529→    aliases: {
+   530→      bn: ["বরিশাল", "বরিশাল শহর"],
+   531→      en: ["Barisal", "Barishal", "Barishal city"],
+   532→    },
+   533→  },
+   534→  {
+   535→    slug: "barishal-barguna",
+   536→    countryCode: "BD",
+   537→    division: "Barishal",
+   538→    divisionBn: "বরিশাল",
+   539→    district: "Barguna",
+   540→    districtBn: "বরগুনা",
+   541→    aliases: {
+   542→      bn: ["বরগুনা"],
+   543→      en: ["Barguna"],
+   544→    },
+   545→  },
+   546→  {
+   547→    slug: "barishal-bhola",
+   548→    countryCode: "BD",
+   549→    division: "Barishal",
+   550→    divisionBn: "বরিশাল",
+   551→    district: "Bhola",
+   552→    districtBn: "ভোলা",
+   553→    aliases: {
+   554→      bn: ["ভোলা"],
+   555→      en: ["Bhola"],
+   556→    },
+   557→  },
+   558→  {
+   559→    slug: "barishal-patuakhali",
+   560→    countryCode: "BD",
+   561→    division: "Barishal",
+   562→    divisionBn: "বরিশাল",
+   563→    district: "Patuakhali",
+   564→    districtBn: "পটুয়াখালী",
+   565→    aliases: {
+   566→      bn: ["পটুয়াখালী", "কুয়াকাটা"],
+   567→      en: ["Patuakhali", "Kuakata"],
+   568→    },
+   569→  },
+   570→
+   571→  // --- Chattogram division --------------------------------------------------
+   572→  {
+   573→    slug: "chattogram-chattogram",
+   574→    countryCode: "BD",
+   575→    division: "Chattogram",
+   576→    divisionBn: "চট্টগ্রাম",
+   577→    district: "Chattogram",
+   578→    districtBn: "চট্টগ্রাম",
+   579→    aliases: {
+   580→      bn: ["চট্টগ্রাম", "চাটগাঁ", "চিটাগাং"],
+   581→      en: ["Chittagong", "Chattogram", "Chatgamiya"],
+   582→    },
+   583→  },
+   584→  {
+   585→    slug: "chattogram-cumilla",
+   586→    countryCode: "BD",
+   587→    division: "Chattogram",
+   588→    divisionBn: "চট্টগ্রাম",
+   589→    district: "Cumilla",
+   590→    districtBn: "কুমিল্লা",
+   591→    aliases: {
+   592→      bn: ["কুমিল্লা"],
+   593→      en: ["Comilla", "Cumilla"],
+   594→    },
+   595→  },
+   596→  {
+   597→    slug: "chattogram-coxs-bazar",
+   598→    countryCode: "BD",
+   599→    division: "Chattogram",
+   600→    divisionBn: "চট্টগ্রাম",
+   601→    district: "Cox's Bazar",
+   602→    districtBn: "কক্সবাজার",
+   603→    aliases: {
+   604→      bn: ["কক্সবাজার"],
+   605→      en: ["Coxs Bazar", "Cox's Bazar", "Coxsbazar"],
+   606→    },
+   607→  },
+   608→  {
+   609→    slug: "chattogram-noakhali",
+   610→    countryCode: "BD",
+   611→    division: "Chattogram",
+   612→    divisionBn: "চট্টগ্রাম",
+   613→    district: "Noakhali",
+   614→    districtBn: "নোয়াখালী",
+   615→    aliases: {
+   616→      bn: ["নোয়াখালী", "নোৱাখালী"],
+   617→      en: ["Noakhali"],
+   618→    },
+   619→  },
+   620→  {
+   621→    slug: "chattogram-feni",
+   622→    countryCode: "BD",
+   623→    division: "Chattogram",
+   624→    divisionBn: "চট্টগ্রাম",
+   625→    district: "Feni",
+   626→    districtBn: "ফেনী",
+   627→    aliases: {
+   628→      bn: ["ফেনী"],
+   629→      en: ["Feni"],
+   630→    },
+   631→  },
+   632→  {
+   633→    slug: "chattogram-lakshmipur",
+   634→    countryCode: "BD",
+   635→    division: "Chattogram",
+   636→    divisionBn: "চট্টগ্রাম",
+   637→    district: "Lakshmipur",
+   638→    districtBn: "লক্ষ্মীপুর",
+   639→    aliases: {
+   640→      bn: ["লক্ষ্মীপুর"],
+   641→      en: ["Lakshmipur", "Laxmipur"],
+   642→    },
+   643→  },
+   644→
+   645→  // --- Dhaka division -------------------------------------------------------
+   646→  {
+   647→    slug: "dhaka-dhaka",
+   648→    countryCode: "BD",
+   649→    division: "Dhaka",
+   650→    divisionBn: "ঢাকা",
+   651→    district: "Dhaka",
+   652→    districtBn: "ঢাকা",
+   653→    aliases: {
+   654→      bn: ["ঢাকা", "ঢাকা শহর", "ঢাকা মেট্রো"],
+   655→      en: ["Dhaka", "Dacca", "Dhaka city"],
+   656→    },
+   657→  },
+   658→  {
+   659→    slug: "dhaka-gazipur",
+   660→    countryCode: "BD",
+   661→    division: "Dhaka",
+   662→    divisionBn: "ঢাকা",
+   663→    district: "Gazipur",
+   664→    districtBn: "গাজীপুর",
+   665→    aliases: {
+   666→      bn: ["গাজীপুর", "গাজিপুর"],
+   667→      en: ["Gazipur", "Gazipur city"],
+   668→    },
+   669→  },
+   670→  {
+   671→    slug: "dhaka-narayanganj",
+   672→    countryCode: "BD",
+   673→    division: "Dhaka",
+   674→    divisionBn: "ঢাকা",
+   675→    district: "Narayanganj",
+   676→    districtBn: "নারায়ণগঞ্জ",
+   677→    aliases: {
+   678→      bn: ["নারায়ণগঞ্জ"],
+   679→      en: ["Narayanganj"],
+   680→    },
+   681→  },
+   682→  {
+   683→    slug: "dhaka-narsingdi",
+   684→    countryCode: "BD",
+   685→    division: "Dhaka",
+   686→    divisionBn: "ঢাকা",
+   687→    district: "Narsingdi",
+   688→    districtBn: "নরসিংদী",
+   689→    aliases: {
+   690→      bn: ["নরসিংদী"],
+   691→      en: ["Narsingdi"],
+   692→    },
+   693→  },
+   694→  {
+   695→    slug: "dhaka-munshiganj",
+   696→    countryCode: "BD",
+   697→    division: "Dhaka",
+   698→    divisionBn: "ঢাকা",
+   699→    district: "Munshiganj",
+   700→    districtBn: "মুন্সিগঞ্জ",
+   701→    aliases: {
+   702→      bn: ["মুন্সিগঞ্জ"],
+   703→      en: ["Munshiganj", "Munsiganj"],
+   704→    },
+   705→  },
+   706→  {
+   707→    slug: "dhaka-manikganj",
+   708→    countryCode: "BD",
+   709→    division: "Dhaka",
+   710→    divisionBn: "ঢাকা",
+   711→    district: "Manikganj",
+   712→    districtBn: "মানিকগঞ্জ",
+   713→    aliases: {
+   714→      bn: ["মানিকগঞ্জ"],
+   715→      en: ["Manikganj"],
+   716→    },
+   717→  },
+   718→  {
+   719→    slug: "dhaka-tangail",
+   720→    countryCode: "BD",
+   721→    division: "Dhaka",
+   722→    divisionBn: "ঢাকা",
+   723→    district: "Tangail",
+   724→    districtBn: "টাঙ্গাইল",
+   725→    aliases: {
+   726→      bn: ["টাঙ্গাইল"],
+   727→      en: ["Tangail"],
+   728→    },
+   729→  },
+   730→  {
+   731→    slug: "dhaka-faridpur",
+   732→    countryCode: "BD",
+   733→    division: "Dhaka",
+   734→    divisionBn: "ঢাকা",
+   735→    district: "Faridpur",
+   736→    districtBn: "ফরিদপুর",
+   737→    aliases: {
+   738→      bn: ["ফরিদপুর"],
+   739→      en: ["Faridpur"],
+   740→    },
+   741→  },
+   742→  {
+   743→    slug: "dhaka-gopalganj",
+   744→    countryCode: "BD",
+   745→    division: "Dhaka",
+   746→    divisionBn: "ঢাকা",
+   747→    district: "Gopalganj",
+   748→    districtBn: "গোপালগঞ্জ",
+   749→    aliases: {
+   750→      bn: ["গোপালগঞ্জ"],
+   751→      en: ["Gopalganj"],
+   752→    },
+   753→  },
+   754→  {
+   755→    slug: "dhaka-kishoreganj",
+   756→    countryCode: "BD",
+   757→    division: "Dhaka",
+   758→    divisionBn: "ঢাকা",
+   759→    district: "Kishoreganj",
+   760→    districtBn: "কিশোরগঞ্জ",
+   761→    aliases: {
+   762→      bn: ["কিশোরগঞ্জ"],
+   763→      en: ["Kishoreganj"],
+   764→    },
+   765→  },
+   766→
+   767→  // --- Khulna division ------------------------------------------------------
+   768→  {
+   769→    slug: "khulna-khulna",
+   770→    countryCode: "BD",
+   771→    division: "Khulna",
+   772→    divisionBn: "খুলনা",
+   773→    district: "Khulna",
+   774→    districtBn: "খুলনা",
+   775→    aliases: {
+   776→      bn: ["খুলনা", "খুলনা শহর"],
+   777→      en: ["Khulna", "Khulna city"],
+   778→    },
+   779→  },
+   780→  {
+   781→    slug: "khulna-jashore",
+   782→    countryCode: "BD",
+   783→    division: "Khulna",
+   784→    divisionBn: "খুলনা",
+   785→    district: "Jashore",
+   786→    districtBn: "যশোর",
+   787→    aliases: {
+   788→      bn: ["যশোর"],
+   789→      en: ["Jessore", "Jashore"],
+   790→    },
+   791→  },
+   792→  {
+   793→    slug: "khulna-satkhira",
+   794→    countryCode: "BD",
+   795→    division: "Khulna",
+   796→    divisionBn: "খুলনা",
+   797→    district: "Satkhira",
+   798→    districtBn: "সাতক্ষীরা",
+   799→    aliases: {
+   800→      bn: ["সাতক্ষীরা"],
+   801→      en: ["Satkhira"],
+   802→    },
+   803→  },
+   804→  {
+   805→    slug: "khulna-bagerhat",
+   806→    countryCode: "BD",
+   807→    division: "Khulna",
+   808→    divisionBn: "খুলনা",
+   809→    district: "Bagerhat",
+   810→    districtBn: "বাগেরহাট",
+   811→    aliases: {
+   812→      bn: ["বাগেরহাট"],
+   813→      en: ["Bagerhat"],
+   814→    },
+   815→  },
+   816→  {
+   817→    slug: "khulna-kushtia",
+   818→    countryCode: "BD",
+   819→    division: "Khulna",
+   820→    divisionBn: "খুলনা",
+   821→    district: "Kushtia",
+   822→    districtBn: "কুষ্টিয়া",
+   823→    aliases: {
+   824→      bn: ["কুষ্টিয়া"],
+   825→      en: ["Kushtia"],
+   826→    },
+   827→  },
+   828→
+   829→  // --- Mymensingh division --------------------------------------------------
+   830→  {
+   831→    slug: "mymensingh-mymensingh",
+   832→    countryCode: "BD",
+   833→    division: "Mymensingh",
+   834→    divisionBn: "ময়মনসিংহ",
+   835→    district: "Mymensingh",
+   836→    districtBn: "ময়মনসিংহ",
+   837→    aliases: {
+   838→      bn: ["ময়মনসিংহ"],
+   839→      en: ["Mymensingh", "Momenshahi"],
+   840→    },
+   841→  },
+   842→  {
+   843→    slug: "mymensingh-netrokona",
+   844→    countryCode: "BD",
+   845→    division: "Mymensingh",
+   846→    divisionBn: "ময়মনসিংহ",
+   847→    district: "Netrokona",
+   848→    districtBn: "নেত্রকোণা",
+   849→    aliases: {
+   850→      bn: ["নেত্রকোণা"],
+   851→      en: ["Netrokona", "Netrakona"],
+   852→    },
+   853→  },
+   854→  {
+   855→    slug: "mymensingh-jamalpur",
+   856→    countryCode: "BD",
+   857→    division: "Mymensingh",
+   858→    divisionBn: "ময়মনসিংহ",
+   859→    district: "Jamalpur",
+   860→    districtBn: "জামালপুর",
+   861→    aliases: {
+   862→      bn: ["জামালপুর"],
+   863→      en: ["Jamalpur"],
+   864→    },
+   865→  },
+   866→
+   867→  // --- Rajshahi division ----------------------------------------------------
+   868→  {
+   869→    slug: "rajshahi-rajshahi",
+   870→    countryCode: "BD",
+   871→    division: "Rajshahi",
+   872→    divisionBn: "রাজশাহী",
+   873→    district: "Rajshahi",
+   874→    districtBn: "রাজশাহী",
+   875→    aliases: {
+   876→      bn: ["রাজশাহী", "রাজশাহী শহর"],
+   877→      en: ["Rajshahi", "Rajshahi city"],
+   878→    },
+   879→  },
+   880→  {
+   881→    slug: "rajshahi-bogura",
+   882→    countryCode: "BD",
+   883→    division: "Rajshahi",
+   884→    divisionBn: "রাজশাহী",
+   885→    district: "Bogura",
+   886→    districtBn: "বগুড়া",
+   887→    aliases: {
+   888→      bn: ["বগুড়া"],
+   889→      en: ["Bogura", "Bogra"],
+   890→    },
+   891→  },
+   892→  {
+   893→    slug: "rajshahi-pabna",
+   894→    countryCode: "BD",
+   895→    division: "Rajshahi",
+   896→    divisionBn: "রাজশাহী",
+   897→    district: "Pabna",
+   898→    districtBn: "পাবনা",
+   899→    aliases: {
+   900→      bn: ["পাবনা"],
+   901→      en: ["Pabna"],
+   902→    },
+   903→  },
+   904→  {
+   905→    slug: "rajshahi-natore",
+   906→    countryCode: "BD",
+   907→    division: "Rajshahi",
+   908→    divisionBn: "রাজশাহী",
+   909→    district: "Natore",
+   910→    districtBn: "নাটোর",
+   911→    aliases: {
+   912→      bn: ["নাটোর"],
+   913→      en: ["Natore"],
+   914→    },
+   915→  },
+   916→
+   917→  // --- Rangpur division -----------------------------------------------------
+   918→  {
+   919→    slug: "rangpur-rangpur",
+   920→    countryCode: "BD",
+   921→    division: "Rangpur",
+   922→    divisionBn: "রংপুর",
+   923→    district: "Rangpur",
+   924→    districtBn: "রংপুর",
+   925→    aliases: {
+   926→      bn: ["রংপুর", "রংপুর শহর"],
+   927→      en: ["Rangpur", "Rongpur"],
+   928→    },
+   929→  },
+   930→  {
+   931→    slug: "rangpur-dinajpur",
+   932→    countryCode: "BD",
+   933→    division: "Rangpur",
+   934→    divisionBn: "রংপুর",
+   935→    district: "Dinajpur",
+   936→    districtBn: "দিনাজপুর",
+   937→    aliases: {
+   938→      bn: ["দিনাজপুর"],
+   939→      en: ["Dinajpur"],
+   940→    },
+   941→  },
+   942→  {
+   943→    slug: "rangpur-nilphamari",
+   944→    countryCode: "BD",
+   945→    division: "Rangpur",
+   946→    divisionBn: "রংপুর",
+   947→    district: "Nilphamari",
+   948→    districtBn: "নীলফামারী",
+   949→    aliases: {
+   950→      bn: ["নীলফামারী"],
+   951→      en: ["Nilphamari"],
+   952→    },
+   953→  },
+   954→  {
+   955→    slug: "rangpur-panchagarh",
+   956→    countryCode: "BD",
+   957→    division: "Rangpur",
+   958→    divisionBn: "রংপুর",
+   959→    district: "Panchagarh",
+   960→    districtBn: "পঞ্চগড়",
+   961→    aliases: {
+   962→      bn: ["পঞ্চগড়"],
+   963→      en: ["Panchagarh", "Panchagar"],
+   964→    },
+   965→  },
+   966→
+   967→  // --- Sylhet division ------------------------------------------------------
+   968→  {
+   969→    slug: "sylhet-sylhet",
+   970→    countryCode: "BD",
+   971→    division: "Sylhet",
+   972→    divisionBn: "সিলেট",
+   973→    district: "Sylhet",
+   974→    districtBn: "সিলেট",
+   975→    aliases: {
+   976→      bn: ["সিলেট", "শ্রীহট্ট"],
+   977→      en: ["Sylhet", "Srihatta"],
+   978→    },
+   979→  },
+   980→  {
+   981→    slug: "sylhet-sunamganj",
+   982→    countryCode: "BD",
+   983→    division: "Sylhet",
+   984→    divisionBn: "সিলেট",
+   985→    district: "Sunamganj",
+   986→    districtBn: "সুনামগঞ্জ",
+   987→    aliases: {
+   988→      bn: ["সুনামগঞ্জ"],
+   989→      en: ["Sunamganj"],
+   990→    },
+   991→  },
+   992→  {
+   993→    slug: "sylhet-moulvibazar",
+   994→    countryCode: "BD",
+   995→    division: "Sylhet",
+   996→    divisionBn: "সিলেট",
+   997→    district: "Moulvibazar",
+   998→    districtBn: "মৌলভীবাজার",
+   999→    aliases: {
+  1000→      bn: ["মৌলভীবাজার", "মৌলভিবাজার"],
+  1001→      en: ["Moulvibazar", "Maulvibazar"],
+  1002→    },
+  1003→  },
+  1004→  {
+  1005→    slug: "sylhet-habiganj",
+  1006→    countryCode: "BD",
+  1007→    division: "Sylhet",
+  1008→    divisionBn: "সিলেট",
+  1009→    district: "Habiganj",
+  1010→    districtBn: "হবিগঞ্জ",
+  1011→    aliases: {
+  1012→      bn: ["হবিগঞ্জ"],
+  1013→      en: ["Habiganj"],
+  1014→    },
+  1015→  },
+  1016→]
+  1017→

@@ -1,0 +1,590 @@
+"use client";
+
+import * as React from "react";
+import { useLocale } from "@/components/locale-provider";
+import { useApp } from "@/lib/app-store";
+import { fetchBotToken } from "@/lib/pow-client";
+import type { IntermediaryStatus, SelfServicePossible } from "@/lib/types";
+import { INTERMEDIARY_STATUSES, SELF_SERVICE_OPTIONS } from "@/lib/validation";
+import {
+  ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Users, AlertTriangle,
+} from "lucide-react";
+
+interface ServiceOption { id: string; slug: string; nameBn: string; nameEn: string; }
+interface LocationOption { id: string; slug: string; labelBn: string; labelEn: string; }
+
+type Status = "form" | "submitting" | "success" | "error";
+
+export function ReportView() {
+  const { t, locale } = useLocale();
+  const { goHome, reportPrefillServiceSlug, openService } = useApp();
+
+  const [step, setStep] = React.useState(0);
+  const [status, setStatus] = React.useState<Status>("form");
+  const [errorMsg, setErrorMsg] = React.useState("");
+  const [submittedId, setSubmittedId] = React.useState<string | null>(null);
+
+  // Form state
+  const [services, setServices] = React.useState<ServiceOption[]>([]);
+  const [locations, setLocations] = React.useState<LocationOption[]>([]);
+  const [serviceQuery, setServiceQuery] = React.useState("");
+  const [locationQuery, setLocationQuery] = React.useState("");
+  const [serviceId, setServiceId] = React.useState<string | null>(null);
+  const [locationId, setLocationId] = React.useState<string | null>(null);
+  const [totalCost, setTotalCost] = React.useState<string>("");
+  const [extraCost, setExtraCost] = React.useState<string>("");
+  const [timeDays, setTimeDays] = React.useState<string>("");
+  const [visits, setVisits] = React.useState<string>("");
+  const [intermediary, setIntermediary] = React.useState<IntermediaryStatus | null>(null);
+  const [intermediaryFee, setIntermediaryFee] = React.useState<string>("");
+  const [intermediaryReason, setIntermediaryReason] = React.useState<string>("");
+  const [selfService, setSelfService] = React.useState<SelfServicePossible | null>(null);
+  const [hassle, setHassle] = React.useState<number>(3);
+  const [experience, setExperience] = React.useState<string>("");
+  const [honeypot, setHoneypot] = React.useState<string>("");
+
+  // Load taxonomy
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const [catRes, locRes] = await Promise.all([
+          fetch("/api/categories?withServices=true"),
+          fetch("/api/locations?limit=100"),
+        ]);
+        if (catRes.ok) {
+          const data = await catRes.json();
+          const all = (data.categories ?? []).flatMap((c: { services?: ServiceOption[] }) => c.services ?? []);
+          setServices(all);
+          // Prefill if a service was selected
+          if (reportPrefillServiceSlug) {
+            const match = all.find((s: ServiceOption) => s.slug === reportPrefillServiceSlug);
+            if (match) setServiceId(match.id);
+          }
+        }
+        if (locRes.ok) {
+          const data = await locRes.json();
+          setLocations(data.locations ?? []);
+        }
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, [reportPrefillServiceSlug]);
+
+  const filteredServices = React.useMemo(() => {
+    if (!serviceQuery.trim()) return services.slice(0, 30);
+    const q = serviceQuery.toLowerCase();
+    return services
+      .filter((s) =>
+        s.nameBn.toLowerCase().includes(q) ||
+        s.nameEn.toLowerCase().includes(q) ||
+        s.slug.includes(q)
+      )
+      .slice(0, 30);
+  }, [services, serviceQuery]);
+
+  const filteredLocations = React.useMemo(() => {
+    if (!locationQuery.trim()) return locations.slice(0, 30);
+    const q = locationQuery.toLowerCase();
+    return locations
+      .filter((l) =>
+        l.labelBn.toLowerCase().includes(q) ||
+        l.labelEn.toLowerCase().includes(q) ||
+        l.slug.includes(q)
+      )
+      .slice(0, 30);
+  }, [locations, locationQuery]);
+
+  const selectedService = services.find((s) => s.id === serviceId);
+  const selectedLocation = locations.find((l) => l.id === locationId);
+
+  const steps = [
+    "service", "location", "cost", "time", "visits", "dalal", "hassle", "experience",
+  ] as const;
+
+  const canProceed = React.useCallback((currentStep: string): boolean => {
+    switch (currentStep) {
+      case "service": return !!serviceId;
+      case "location": return !!locationId;
+      case "cost": return true; // optional
+      case "time": return true;
+      case "visits": return true;
+      case "dalal": return intermediary !== null;
+      case "hassle": return hassle >= 1 && hassle <= 5;
+      case "experience": return true;
+      default: return false;
+    }
+  }, [serviceId, locationId, intermediary, hassle]);
+
+  const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
+  const prev = () => setStep((s) => Math.max(s - 1, 0));
+
+  const submit = async () => {
+    setStatus("submitting");
+    setErrorMsg("");
+    try {
+      // Bot protection: solve proof-of-work
+      const botToken = await fetchBotToken();
+      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+      const payload = {
+        serviceId,
+        locationId,
+        totalCost: totalCost ? Number(totalCost) : null,
+        extraCost: extraCost ? Number(extraCost) : null,
+        timeTakenDays: timeDays ? Number(timeDays) : null,
+        visitCount: visits ? Number(visits) : null,
+        intermediaryStatus: intermediary,
+        intermediaryFee: intermediaryFee && intermediary === "yes" ? Number(intermediaryFee) : null,
+        intermediaryReason: intermediaryReason && intermediary === "yes" ? intermediaryReason : null,
+        selfServicePossible: intermediary === "yes" ? selfService : null,
+        hassleRating: hassle,
+        experienceText: experience.trim() || null,
+        botToken,
+        honeypot,
+        idempotencyKey,
+      };
+
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const code = data?.error?.code ?? "UNKNOWN";
+        if (code === "RATE_LIMITED") setErrorMsg(t("report.error.rateLimit"));
+        else if (code === "BOT_VERIFICATION_FAILED" || code === "BOT_DETECTED") setErrorMsg(t("report.error.bot"));
+        else if (code === "VALIDATION_ERROR") setErrorMsg(t("report.error.validation"));
+        else setErrorMsg(t("report.error.generic"));
+        setStatus("error");
+        return;
+      }
+      setSubmittedId(data.id);
+      setStatus("success");
+    } catch {
+      setErrorMsg(t("report.error.generic"));
+      setStatus("error");
+    }
+  };
+
+  // ---- SUCCESS ----
+  if (status === "success") {
+    return (
+      <div className="mx-auto max-w-2xl flex-1 px-4 py-12">
+        <div className="brutal-card overflow-hidden p-6 text-center sm:p-10">
+          <div className="brutal-stripes h-2 w-full opacity-80" aria-hidden="true" />
+          <div className="font-display-bn mx-auto mb-4 flex h-16 w-16 items-center justify-center border-3 border-[var(--state-success)] bg-[var(--state-success)]/10">
+            <Check className="h-8 w-8 text-[var(--state-success)]" />
+          </div>
+          <h1 className="font-display-bn text-3xl font-bold">{t("report.success.title")}</h1>
+          <p className="font-body-bn mx-auto mt-3 max-w-md text-sm text-[var(--fg-muted)]">
+            {t("report.success.body")}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              onClick={() => {
+                // reset
+                setStep(0);
+                setStatus("form");
+                setServiceId(null);
+                setLocationId(null);
+                setTotalCost("");
+                setExtraCost("");
+                setTimeDays("");
+                setVisits("");
+                setIntermediary(null);
+                setIntermediaryFee("");
+                setIntermediaryReason("");
+                setSelfService(null);
+                setHassle(3);
+                setExperience("");
+              }}
+              className="brutal-btn bg-[var(--bg-surface)] px-5 py-3 font-body-bn text-sm font-bold"
+            >
+              {t("report.success.another")}
+            </button>
+            <button
+              onClick={selectedService ? () => openService(selectedService.slug) : goHome}
+              className="brutal-btn bg-[var(--brand-primary)] px-5 py-3 font-body-bn text-sm font-bold text-[var(--brand-primary-foreground)]"
+            >
+              {t("report.success.done")}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const currentStep = steps[step];
+
+  return (
+    <div className="mx-auto max-w-2xl flex-1 px-4 py-6">
+      {/* Back */}
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <button onClick={goHome} className="brutal-btn bg-[var(--bg-surface)] px-3 py-2 font-body-bn text-sm">
+          <ArrowLeft className="h-4 w-4" />
+          {t("service.back")}
+        </button>
+        {/* Step indicator */}
+        <div className="flex items-center gap-1">
+          {steps.map((s, i) => (
+            <div
+              key={s}
+              className={`h-2 w-2 border border-[var(--border-strong)] ${
+                i <= step ? "bg-[var(--brand-accent)]" : "bg-[var(--bg-muted-surface)]"
+              }`}
+              aria-label={`Step ${i + 1}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Header */}
+      <div className="brutal-card-sm mb-4 bg-[var(--brand-primary)] p-4 text-[var(--brand-primary-foreground)] sm:p-5">
+        <h1 className="font-display-bn text-2xl font-bold sm:text-3xl">{t("report.title")}</h1>
+        <p className="font-body-bn mt-1 flex items-center gap-1.5 text-sm text-[var(--brand-primary-foreground)]/80">
+          <ShieldCheck className="h-4 w-4" />
+          {t("report.subtitle")}
+        </p>
+      </div>
+
+      {/* Step content */}
+      <div className="brutal-card-sm min-h-[280px] p-5 sm:p-6">
+        {status === "error" && (
+          <div className="mb-4 flex items-start gap-2 border-2 border-[var(--state-danger)] bg-[var(--state-danger)]/5 p-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--state-danger)]" />
+            <div>
+              <div className="font-body-bn text-sm font-bold text-[var(--state-danger)]">{t("report.error.title")}</div>
+              <div className="font-body-bn text-sm">{errorMsg}</div>
+            </div>
+          </div>
+        )}
+
+        {/* Honeypot (hidden from humans) */}
+        <input
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+          className="absolute left-[-9999px] h-0 w-0 opacity-0"
+          aria-hidden="true"
+        />
+
+        {currentStep === "service" && (
+          <Step title={t("report.step.service")}>
+            <SearchSelect
+              query={serviceQuery}
+              setQuery={setServiceQuery}
+              placeholder={t("report.selectServiceSearch")}
+              options={filteredServices}
+              selectedId={serviceId}
+              onSelect={setServiceId}
+              getLabel={(o) => (locale === "bn" ? o.nameBn : o.nameEn)}
+              getKey={(o) => o.id}
+            />
+          </Step>
+        )}
+
+        {currentStep === "location" && (
+          <Step title={t("report.step.location")}>
+            <SearchSelect
+              query={locationQuery}
+              setQuery={setLocationQuery}
+              placeholder={t("report.selectLocationSearch")}
+              options={filteredLocations}
+              selectedId={locationId}
+              onSelect={setLocationId}
+              getLabel={(o) => (locale === "bn" ? o.labelBn : o.labelEn)}
+              getKey={(o) => o.id}
+            />
+          </Step>
+        )}
+
+        {currentStep === "cost" && (
+          <Step title={t("report.step.cost")} help={t("report.cost.help")}>
+            <NumberInput value={totalCost} onChange={setTotalCost} unit={t("report.costUnit")} placeholder="5000" />
+            <div className="mt-3">
+              <Label>{t("report.step.extra")} <span className="text-[var(--fg-muted)]">({t("common.optional")})</span></Label>
+              <NumberInput value={extraCost} onChange={setExtraCost} unit={t("report.costUnit")} placeholder="500" />
+            </div>
+          </Step>
+        )}
+
+        {currentStep === "time" && (
+          <Step title={t("report.step.time")}>
+            <NumberInput value={timeDays} onChange={setTimeDays} unit={t("report.daysUnit")} placeholder="7" />
+          </Step>
+        )}
+
+        {currentStep === "visits" && (
+          <Step title={t("report.step.visits")}>
+            <NumberInput value={visits} onChange={setVisits} unit={t("report.visitsUnit")} placeholder="2" />
+          </Step>
+        )}
+
+        {currentStep === "dalal" && (
+          <Step
+            title={t("report.step.dalal")}
+            icon={<Users className="h-5 w-5 text-[var(--brand-accent)]" />}
+          >
+            <div className="grid gap-2">
+              {INTERMEDIARY_STATUSES.map((status) => (
+                <button
+                  key={status}
+                  onClick={() => setIntermediary(status)}
+                  className={`font-body-bn border-2 p-3 text-left text-sm font-semibold transition-colors ${
+                    intermediary === status
+                      ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10"
+                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted-surface)]"
+                  }`}
+                >
+                  {t(`dalal.${status === "yes" ? "yes" : status === "no" ? "no" : status === "assisted_by_known_person" ? "assisted" : "preferNot"}`)}
+                </button>
+              ))}
+            </div>
+
+            {/* Conditional intermediary follow-ups */}
+            {intermediary === "yes" && (
+              <div className="mt-4 space-y-3 border-t-2 border-[var(--border-strong)]/20 pt-4">
+                <div>
+                  <Label>{t("dalal.fee")}</Label>
+                  <NumberInput value={intermediaryFee} onChange={setIntermediaryFee} unit={t("report.costUnit")} placeholder="1000" />
+                </div>
+                <div>
+                  <Label>{t("dalal.reason")}</Label>
+                  <textarea
+                    value={intermediaryReason}
+                    onChange={(e) => setIntermediaryReason(e.target.value)}
+                    maxLength={500}
+                    rows={2}
+                    className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 text-sm outline-none focus:border-[var(--brand-accent)]"
+                    placeholder={locale === "bn" ? "সংক্ষেপে লিখুন..." : "Briefly..."}
+                  />
+                </div>
+                <div>
+                  <Label>{t("dalal.selfService")}</Label>
+                  <div className="flex gap-2">
+                    {SELF_SERVICE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt}
+                        onClick={() => setSelfService(opt)}
+                        className={`font-body-bn flex-1 border-2 p-2 text-sm font-semibold ${
+                          selfService === opt
+                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]"
+                            : "border-[var(--border-strong)] bg-[var(--bg-surface)]"
+                        }`}
+                      >
+                        {t(`dalal.selfService.${opt}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </Step>
+        )}
+
+        {currentStep === "hassle" && (
+          <Step title={t("report.step.hassle")}>
+            <div className="space-y-2">
+              {[1, 2, 3, 4, 5].map((rating) => (
+                <button
+                  key={rating}
+                  onClick={() => setHassle(rating)}
+                  className={`font-body-bn flex w-full items-center justify-between border-2 p-3 text-left text-sm font-semibold transition-colors ${
+                    hassle === rating
+                      ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10"
+                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted-surface)]"
+                  }`}
+                >
+                  <span>{t(`report.hassle.${rating}`)}</span>
+                  <span className="flex gap-1">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <span
+                        key={i}
+                        className={`h-3 w-3 border border-[var(--border-strong)] ${
+                          i <= rating
+                            ? rating <= 2
+                              ? "bg-[var(--state-success)]"
+                              : rating <= 3
+                              ? "bg-[var(--state-warning)]"
+                              : "bg-[var(--state-danger)]"
+                            : "bg-transparent"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </Step>
+        )}
+
+        {currentStep === "experience" && (
+          <Step title={t("report.step.experience")} subtitle={`(${t("common.optional")})`}>
+            <textarea
+              value={experience}
+              onChange={(e) => setExperience(e.target.value)}
+              maxLength={2000}
+              rows={5}
+              className="font-body-bn w-full resize-y border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--brand-accent)]"
+              placeholder={t("report.experience.placeholder")}
+            />
+            <div className="font-body-bn mt-1 text-xs text-[var(--fg-muted)]">
+              {experience.length} / 2000
+            </div>
+            <div className="mt-3 flex items-start gap-2 border-l-2 border-[var(--state-warning)] bg-[var(--state-warning)]/5 p-2">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--state-warning)]" />
+              <p className="font-body-bn text-xs">{t("report.experience.warn")}</p>
+            </div>
+          </Step>
+        )}
+      </div>
+
+      {/* Nav */}
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <button
+          onClick={prev}
+          disabled={step === 0}
+          className="brutal-btn bg-[var(--bg-surface)] px-4 py-2 font-body-bn text-sm disabled:opacity-40"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t("report.prev")}
+        </button>
+
+        {step < steps.length - 1 ? (
+          <button
+            onClick={next}
+            disabled={!canProceed(currentStep)}
+            className="brutal-btn bg-[var(--brand-primary)] px-5 py-2 font-body-bn text-sm font-bold text-[var(--brand-primary-foreground)] disabled:opacity-40"
+          >
+            {t("report.next")}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        ) : (
+          <button
+            onClick={submit}
+            disabled={status === "submitting" || !canProceed(currentStep)}
+            className="brutal-btn bg-[var(--brand-accent)] px-5 py-2 font-body-bn text-sm font-bold text-white disabled:opacity-40"
+          >
+            {status === "submitting" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {t("report.submitting")}
+              </>
+            ) : (
+              <>
+                <ShieldCheck className="h-4 w-4" />
+                {t("report.submit")}
+              </>
+            )}
+          </button>
+        )}
+      </div>
+
+      {/* Summary on final step */}
+      {currentStep === "experience" && (
+        <div className="brutal-card-sm mt-4 bg-[var(--bg-muted-surface)] p-3 text-xs">
+          <div className="font-body-bn font-semibold text-[var(--fg-muted)]">{t("report.review")}</div>
+          <ul className="font-body-bn mt-1 space-y-0.5">
+            <li>✓ {selectedService ? (locale === "bn" ? selectedService.nameBn : selectedService.nameEn) : "—"}</li>
+            <li>✓ {selectedLocation ? (locale === "bn" ? selectedLocation.labelBn : selectedLocation.labelEn) : "—"}</li>
+            {totalCost && <li>৳{totalCost}</li>}
+            {intermediary && <li>{t(`dalal.${intermediary === "yes" ? "yes" : intermediary === "no" ? "no" : intermediary === "assisted_by_known_person" ? "assisted" : "preferNot"}`)}</li>}
+            <li>{t("report.hassle." + hassle)}</li>
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Step({
+  title, subtitle, icon, help, children,
+}: {
+  title: string; subtitle?: string; icon?: React.ReactNode; help?: string; children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-1 flex items-center gap-2">
+        {icon}
+        <h2 className="font-display-bn text-xl font-bold">{title}</h2>
+        {subtitle && <span className="font-body-bn text-sm text-[var(--fg-muted)]">{subtitle}</span>}
+      </div>
+      {help && <p className="font-body-bn mb-3 text-xs text-[var(--fg-muted)]">{help}</p>}
+      <div className="mt-3">{children}</div>
+    </div>
+  );
+}
+
+function Label({ children }: { children: React.ReactNode }) {
+  return <div className="font-body-bn mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">{children}</div>;
+}
+
+function NumberInput({
+  value, onChange, unit, placeholder,
+}: {
+  value: string; onChange: (v: string) => void; unit: string; placeholder?: string;
+}) {
+  return (
+    <div className="flex items-stretch">
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="font-latin w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-lg font-bold outline-none focus:border-[var(--brand-accent)]"
+      />
+      <span className="font-body-bn border-2 border-l-0 border-[var(--border-strong)] bg-[var(--bg-muted-surface)] px-3 py-3 text-sm font-semibold">
+        {unit}
+      </span>
+    </div>
+  );
+}
+
+function SearchSelect<T extends { id: string }>({
+  query, setQuery, placeholder, options, selectedId, onSelect, getLabel, getKey,
+}: {
+  query: string;
+  setQuery: (v: string) => void;
+  placeholder: string;
+  options: T[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  getLabel: (o: T) => string;
+  getKey: (o: T) => string;
+}) {
+  return (
+    <div>
+      <input
+        type="text"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={placeholder}
+        className="font-body-bn mb-2 w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 text-sm outline-none focus:border-[var(--brand-accent)]"
+      />
+      <div className="jhamela-scroll max-h-64 overflow-y-auto border-2 border-[var(--border-strong)]">
+        {options.length === 0 ? (
+          <div className="font-body-bn p-3 text-sm text-[var(--fg-muted)]">—</div>
+        ) : (
+          options.map((o) => (
+            <button
+              key={getKey(o)}
+              onClick={() => onSelect(getKey(o))}
+              className={`font-body-bn flex w-full items-center justify-between border-b border-[var(--border-strong)]/20 p-2 text-left text-sm transition-colors hover:bg-[var(--bg-muted-surface)] ${
+                selectedId === getKey(o) ? "bg-[var(--brand-accent)]/10 font-bold" : ""
+              }`}
+            >
+              {getLabel(o)}
+              {selectedId === getKey(o) && <Check className="h-4 w-4 text-[var(--brand-accent)]" />}
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

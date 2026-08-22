@@ -1,0 +1,157 @@
+// POST /api/reports — anonymous report submission (API_CONTRACT.md §3, MODERATION.md)
+// Pipeline: parse -> validate existence -> bounds -> bot verify -> rate limit -> duplicate -> risk -> persist.
+import { NextRequest } from "next/server";
+import { db } from "@/lib/db";
+import { reportSubmissionSchema } from "@/lib/validation";
+import { assessRisk, dedupHash, textSimilarity } from "@/lib/moderation";
+import {
+  reportRateLimit, parseBotToken, verifyProofOfWork,
+} from "@/lib/anti-abuse";
+import { getClientIp, errorResponse, json } from "@/lib/server-utils";
+
+export async function POST(req: NextRequest) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return errorResponse("BAD_REQUEST", "Invalid JSON body.");
+  }
+
+  const parsed = reportSubmissionSchema.safeParse(body);
+  if (!parsed.success) {
+    const fields: Record<string, string> = {};
+    for (const [k, v] of Object.entries(parsed.error.flatten().fieldErrors)) {
+      if (Array.isArray(v)) fields[k] = v[0] ?? "invalid";
+    }
+    return errorResponse("VALIDATION_ERROR", "Please check the highlighted fields.", fields);
+  }
+  const data = parsed.data;
+
+  // Honeypot: must be empty
+  if (data.honeypot && data.honeypot.length > 0) {
+    return errorResponse("BOT_DETECTED", "Bot verification failed.", undefined, 422);
+  }
+
+  // Bot proof-of-work verification
+  const parsedToken = parseBotToken(data.botToken);
+  if (!parsedToken || !verifyProofOfWork(parsedToken.challengeId, parsedToken.nonce)) {
+    return errorResponse("BOT_VERIFICATION_FAILED", "Bot verification failed.", undefined, 422);
+  }
+
+  const ip = getClientIp(req);
+  const rl = reportRateLimit(ip);
+  if (!rl.allowed) {
+    return errorResponse("RATE_LIMITED", "Too many submissions. Please try again later.", undefined, 429);
+  }
+
+  // Validate service + location exist
+  const [service, location] = await Promise.all([
+    db.service.findUnique({ where: { id: data.serviceId } }),
+    db.location.findUnique({ where: { id: data.locationId } }),
+  ]);
+  if (!service) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
+  if (!location) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
+
+  // Idempotency: if same key already used, return existing status
+  if (data.idempotencyKey) {
+    const existing = await db.report.findFirst({
+      where: { idempotencyKey: data.idempotencyKey },
+      select: { id: true, moderationStatus: true },
+    });
+    if (existing) {
+      return json({ id: existing.id, status: existing.moderationStatus, message: "already_submitted" });
+    }
+  }
+
+  // Duplicate / near-duplicate detection (MODERATION.md §5)
+  const hash = dedupHash({
+    serviceId: data.serviceId, locationId: data.locationId,
+    totalCost: data.totalCost, timeTakenDays: data.timeTakenDays,
+    visitCount: data.visitCount, intermediaryStatus: data.intermediaryStatus,
+    hassleRating: data.hassleRating, experienceText: data.experienceText ?? null,
+  });
+
+  const recentWindow = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const recentSimilar = await db.report.findMany({
+    where: { dedupHash: hash, submittedAt: { gte: recentWindow } },
+    take: 5,
+    select: { id: true, experienceText: true },
+  });
+
+  let isDuplicate = recentSimilar.length > 0;
+  // Also check text similarity if there is free text
+  if (!isDuplicate && data.experienceText && data.experienceText.length > 30) {
+    const recentText = await db.report.findMany({
+      where: { serviceId: data.serviceId, submittedAt: { gte: recentWindow } },
+      take: 20,
+      select: { experienceText: true },
+    });
+    for (const r of recentText) {
+      if (r.experienceText && textSimilarity(r.experienceText, data.experienceText) > 0.85) {
+        isDuplicate = true;
+        break;
+      }
+    }
+  }
+
+  // Risk assessment + content redaction
+  const risk = assessRisk({
+    experienceText: data.experienceText ?? null,
+    totalCost: data.totalCost, extraCost: data.extraCost,
+    intermediaryFee: data.intermediaryFee ?? null,
+    timeTakenDays: data.timeTakenDays, visitCount: data.visitCount,
+  });
+
+  // Initial moderation state (DATA_MODEL.md §3: pending | needs_review | rejected)
+  let initialStatus: "pending" | "needs_review" = "pending";
+  if (isDuplicate) {
+    // Duplicate -> needs review (do NOT auto-reject a human claim; MODERATION.md §5)
+    initialStatus = "needs_review";
+  } else if (risk.initialModerationStatus === "needs_review") {
+    initialStatus = "needs_review";
+  }
+
+  // Persist report
+  const report = await db.report.create({
+    data: {
+      serviceId: data.serviceId,
+      locationId: data.locationId,
+      totalCost: data.totalCost,
+      extraCost: data.extraCost ?? null,
+      timeTakenDays: data.timeTakenDays,
+      visitCount: data.visitCount,
+      intermediaryStatus: data.intermediaryStatus,
+      intermediaryFee: data.intermediaryFee ?? null,
+      intermediaryReason: data.intermediaryReason ?? null,
+      selfServicePossible: data.selfServicePossible ?? null,
+      hassleRating: data.hassleRating,
+      // store already-redacted text (PII removed server-side)
+      experienceText: risk.redactedText,
+      evidenceAttached: false, // evidence handled separately (API_CONTRACT.md §4)
+      moderationStatus: initialStatus,
+      riskScore: risk.riskScore,
+      riskFlags: JSON.stringify(risk.flags),
+      dedupHash: hash,
+      clientIpHash: ip,
+      idempotencyKey: data.idempotencyKey,
+    },
+  });
+
+  // Audit event (append-only ModerationEvent — initial state)
+  await db.moderationEvent.create({
+    data: {
+      reportId: report.id,
+      actorId: "system",
+      fromStatus: "(none)",
+      toStatus: initialStatus,
+      reasonCode: isDuplicate ? "duplicate_signal" : (risk.flags.length > 0 ? "risk_signals" : "initial"),
+      note: isDuplicate ? "duplicate/near-duplicate signal" : (risk.flags.length > 0 ? `flags: ${risk.flags.join(",")}` : "anonymous submission"),
+    },
+  });
+
+  return json({
+    id: report.id,
+    status: initialStatus,
+    message: initialStatus === "needs_review" ? "received_for_review" : "received",
+  });
+}

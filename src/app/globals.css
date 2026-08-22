@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  JHAMELA — Neo-brutalist design tokens
+  Source: DESIGN_SYSTEM.md
+  Brand: deep green field + red figures (crowd-of-people Bangladesh silhouette).
+  Visual language: thick borders, hard offset shadows, oversized type, strong contrast.
+*/
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--fg-primary);
+  --color-card: var(--bg-surface);
+  --color-card-foreground: var(--fg-primary);
+  --color-popover: var(--bg-surface);
+  --color-popover-foreground: var(--fg-primary);
+  --color-primary: var(--brand-primary);
+  --color-primary-foreground: var(--brand-primary-foreground);
+  --color-secondary: var(--bg-muted-surface);
+  --color-secondary-foreground: var(--fg-primary);
+  --color-muted: var(--bg-muted-surface);
+  --color-muted-foreground: var(--fg-muted);
+  --color-accent: var(--brand-accent);
+  --color-accent-foreground: var(--brand-accent-foreground);
+  --color-destructive: var(--state-danger);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--border-strong);
+  --color-input: var(--bg-surface);
+  --color-ring: var(--brand-primary);
+  --color-chart-1: var(--brand-primary);
+  --color-chart-2: var(--brand-accent);
+  --color-chart-3: var(--state-warning);
+  --color-chart-4: var(--state-success);
+  --color-chart-5: var(--state-danger);
+  --color-sidebar: var(--bg-surface);
+  --color-sidebar-foreground: var(--fg-primary);
+  --color-sidebar-primary: var(--brand-primary);
+  --color-sidebar-primary-foreground: var(--brand-primary-foreground);
+  --color-sidebar-accent: var(--bg-muted-surface);
+  --color-sidebar-accent-foreground: var(--fg-primary);
+  --color-sidebar-border: var(--border-strong);
+  --color-sidebar-ring: var(--brand-primary);
+
+  --font-sans: var(--font-hind-siliguri), "Hind Siliguri", system-ui, sans-serif;
+  --font-display-bn: var(--font-atma), "Atma", "Hind Siliguri", sans-serif;
+  --font-body-bn: var(--font-hind-siliguri), "Hind Siliguri", sans-serif;
+  --font-latin: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+
+  --shadow-hard: 4px 4px 0px 0px var(--shadow-hard-color);
+  --shadow-hard-sm: 2px 2px 0px 0px var(--shadow-hard-color);
+  --shadow-hard-lg: 6px 6px 0px 0px var(--shadow-hard-color);
+  --shadow-hard-xl: 8px 8px 0px 0px var(--shadow-hard-color);
+}
+
+:root {
+  /* Brand */
+  --brand-primary: #0B3D2E;        /* deep green field */
+  --brand-primary-foreground: #FFFBF0; /* warm off-white */
+  --brand-accent: #E63946;          /* red figures */
+  --brand-accent-foreground: #FFFBF0;
+
+  /* Surfaces */
+  --bg-canvas: #F5F1E8;            /* warm paper canvas */
+  --bg-surface: #FFFBF0;            /* card / surface */
+  --bg-muted-surface: #EDE6D6;      /* muted panel */
+
+  /* Foreground */
+  --fg-primary: #0A0A0A;           /* near-black ink */
+  --fg-muted: #5C5346;             /* warm grey */
+
+  /* State */
+  --state-warning: #E8A33D;
+  --state-danger: #C8364A;
+  --state-success: #2E7D5B;
+
+  /* Borders & shadows */
+  --border-strong: #0A0A0A;
+  --shadow-hard-color: #0A0A0A;
+
+  --radius: 4px;
+}
+
+.dark {
+  --brand-primary: #14532D;
+  --brand-primary-foreground: #FFFBF0;
+  --brand-accent: #FF5A6A;
+  --brand-accent-foreground: #0A0A0A;
+
+  --bg-canvas: #0F1410;
+  --bg-surface: #1A2018;
+  --bg-muted-surface: #242B22;
+
+  --fg-primary: #F5F1E8;
+  --fg-muted: #A89E8A;
+
+  --state-warning: #F0B85A;
+  --state-danger: #FF5A6A;
+  --state-success: #4CAF7A;
+
+  --border-strong: #F5F1E8;
+  --shadow-hard-color: #000000;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    border-color: var(--border-strong);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-color: var(--bg-canvas);
+    color: var(--fg-primary);
+    font-family: var(--font-body-bn);
+    font-feature-settings: "ss01";
+  }
+  /* Latin / numbers get Bricolage by default via utility; Bengali body stays Hind Siliguri */
+  ::selection {
+    background: var(--brand-accent);
+    color: #fff;
+  }
+  /* Visible focus for accessibility */
+  :focus-visible {
+    outline: 3px solid var(--brand-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   JHAMELA neo-brutalist utility classes
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* Hard offset shadow variants */
+  .shadow-hard {
+    box-shadow: var(--shadow-hard);
+  }
+  .shadow-hard-sm {
+    box-shadow: var(--shadow-hard-sm);
+  }
+  .shadow-hard-lg {
+    box-shadow: var(--shadow-hard-lg);
+  }
+  .shadow-hard-xl {
+    box-shadow: var(--shadow-hard-xl);
+  }
+  .shadow-hard-accent {
+    box-shadow: 4px 4px 0px 0px var(--brand-accent);
+  }
+
+  /* Neo-brutalist border */
+  .border-brutal {
+    border: 3px solid var(--border-strong);
+  }
+  .border-brutal-2 {
+    border: 2px solid var(--border-strong);
+  }
+  .border-brutal-4 {
+    border: 4px solid var(--border-strong);
+  }
+
+  /* Bengali display font helper */
+  .font-display-bn {
+    font-family: var(--font-display-bn);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .font-body-bn {
+    font-family: var(--font-body-bn);
+  }
+  .font-latin {
+    font-family: var(--font-latin);
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* Brutal card */
+  .brutal-card {
+    background: var(--bg-surface);
+    border: 3px solid var(--border-strong);
+    box-shadow: var(--shadow-hard);
+    border-radius: var(--radius-lg);
+  }
+  .brutal-card-sm {
+    background: var(--bg-surface);
+    border: 2px solid var(--border-strong);
+    box-shadow: var(--shadow-hard-sm);
+    border-radius: var(--radius-md);
+  }
+  .brutal-panel {
+    background: var(--bg-muted-surface);
+    border: 3px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Brutal button base (used alongside shadcn variants) */
+  .brutal-btn {
+    border: 3px solid var(--border-strong);
+    box-shadow: var(--shadow-hard);
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+  .brutal-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px 0px var(--shadow-hard-color);
+  }
+  .brutal-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px 0px var(--shadow-hard-color);
+  }
+  .brutal-btn:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Pill / badge */
+  .brutal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    border: 2px solid var(--border-strong);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    background: var(--bg-surface);
+  }
+
+  /* Diagonal stripe pattern for accent banners */
+  .brutal-stripes {
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--brand-accent) 0,
+      var(--brand-accent) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+  }
+}
+
+/* Custom scrollbar for long lists (per UI rules) */
+.jhamela-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--brand-primary) var(--bg-muted-surface);
+}
+.jhamela-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.jhamela-scroll::-webkit-scrollbar-track {
+  background: var(--bg-muted-surface);
+  border: 2px solid var(--border-strong);
+}
+.jhamela-scroll::-webkit-scrollbar-thumb {
+  background: var(--brand-primary);
+  border: 2px solid var(--border-strong);
+}
+.jhamela-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--brand-accent);
+}
+
+/* Reduced motion respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

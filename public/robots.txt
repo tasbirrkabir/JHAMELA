@@ -1,0 +1,21 @@
+# JHAMELA — robots.txt
+# Anonymous public-experience intelligence for Bangladesh.
+# SEO rule (SEO.md §4): only index pages with meaningful community data.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /api/admin
+Disallow: /api/reports
+Disallow: /api/bot
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api/admin
+Disallow: /api/reports
+Disallow: /api/bot
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: /sitemap.xml
