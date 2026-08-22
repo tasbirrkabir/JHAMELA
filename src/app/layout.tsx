@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { LocaleProvider } from "@/components/locale-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SmoothScrollProvider } from "@/components/jhamela/smooth-scroll-provider";
 import { Toaster } from "@/components/ui/toaster";
 
 // Local font files per DESIGN_SYSTEM.md (Atma, Hind Siliguri, Bricolage Grotesque).
@@ -108,10 +109,12 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <LocaleProvider>
-            <div className="flex min-h-screen flex-col">
-              {children}
-            </div>
-            <Toaster />
+            <SmoothScrollProvider>
+              <div className="flex min-h-screen flex-col">
+                {children}
+              </div>
+              <Toaster />
+            </SmoothScrollProvider>
           </LocaleProvider>
         </ThemeProvider>
       </body>

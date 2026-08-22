@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/i18n";
 import { Search, ArrowRight, Users, ShieldCheck, TrendingUp } from "lucide-react";
 import type { SearchHitDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
-import { HeroVisualization } from "@/components/jhamela/hero-visualization";
+import { ParallaxHero } from "@/components/jhamela/parallax-hero";
 
 export function HomeView() {
   const { t, locale } = useLocale();
@@ -164,9 +164,14 @@ export function HomeView() {
               </div>
             </div>
 
-            {/* Right: live animated hero visualization (real approved data) */}
+            {/* Right: JHAMELA hero artwork with subtle motion + parallax */}
             <div className="hidden lg:block">
-              <HeroVisualization />
+              <div className="brutal-card overflow-hidden">
+                <ParallaxHero />
+              </div>
+              <p className="font-body-bn mt-3 text-center text-xs text-[var(--fg-muted)]">
+                {locale === "bn" ? "অসংখ্য অভিজ্ঞতা থেকে তৈরি বাংলাদেশের চিত্র।" : "Bangladesh, formed from countless experiences."}
+              </p>
             </div>
           </div>
         </div>
