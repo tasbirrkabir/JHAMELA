@@ -571,3 +571,44 @@ Stage Summary:
 - "Other" manual entry for both service and location remains available.
 - Report submission stores canonical upazilaId (preserving the full hierarchy via DB relations).
 - No hardcoded arrays in React — everything fetched from API/database.
+
+---
+Task ID: SP-13
+Agent: Lead (main)
+Task: Source ownership audit + scrollable combobox fix.
+
+Work Log:
+- SOURCE OWNERSHIP AUDIT:
+  • Grepped entire src/ for: officialInfoUrl, officialUrl, website, externalUrl, href, service URLs.
+  • CONFIRMED: Report model has NO URL field — reports never receive, inherit, or display a URL.
+  • CONFIRMED: Canonical service URLs (officialInfoUrl) come only from Service model/seed-data (JHAMELA-curated).
+  • CONFIRMED: No report inherits a canonical service URL. No hidden default URL is added to reports.
+  • CONFIRMED: The official URL is displayed only on the service intelligence page, clearly labeled as JHAMELA metadata.
+  • Updated i18n label: "অফিশিয়াল সরকারি ওয়েবসাইট ↗" / "Official government website ↗" — explicit JHAMELA-curated source labeling.
+  • No report card shows any URL (user-submitted URL feature is not implemented — reports only carry structured data + optional experience text).
+
+- SCROLLABLE COMBOBOX FIX:
+  • Root cause: the dropdown list container was missing `overscroll-behavior: contain` (page was stealing scroll), `touch-action: pan-y` (touch was not scrolling the list), and `onWheel stopPropagation` (wheel events propagated to page).
+  • Fixed SearchableCombobox (searchable-combobox.tsx):
+    - Added `overscrollBehavior: "contain"` to the listbox — prevents page scroll when list reaches top/bottom
+    - Added `touchAction: "pan-y"` — enables native touch scrolling on mobile
+    - Added `WebkitOverflowScrolling: "touch"` — iOS momentum scrolling
+    - Added `onWheel={(e) => e.stopPropagation()}` — prevents wheel from bubbling to page
+    - Increased z-index from z-30 to z-50 — ensures dropdown renders above other content
+    - Added Home/End/PageUp/PageDown keyboard support
+  • Verified: no `overflow-hidden` on step content container or transition wrappers that would clip the dropdown.
+
+Verification (agent-browser):
+- Service dropdown: 27 options, scrollHeight 1106px vs clientHeight 236px → IS scrollable ✓
+  - Scroll down 500px: first visible option changes from "জন্ম সনদের সংখ্যায়িত কপি" → "হারানো এনআইডি কার্ড পুনরুদ্ধার" ✓
+  - End key: jumps to last option "ট্রেড লাইসেন্স নবায়ন", auto-scrolls to bottom ✓
+  - Home key: jumps to first option "জন্ম সনদের সংখ্যায়িত কপি", auto-scrolls to top ✓
+- Location dropdown: Division (8 opts) → District (14 opts, scrollHeight 573px vs 236px → scrollable) ✓
+  - District scroll: "ঢাকা" → "নারায়ণগঞ্জ" after scrolling 300px ✓
+- No regression: Other manual service/location, report flow, dalal question, language toggle, page transitions all preserved ✓
+
+Final QA:
+- bunx tsc --noEmit: 0 errors ✓
+- bunx eslint .: 0 errors ✓
+- bun test: 15/15 pass ✓
+- All combobox scroll interactions verified via browser automation ✓

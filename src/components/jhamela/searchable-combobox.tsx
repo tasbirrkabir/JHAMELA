@@ -128,6 +128,22 @@ export function SearchableCombobox({
         e.preventDefault();
         setActiveIndex((i) => Math.max(i - 1, 0));
         break;
+      case "Home":
+        e.preventDefault();
+        setActiveIndex(0);
+        break;
+      case "End":
+        e.preventDefault();
+        setActiveIndex(filtered.length - 1);
+        break;
+      case "PageDown":
+        e.preventDefault();
+        setActiveIndex((i) => Math.min(i + 5, filtered.length - 1));
+        break;
+      case "PageUp":
+        e.preventDefault();
+        setActiveIndex((i) => Math.max(i - 5, 0));
+        break;
       case "Enter":
         e.preventDefault();
         if (filtered[activeIndex]) {
@@ -199,13 +215,19 @@ export function SearchableCombobox({
         <ChevronDown className={cn("h-4 w-4 shrink-0 text-[var(--fg-muted)] transition-transform", open && "rotate-180")} aria-hidden="true" />
       </div>
 
-      {/* Results list — only when open */}
+      {/* Results list — only when open. This IS the scroll container. */}
       {open && (
         <div
           ref={listRef}
           id={listId}
           role="listbox"
-          className="jhamela-scroll absolute z-30 mt-1 max-h-60 w-full overflow-y-auto border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-hard"
+          className="jhamela-scroll absolute z-50 mt-1 max-h-60 w-full overflow-y-auto border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-hard"
+          style={{
+            overscrollBehavior: "contain",
+            touchAction: "pan-y",
+            WebkitOverflowScrolling: "touch",
+          }}
+          onWheel={(e) => e.stopPropagation()}
         >
           {filtered.length === 0 ? (
             <div className="font-body-bn p-3 text-center text-sm text-[var(--fg-muted)]">
