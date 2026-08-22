@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/i18n";
 import { Search, ArrowRight, Users, ShieldCheck, TrendingUp } from "lucide-react";
 import type { SearchHitDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
+import { HeroVisualization } from "@/components/jhamela/hero-visualization";
 
 export function HomeView() {
   const { t, locale } = useLocale();
@@ -163,18 +164,9 @@ export function HomeView() {
               </div>
             </div>
 
-            {/* Right: hero brand mark — canonical JHAMELA mark, scaled up */}
+            {/* Right: live animated hero visualization (real approved data) */}
             <div className="hidden lg:block">
-              <div className="brutal-card relative overflow-hidden bg-[var(--brand-primary)] p-8">
-                <img
-                  src="/brand/jhamela-mark.svg"
-                  alt="JHAMELA — a crowd of red figures forming the silhouette of Bangladesh."
-                  className="mx-auto h-auto w-full max-w-[260px]"
-                />
-                <div className="font-body-bn mt-4 text-center text-xs text-[var(--brand-primary-foreground)]/80">
-                  {locale === "bn" ? "অনেকের অভিজ্ঞতা থেকে তৈরি বাংলাদেশের চিত্র।" : "Bangladesh, formed from many experiences."}
-                </div>
-              </div>
+              <HeroVisualization />
             </div>
           </div>
         </div>

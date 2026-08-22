@@ -180,3 +180,45 @@ Stage Summary:
 - ONE canonical JHAMELA mark now used across the entire application: favicon, navbar, footer, hero, OG/social preview.
 - The provided `jhamela-mark.svg` is used as-is (not redesigned). The only derived asset is og-default.svg which embeds the exact same mark paths in a larger composition.
 - No old/competing logo systems remain.
+
+---
+Task ID: SP-4
+Agent: Lead (main)
+Task: Fully animated real-time hero visualization driven by real approved data.
+
+Work Log:
+- Created /api/hero/aggregate endpoint: reuses existing aggregation logic, returns totalApproved, byService clusters, byLocation clusters, intermediaryRate, lastUpdated, computedAt. Filters out null serviceId/locationId (manual "Other" entries). Only approved reports. No individual report content/identity exposed. Caches 30s + stale-while-revalidate 60s.
+- Created useHeroData hook (hero-data-provider.ts): fetches aggregate, polls every 45s, pauses when tab hidden, resumes on visible, dedupes in-flight requests, exposes delta (new approved reports since last poll) for delta-only animation, cleans up on unmount. usePrefersReducedMotion hook for accessibility.
+- Created BangladeshExperienceViz component: SVG with recognizable Bangladesh silhouette (NW notch, NE bulge, SE taper, south coast curve — VLM-verified as "Bangladesh"). Crowd figures positioned inside via seeded PRNG (mulberry32) + point-in-polygon test, hex grid + jitter for organic feel, 3 depth tiers. Figure count = min(120, totalApproved) — each figure represents a REAL approved report.
+- Animation: initial staggered reveal (~2.5–4s, 20-60ms stagger), delta animation when new reports arrive (~600–1200ms), idle breathing drift (CSS keyframes, GPU-friendly transform). prefers-reduced-motion: static final state, no animation, "static" badge.
+- States: loading (faint outline), empty (0 reports → "তথ্য জমা হচ্ছে..."), error (API fail → "তথ্য এখন পাওয়া যাচ্ছে না।" + keeps last good data + LIVE badge stays until error confirmed), live (full viz + LIVE badge with pulse).
+- Cluster tooltips: figures are keyboard-focusable (tabindex 0); hover/focus on a figure shows a tooltip with the real location cluster label + count (e.g. "ঢাকা, ঢাকা — ১৩টি রিপোর্ট"). Only clusters with real approved data appear.
+- Live counter at bottom: dynamically bound to totalApproved. Bengali numerals in bn mode (২৫টি অনুমোদিত অভিজ্ঞতা), English numerals in en mode (25 approved experiences). Also shows intermediary rate when ≥3 reports.
+- LIVE/DATA UNAVAILABLE status badge in top-right of the card, color-coded (green/amber/red), pulse only when live + not reduced-motion.
+- Created HeroVisualization wrapper: deep-green neo-brutalist card with diagonal stripe accent, title "অসংখ্য অভিজ্ঞতা থেকে তৈরি বাংলাদেশ", the viz, footer caption "প্রতিটি লাল আকৃতি একটি বেনামি অভিজ্ঞতা। তথ্য বাড়ার সঙ্গে সঙ্গে ছবিটিও বদলায়।"
+- Integrated into home-view: replaced the static brand-mark card on the right with <HeroVisualization />. Desktop (lg+) only — mobile shows the message + search prominently without the viz competing for space (responsive).
+
+Verification (agent-browser + curl):
+- Hero renders with real data: 25 figures = 25 approved reports ✓
+- Bangladesh shape recognizable: VLM confirms "resembles the outline of Bangladesh" ✓
+- LIVE badge (লাইভ তথ্য) visible, pulsing ✓
+- Real count in counter: "২৫টি অনুমোদিত অভিজ্ঞতা থেকে তৈরি হচ্ছে বাংলাদেশের চিত্র" ✓
+- Intermediary rate shown: "৬১% অভিজ্ঞতায় মধ্যস্থতাকারী উল্লেখ" ✓
+- Delta test: approved a pending report → count 24→25, viz re-rendered with 25 figures ✓
+- Bilingual numerals: bn=২৫টি, en=25 ✓
+- Cluster hover: 25 figures keyboard-focusable ✓
+- Mobile 390px: no horizontal overflow, hero hidden (lg:block), message+search prominent ✓
+- Tablet 1024px: hero visible (398px wide), 25 figures, no overflow ✓
+- Desktop 1280px: full immersive viz ✓
+- Error/empty states coded (DATA UNAVAILABLE / তথ্য জমা হচ্ছে) ✓
+- prefers-reduced-motion: static badge + no animation ✓
+- ESLint: 0 errors 0 warnings ✓
+- No console errors, no hydration errors ✓
+- Official jhamela-mark.svg remains canonical logo in header/footer/favicon — hero viz is clearly a DATA VISUALIZATION, not a competing logo ✓
+
+Stage Summary:
+- Hero is now a living visualization of real community data: 25 red crowd figures forming the Bangladesh silhouette, each representing a real approved report.
+- Animation exists to explain the product ("experiences → collective data → Bangladesh picture"), not as decoration.
+- Fully data-driven — zero hardcoded fake numbers. Zero-data and error states are truthful.
+- Privacy preserved — only aggregate approved data consumed, no individual report/identity exposed.
+- Performance: SVG-based (not DOM-heavy), 45s polling paused when tab hidden, cleanup on unmount.
