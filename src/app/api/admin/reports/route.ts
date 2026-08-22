@@ -2,14 +2,13 @@
 // POST actions handled in [id]/route.ts
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { errorResponse, json, toReportDTO } from "@/lib/server-utils";
-import { verifyAdmin, extractAdminCode } from "@/lib/admin-auth";
+import { json, toReportDTO } from "@/lib/server-utils";
+import { checkAdminAuth } from "@/lib/admin-auth";
 import { MODERATION_STATUSES } from "@/lib/validation";
 
 export async function GET(req: NextRequest) {
-  if (!verifyAdmin(extractAdminCode(req))) {
-    return errorResponse("UNAUTHORIZED", "Access denied.", undefined, 401);
-  }
+  const auth = checkAdminAuth(req);
+  if (!auth.authorized) return auth.response!;
 
   const url = new URL(req.url);
   const status = url.searchParams.get("status") ?? "pending";
@@ -29,12 +28,11 @@ export async function GET(req: NextRequest) {
       moderationStatus: r.moderationStatus,
       riskScore: r.riskScore,
       riskFlags: JSON.parse(r.riskFlags || "[]") as string[],
-      // Manual / "Other" entry fields (for moderator review)
       serviceType: r.serviceType,
       serviceText: r.serviceText,
       locationType: r.locationType,
       locationText: r.locationText,
-      submittedAt: r.submittedAt.toISOString(),
+      userLink: r.userLink,
       moderatedAt: r.moderatedAt ? r.moderatedAt.toISOString() : null,
     })),
   });

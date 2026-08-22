@@ -1,13 +1,12 @@
 // GET /api/admin/stats — moderation dashboard statistics
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { errorResponse, json } from "@/lib/server-utils";
-import { verifyAdmin, extractAdminCode } from "@/lib/admin-auth";
+import { json } from "@/lib/server-utils";
+import { checkAdminAuth } from "@/lib/admin-auth";
 
 export async function GET(req: NextRequest) {
-  if (!verifyAdmin(extractAdminCode(req))) {
-    return errorResponse("UNAUTHORIZED", "Access denied.", undefined, 401);
-  }
+  const auth = checkAdminAuth(req);
+  if (!auth.authorized) return auth.response!;
 
   const total = await db.report.count();
   const pending = await db.report.count({ where: { moderationStatus: "pending" } });

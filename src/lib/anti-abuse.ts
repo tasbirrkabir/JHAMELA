@@ -62,6 +62,93 @@ export function searchRateLimit(ip: string) {
 }
 
 // ---------------------------------------------------------------------------
+// Admin brute-force protection (server-side, per source IP)
+// Policy: 5 failed attempts per 15 minutes. Progressive cooldown after repeated
+// failures: 1st-5th attempt = immediate, then exponential backoff (30s, 60s,
+// 120s, 300s). Successful auth resets the failure counter.
+// ---------------------------------------------------------------------------
+interface AdminFailState {
+  failures: number;
+  firstFailAt: number;
+  lastFailAt: number;
+  cooldownUntil: number;
+}
+
+const adminFailStates = new Map<string, AdminFailState>();
+const ADMIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const ADMIN_MAX_FAILURES = 5;
+
+export function adminBruteForceCheck(
+  ipHash: string,
+  now: number = Date.now()
+): { allowed: boolean; retryAfterMs: number; remaining: number } {
+  let state = adminFailStates.get(ipHash);
+
+  // Clean up expired states
+  if (state && now - state.firstFailAt > ADMIN_WINDOW_MS) {
+    adminFailStates.delete(ipHash);
+    state = undefined;
+  }
+
+  if (!state) {
+    return { allowed: true, retryAfterMs: 0, remaining: ADMIN_MAX_FAILURES };
+  }
+
+  // Check if in active cooldown period
+  if (state.cooldownUntil > now) {
+    return {
+      allowed: false,
+      retryAfterMs: state.cooldownUntil - now,
+      remaining: 0,
+    };
+  }
+
+  // If failures exceeded limit but cooldown has expired, allow the attempt
+  // (the next failure will trigger a new, longer cooldown)
+  return { allowed: true, retryAfterMs: 0, remaining: Math.max(0, ADMIN_MAX_FAILURES - state.failures) };
+}
+
+export function adminBruteForceRecordFailure(
+  ipHash: string,
+  now: number = Date.now()
+): { cooldownMs: number } {
+  let state = adminFailStates.get(ipHash);
+
+  // Reset window if expired
+  if (state && now - state.firstFailAt > ADMIN_WINDOW_MS) {
+    state = undefined;
+  }
+
+  if (!state) {
+    state = {
+      failures: 1,
+      firstFailAt: now,
+      lastFailAt: now,
+      cooldownUntil: 0,
+    };
+    adminFailStates.set(ipHash, state);
+    return { cooldownMs: 0 };
+  }
+
+  state.failures++;
+  state.lastFailAt = now;
+
+  // Progressive cooldown after exceeding max failures
+  if (state.failures > ADMIN_MAX_FAILURES) {
+    const excess = state.failures - ADMIN_MAX_FAILURES;
+    const cooldownMs = Math.min(300_000, 30_000 * Math.pow(2, excess - 1)); // 30s, 60s, 120s, 240s, 300s max
+    state.cooldownUntil = now + cooldownMs;
+    return { cooldownMs };
+  }
+
+  return { cooldownMs: 0 };
+}
+
+export function adminBruteForceReset(ipHash: string) {
+  adminFailStates.delete(ipHash);
+}
+
+// ---------------------------------------------------------------------------
 // Proof-of-work bot protection (Turnstile/CAPTCHA equivalent — no external deps)
 // Client computes: find a nonce such that SHA256(challenge + nonce) starts with N zero bits.
 // ---------------------------------------------------------------------------

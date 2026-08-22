@@ -3,7 +3,7 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { errorResponse, json } from "@/lib/server-utils";
-import { verifyAdmin, extractAdminCode } from "@/lib/admin-auth";
+import { checkAdminAuth } from "@/lib/admin-auth";
 import { moderationActionSchema } from "@/lib/validation";
 
 const ACTION_TO_STATUS: Record<string, string> = {
@@ -14,9 +14,8 @@ const ACTION_TO_STATUS: Record<string, string> = {
 };
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  if (!verifyAdmin(extractAdminCode(req))) {
-    return errorResponse("UNAUTHORIZED", "Access denied.", undefined, 401);
-  }
+  const auth = checkAdminAuth(req);
+  if (!auth.authorized) return auth.response!;
 
   const { id } = await params;
   const url = new URL(req.url);
