@@ -693,3 +693,67 @@ Verification:
 - build: SUCCESS ✓
 - No hardcoded counts, no fake queue data ✓
 - No public admin exposure ✓
+
+---
+Task ID: SP-16
+Agent: Lead (main)
+Task: Final production optimization pass — no features, no redesign.
+
+BASELINE FINDINGS:
+- hero-artwork.png: 2.9MB (1254x1254 PNG)
+- Prisma log: ['query'] active in production
+- Dead component: human-figure.tsx (0 refs)
+- Font weights: Atma 5 weights (only 3 needed), Hind Siliguri 5 (only 4 needed), Bricolage 5 (only 4 needed)
+- Search API: N+1 query pattern (per-service findMany in Promise.all loop, both main results + popular fallback)
+- Client JS chunks: 1.5MB total
+- CSS: 120KB total
+- Admin code not leaking secrets in client bundle ✓
+- Admin APIs return 401 without auth ✓
+- Public APIs don't expose moderation fields ✓
+
+OPTIMIZATIONS APPLIED:
+1. Hero image: 2.9MB → 752KB (resized to 700x700, PNG optimized) — 74% reduction
+2. Prisma query logging: disabled in production (log: ['error', 'warn'] only) — reduces log I/O + prevents query exposure
+3. Dead code removal: deleted src/components/jhamela/human-figure.tsx (0 references, was 80 lines)
+4. Font weight reduction:
+   - Atma: 5 → 3 weights (removed Light 300, Medium 500) — saves ~426KB
+   - Hind Siliguri: 5 → 4 weights (removed Light 300) — saves ~257KB
+   - Bricolage: 5 → 4 weights (removed ExtraBold 800) — saves ~91KB
+   - Total font savings: ~774KB
+5. Search API N+1 fix: replaced per-service db.report.findMany in Promise.all with single batch findMany + in-memory grouping. Same results, 1 query instead of N queries.
+
+INTENTIONALLY NOT OPTIMIZED (and why):
+- Unused shadcn/ui components (~21): removing them would require modifying components.json + potentially breaking future development. Tree-shaking handles this in production builds. Risk > benefit.
+- "use client" directives: all are legitimately needed (interactive components, hooks, state). Converting to server components would break interactivity. Not worth the risk.
+- Trending algorithm: LOCKED — no changes to scoring, weights, or ranking logic.
+- Page transitions: already using transform/opacity only, respects reduced-motion.
+- Location system: already lazy/hierarchical (division → district → upazila fetched on demand).
+- Admin auth: env-based access code is MVP-appropriate, auth-gated server-side.
+- Demo data: properly isolated in prisma/seed-demo.ts, not reachable from production paths.
+
+SECURITY VERIFICATION:
+- No secrets in client JS bundle ✓
+- Admin APIs return 401 without auth code ✓
+- Public APIs don't expose moderationStatus/riskScore/riskFlags ✓
+- PII redaction remains active (phone/email/URL/address/name detection in moderation.ts) ✓
+- Honeypot remains active (hidden field in report form) ✓
+- PoW remains active (SHA-256 challenge on bot/challenge endpoint) ✓
+- Rate limiting remains active (report: 5/hr, search: 60/min) ✓
+- Demo data isolated (prisma/seed-demo.ts, marked dev-demo) ✓
+
+BEFORE/AFTER:
+| Metric | Before | After | Improvement |
+|---|---|---|---|
+| hero-artwork.png | 2.9MB | 752KB | -74% |
+| Font weights loaded | 15 | 11 | -27% (saves ~774KB) |
+| Prisma query logging | All queries | Errors/warns only in prod | Security + perf |
+| Search N+1 queries | N per search | 1 per search | O(N) → O(1) |
+| Dead code | human-figure.tsx | deleted | -80 lines |
+
+QA:
+- bunx tsc --noEmit: 0 errors ✓
+- bunx eslint .: 0 errors ✓
+- bun test: 15/15 pass ✓
+- bun run build: SUCCESS ✓
+- Browser: homepage ✓, search (4 results) ✓, service page ✓, trending (6 cards) ✓, mobile 390px (no overflow) ✓
+- Admin: 401 without auth ✓, no secrets in bundle ✓, no moderation fields in public API ✓

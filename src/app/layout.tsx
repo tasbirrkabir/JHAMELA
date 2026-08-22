@@ -11,7 +11,6 @@ import { Toaster } from "@/components/ui/toaster";
 const atma = localFont({
   src: [
     { path: "./fonts/atma/Atma-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/atma/Atma-Medium.ttf", weight: "500", style: "normal" },
     { path: "./fonts/atma/Atma-SemiBold.ttf", weight: "600", style: "normal" },
     { path: "./fonts/atma/Atma-Bold.ttf", weight: "700", style: "normal" },
   ],
@@ -21,7 +20,6 @@ const atma = localFont({
 
 const hindSiliguri = localFont({
   src: [
-    { path: "./fonts/hind-siliguri/HindSiliguri-Light.ttf", weight: "300", style: "normal" },
     { path: "./fonts/hind-siliguri/HindSiliguri-Regular.ttf", weight: "400", style: "normal" },
     { path: "./fonts/hind-siliguri/HindSiliguri-Medium.ttf", weight: "500", style: "normal" },
     { path: "./fonts/hind-siliguri/HindSiliguri-SemiBold.ttf", weight: "600", style: "normal" },
@@ -37,7 +35,6 @@ const bricolage = localFont({
     { path: "./fonts/bricolage/BricolageGrotesque-Medium.ttf", weight: "500", style: "normal" },
     { path: "./fonts/bricolage/BricolageGrotesque-SemiBold.ttf", weight: "600", style: "normal" },
     { path: "./fonts/bricolage/BricolageGrotesque-Bold.ttf", weight: "700", style: "normal" },
-    { path: "./fonts/bricolage/BricolageGrotesque-ExtraBold.ttf", weight: "800", style: "normal" },
   ],
   variable: "--font-bricolage",
   display: "swap",

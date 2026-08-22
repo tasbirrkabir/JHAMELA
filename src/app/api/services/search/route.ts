@@ -106,27 +106,39 @@ export async function GET(req: NextRequest) {
   );
   const countMap = new Map(reportCounts.map((r) => [r.serviceId, r._count.id]));
 
-  const results = await Promise.all(
-    ranked.map(async (r) => {
-      const reports = await db.report.findMany({
-        where: { serviceId: r.service.id, moderationStatus: "approved" },
+  // Batch-fetch all approved reports for the matched services in a single query (avoids N+1)
+  const allReports = serviceIds.length > 0
+    ? await db.report.findMany({
+        where: { serviceId: { in: serviceIds }, moderationStatus: "approved" },
         select: {
+          serviceId: true,
           totalCost: true, extraCost: true, timeTakenDays: true, visitCount: true,
           intermediaryStatus: true, intermediaryFee: true, hassleRating: true,
         },
-        take: 500,
-      });
-      const agg = computeAggregate(reports);
-      const count = countMap.get(r.service.id) ?? 0;
-      return {
-        service: toServiceDTO(r.service),
-        reportCount: count,
-        sufficiencyState: sufficiencyFromCount(count),
-        medianCost: agg.medianTotalCost,
-        intermediaryRate: agg.intermediaryRate,
-      };
-    })
-  );
+        take: 500 * serviceIds.length, // cap total
+      })
+    : [];
+  // Group by serviceId for per-service aggregation
+  const reportsByService = new Map<string, typeof allReports>();
+  for (const rep of allReports) {
+    if (!rep.serviceId) continue;
+    const arr = reportsByService.get(rep.serviceId) ?? [];
+    arr.push(rep);
+    reportsByService.set(rep.serviceId, arr);
+  }
+
+  const results = ranked.map((r) => {
+    const reports = reportsByService.get(r.service.id) ?? [];
+    const agg = computeAggregate(reports);
+    const count = countMap.get(r.service.id) ?? 0;
+    return {
+      service: toServiceDTO(r.service),
+      reportCount: count,
+      sufficiencyState: sufficiencyFromCount(count),
+      medianCost: agg.medianTotalCost,
+      intermediaryRate: agg.intermediaryRate,
+    };
+  });
 
   // Popular fallback: if no matches, return popular services (those with most reports)
   if (results.length === 0) {
@@ -141,32 +153,43 @@ export async function GET(req: NextRequest) {
     const popular = popularRaw.filter(
       (p): p is typeof p & { serviceId: string } => p.serviceId !== null
     );
+    const popularServiceIds = popular.map((p) => p.serviceId);
     const popularServices = await db.service.findMany({
-      where: { id: { in: popular.map((p) => p.serviceId) } },
+      where: { id: { in: popularServiceIds } },
       include: { category: true },
     });
-    const popularResults = await Promise.all(
-      popularServices.map(async (s) => {
-        const reports = await db.report.findMany({
-          where: { serviceId: s.id, moderationStatus: "approved" },
+    // Batch-fetch reports for all popular services (avoids N+1)
+    const popularAllReports = popularServiceIds.length > 0
+      ? await db.report.findMany({
+          where: { serviceId: { in: popularServiceIds }, moderationStatus: "approved" },
           select: {
+            serviceId: true,
             totalCost: true, extraCost: true, timeTakenDays: true, visitCount: true,
             intermediaryStatus: true, intermediaryFee: true, hassleRating: true,
           },
-          take: 500,
-        });
-        const agg = computeAggregate(reports);
-        const matched = popular.find((p) => p.serviceId === s.id);
-        const count = matched ? matched._count.id : 0;
-        return {
-          service: toServiceDTO(s),
+          take: 500 * popularServiceIds.length,
+        })
+      : [];
+    const popularReportsByService = new Map<string, typeof popularAllReports>();
+    for (const rep of popularAllReports) {
+      if (!rep.serviceId) continue;
+      const arr = popularReportsByService.get(rep.serviceId) ?? [];
+      arr.push(rep);
+      popularReportsByService.set(rep.serviceId, arr);
+    }
+    const popularResults = popularServices.map((s) => {
+      const reports = popularReportsByService.get(s.id) ?? [];
+      const agg = computeAggregate(reports);
+      const matched = popular.find((p) => p.serviceId === s.id);
+      const count = matched ? matched._count.id : 0;
+      return {
+        service: toServiceDTO(s),
           reportCount: count,
           sufficiencyState: sufficiencyFromCount(count),
           medianCost: agg.medianTotalCost,
           intermediaryRate: agg.intermediaryRate,
-        };
-      })
-    );
+      };
+    });
     // Sort popular by count desc
     popularResults.sort((a, b) => b.reportCount - a.reportCount);
     return json({ results: [], popular: popularResults, locale });
