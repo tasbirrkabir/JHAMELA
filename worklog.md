@@ -261,3 +261,45 @@ Stage Summary:
 - Data: real approved count from /api/hero/aggregate, bilingual numerals, truthful status.
 - Accessibility: reduced-motion static fallback, sr-only live region.
 - The crowd is a VISUAL REPRESENTATION of the dataset (not 1 figure = 1 report); the numeric count is always truthful.
+
+---
+Task ID: SP-6
+Agent: Lead (main)
+Task: Rebuild hero as NATIVE vector components (remove raster screenshot entirely).
+
+Work Log:
+- REMOVED public/brand/hero-panel-base.png (the raster screenshot) and all <img>/background references to it. Verified: ZERO raster refs in hero.
+- Created HumanFigure component (human-figure.tsx): reusable vector figure with head (circle) + torso (trapezoid) + arms (2 thin rects) + legs (2 rects). Rendered as single <path> + <circle> for performance. 3 depth tiers (color shades #B82E3C/#E63946/#FF4D5E). Deterministic variants via mulberry32 PRNG (size 0.65-1.3, rotation -4..4deg, opacity 0.7-1.0). Figures read clearly as PEOPLE even at small sizes — NOT dots/circles/particles.
+- Created bangladesh-crowd.ts: accurate Bangladesh silhouette path (NW notch, NE bulge, SE taper, south coast curve, SW delta) in 400x380 viewBox. generateCrowdPositions() uses jittered hex-grid + point-in-polygon to place figures INSIDE the silhouette — the crowd IS the visible country (no empty polygon outline as main visual). motionPath() generates cubic-bezier curves from off-screen-left entry points to settled positions. computeVisualDensity() maps real approved count → figure count (0→0, 28→58, 100→93, 200+→120 cap). visualDensity is a visualization parameter, NOT displayed as data.
+- Rebuilt hero-visualization.tsx as NATIVE DOM+SVG:
+  • Layer 1: neo-brutalist card div (deep green, thick border, hard shadow, diagonal stripe accent)
+  • Top status badge: native HTML text + pulsing dot (লাইভ তথ্য / LIVE DATA / etc.)
+  • SVG visualization: faint Bangladesh outline (positioning guide, opacity 0.1 when figures present), curved dotted motion paths (visible during formation), animated HumanFigure components traveling along paths, delta figures on new reports
+  • Bottom aggregate label: native HTML text — people icon + real count (Bricolage Grotesque) + "টি অনুমোদিত অভিজ্ঞতা" (Hind Siliguri) + "অসংখ্য অভিজ্ঞতা থেকে তৈরি বাংলাদেশের চিত্র" + intermediary rate
+  • sr-only live region for screen readers
+- Animation engine: CSS offset-path (motion path) for smooth GPU-accelerated figure travel. Formation: 0-2.4s staggered entry along curved paths, 2.4-3.5s settle, 3.5s+ subtle breathing (translateY drift, staggered). Delta: new figures enter on approved-count increase (~1s). Easing: ease-out for entry, ease-in-out for breathing. No jerky/random/bouncing motion.
+- prefers-reduced-motion: static final crowd (all figures at settled positions), real count shown, no movement.
+- Real data: useHeroData fetches /api/hero/aggregate (real approved count). Count drives the label AND the visualDensity (figure count). Delta animates new figures. Bilingual numerals (Bengali ২৭ / English 27).
+
+Verification (agent-browser + VLM + curl + tsc):
+- 0 raster images in hero (grep confirmed) ✓
+- 56 native SVG figure groups (vector, not dots) ✓
+- VLM confirms: "Bangladesh-shaped crowd of small red human figures (with heads and bodies, not dots), crisp Bengali text, native web component aesthetic" ✓
+- Animation: 56 figures enter during formation, transition to breathing after ~3.5s ✓
+- Real count: API=27, displayed="২৭" ✓
+- Delta: approved a report → 26→27, count updated ✓
+- visualDensity scaling: 0→0, 28→58, 100→93, 200+→120 (capped) ✓
+- Mobile 390px: no overflow, hero hidden (lg:block) ✓
+- Reduced-motion: static crowd coded ✓
+- ESLint: 0 errors 0 warnings ✓
+- tsc --noEmit: 0 errors ✓
+- All endpoints 200 ✓
+
+Stage Summary:
+- Hero is now a REAL NATIVE vector visualization — no raster screenshot anywhere.
+- Human figures are generated vector components (head/torso/arms/legs), not circles/dots/particles.
+- Bangladesh crowd is formed by the figures themselves (point-in-polygon positioning inside an accurate silhouette).
+- Animation: curved dotted motion paths, staggered formation (~3s), subtle breathing, delta on new reports.
+- Data: real approved count drives both the label and the visual density. Truthful at all data levels.
+- Text is crisp HTML/SVG (Atma/Hind Siliguri/Bricolage Grotesque).
+- Premium, editorial, neo-brutalist, data-driven — not a pasted image with cheap animation.
