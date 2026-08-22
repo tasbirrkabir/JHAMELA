@@ -88,10 +88,16 @@ export function ModerationView() {
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState("");
   const [tab, setTab] = React.useState<AdminTab>("dashboard");
+  // Lifted to shell level — switching tabs always closes any open modal
+  const [selectedReport, setSelectedReport] = React.useState<AdminReport | null>(null);
 
   React.useEffect(() => {
     const stored = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("jh_admin") : null;
-    if (stored === "1") setAuthed(true);
+    const storedCode = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("jh_admin_code") : null;
+    if (stored === "1") {
+      setAuthed(true);
+      if (storedCode) setCode(storedCode);
+    }
   }, []);
 
   const tryLogin = async () => {
@@ -100,6 +106,7 @@ export function ModerationView() {
       if (res.ok) {
         setAuthed(true);
         sessionStorage.setItem("jh_admin", "1");
+        sessionStorage.setItem("jh_admin_code", code);
         setError("");
       } else {
         setError(t("mod.accessDenied"));
@@ -111,7 +118,9 @@ export function ModerationView() {
 
   const logout = () => {
     setAuthed(false);
+    setCode("");
     sessionStorage.removeItem("jh_admin");
+    sessionStorage.removeItem("jh_admin_code");
     goHome();
   };
 
@@ -147,6 +156,11 @@ export function ModerationView() {
   }
 
   // ---- AUTHED SHELL ----
+  const switchTab = (newTab: AdminTab) => {
+    setSelectedReport(null); // close any open modal before switching
+    setTab(newTab);
+  };
+
   return (
     <div className="mx-auto max-w-6xl flex-1 px-4 py-6">
       {/* Admin header */}
@@ -166,13 +180,19 @@ export function ModerationView() {
 
       {/* Tab navigation */}
       <div className="mb-6 flex gap-2">
-        <TabButton active={tab === "dashboard"} onClick={() => setTab("dashboard")} icon={<LayoutDashboard className="h-4 w-4" />} label={t("mod.title")} />
-        <TabButton active={tab === "reports"} onClick={() => setTab("reports")} icon={<FileText className="h-4 w-4" />} label={t("mod.queue")} />
-        <TabButton active={tab === "audit"} onClick={() => setTab("audit")} icon={<History className="h-4 w-4" />} label={locale === "bn" ? "অডিট লগ" : "Audit Log"} />
+        <TabButton active={tab === "dashboard"} onClick={() => switchTab("dashboard")} icon={<LayoutDashboard className="h-4 w-4" />} label={t("mod.title")} />
+        <TabButton active={tab === "reports"} onClick={() => switchTab("reports")} icon={<FileText className="h-4 w-4" />} label={t("mod.queue")} />
+        <TabButton active={tab === "audit"} onClick={() => switchTab("audit")} icon={<History className="h-4 w-4" />} label={locale === "bn" ? "অডিট লগ" : "Audit Log"} />
       </div>
 
       {tab === "dashboard" && <AdminDashboard code={code} />}
-      {tab === "reports" && <AdminReports code={code} />}
+      {tab === "reports" && (
+        <AdminReports
+          code={code}
+          selectedReport={selectedReport}
+          setSelectedReport={setSelectedReport}
+        />
+      )}
       {tab === "audit" && <AdminAudit code={code} />}
     </div>
   );
@@ -288,13 +308,20 @@ function AdminDashboard({ code }: { code: string }) {
 // ---------------------------------------------------------------------------
 // REPORTS QUEUE + DETAIL
 // ---------------------------------------------------------------------------
-function AdminReports({ code }: { code: string }) {
+function AdminReports({
+  code,
+  selectedReport,
+  setSelectedReport,
+}: {
+  code: string;
+  selectedReport: AdminReport | null;
+  setSelectedReport: React.Dispatch<React.SetStateAction<AdminReport | null>>;
+}) {
   const { t, locale } = useLocale();
   const [filter, setFilter] = React.useState<typeof STATUS_FILTERS[number]>("pending");
   const [reports, setReports] = React.useState<AdminReport[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(false);
-  const [selectedReport, setSelectedReport] = React.useState<AdminReport | null>(null);
   const [acting, setActing] = React.useState(false);
 
   const load = React.useCallback(async () => {
@@ -313,6 +340,11 @@ function AdminReports({ code }: { code: string }) {
   }, [filter, code]);
 
   React.useEffect(() => { load(); }, [load]);
+
+  // Clear selected report when component unmounts (prevents stale modal on tab switch)
+  React.useEffect(() => {
+    return () => { setSelectedReport(null); };
+  }, [setSelectedReport]);
 
   const act = async (id: string, action: "approve" | "reject" | "hide", reasonCode?: string) => {
     setActing(true);
@@ -496,7 +528,14 @@ function ReportDetail({
   const rejectReasons = ["spam", "duplicate", "irrelevant", "privacy_violation", "abusive", "fabricated", "other"];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-8 overflow-y-auto" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-8 overflow-y-auto"
+      onClick={onClose}
+      onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="w-full max-w-4xl brutal-card bg-[var(--bg-surface)] p-0" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between border-b-[3px] border-brutal p-4">
