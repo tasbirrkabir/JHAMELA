@@ -1,162 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- JHAMELA OG/social preview — embeds the EXACT canonical jhamela-mark.svg (untouched paths)
+     scaled + placed in a 1200x630 composition with the wordmark. No redesign of the mark. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="JHAMELA — ঝামেলা জেনে নিন।">
-<defs>
-  <symbol id="fig" viewBox="-5 -5 10 12" overflow="visible">
-    <circle cx="0" cy="-2" r="2.2" fill="currentColor"/>
-    <rect x="-1.8" y="0" width="3.6" height="4.5" rx="1.4" fill="currentColor"/>
-  </symbol>
-</defs>
-<rect width="1200" height="630" fill="#0B3D2E"/>
-<rect x="12" y="12" width="1176" height="606" fill="none" stroke="#0A0A0A" stroke-width="6"/>
-<rect x="20" y="20" width="1160" height="590" fill="none" stroke="#FFFBF0" stroke-width="1" opacity="0.15"/>
-<rect x="64" y="84" width="320" height="320" rx="24" fill="#0A0A0A"/>
-<rect x="50" y="70" width="320" height="320" rx="24" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="6"/>
-<g transform="translate(50,70)">
-<polygon points="110,140 140,120 180,125 220,138 260,165 285,205 295,255 285,310 260,360 210,390 150,380 110,350 85,300 75,240 85,180 98,155" fill="#0A2A20" stroke="#0A0A0A" stroke-width="3" stroke-linejoin="round"/>
-<use href="#fig" x="140.34799354864825" y="128.04461439913652" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="160.51568340213504" y="127.50903290822455" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="180.54427808006318" y="127.54711513485509" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="111.8508909446116" y="147.2167581547202" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="130.61833427466155" y="145.74722634847075" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="152.2343852563544" y="145.60646679425733" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="173.38620975880033" y="146.03405755904132" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="194.08239983909073" y="144.8855538340164" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="212.79361119503804" y="147.86064830183315" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="231.7986019811821" y="147.08627688913495" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="103.0715969838853" y="160.62977262186143" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="120.91190720796303" y="162.57377860285482" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="145.77211450047267" y="160.10572289308476" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="163.4381556416643" y="164.8928668709853" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="182.04073417314717" y="161.741070326315" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="203.47937122569496" y="162.37723198780847" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="225.66808657064763" y="162.48459002451784" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="240.38999985429658" y="164.02695600784534" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="92.31474865468026" y="180.9719162953051" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="115.64389139987657" y="179.09278465724205" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="130.7025747668904" y="177.31372651598784" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="150.7760413321121" y="178.44568900218147" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="175.50089735708036" y="179.93904019417974" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="192.695124405696" y="180.2566394548642" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="214.91567902701445" y="182.14390681819108" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="234.238380256979" y="182.8788024860071" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="255.3051569631893" y="182.70638722378393" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="84.98656136940971" y="195.37405724388717" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="100.02456162031038" y="196.79367900675194" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="123.65887461154198" y="196.19167008667128" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="144.14296194281587" y="197.37294859842464" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="163.92979878229798" y="198.71870848658645" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="185.3971980603477" y="198.95981694423642" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="204.78723872717939" y="196.63427344134757" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="222.3647200958522" y="197.16913690899113" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="240.37348692971213" y="194.68408569505812" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="262.6437612099485" y="194.93956983000277" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="90.90758959367656" y="212.20878620813554" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="113.68242357785259" y="212.0218934569209" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="133.68441392673088" y="212.49130291198531" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="155.7328081435288" y="215.21367513377203" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="170.73705338457316" y="216.69362155890767" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="192.8823706276939" y="213.47111388530809" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="210.613125700489" y="213.65581502945798" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="232.87173166105995" y="215.75234061307182" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="250.13857432627148" y="217.30591343724817" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="272.17051475405407" y="215.7404055152761" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="83.85750248417222" y="229.46606332016867" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="103.11038114279657" y="234.3695512619782" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="124.63162745041218" y="232.11555438495722" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="141.9779899702866" y="230.25825003861908" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="164.836471508714" y="233.8299976599522" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="184.81995638728466" y="230.11950790037085" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="202.13337526012975" y="229.09388090444816" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="224.74068481979154" y="231.7534403749931" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="244.15513165020073" y="234.65909045804798" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="264.8513944567898" y="233.25876776641772" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="285.730003787928" y="231.10781531217117" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="90.6129428845724" y="249.0604798935371" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="111.22624017965734" y="249.98439838462687" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="135.04261316367575" y="249.1168405575692" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="152.06404141186076" y="250.09879858217138" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="170.71942178501683" y="248.5712144629196" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="194.50084275898274" y="249.10819646756394" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="212.6035504544885" y="250.05505332883519" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="234.80494141338013" y="252.0699437338929" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="252.7789632410431" y="250.70011626482588" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="274.34879199380526" y="247.26002195983133" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="290.165293104253" y="249.78487381450165" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="84.83901189219318" y="264.4370458524632" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="105.88183566068219" y="267.50360975641604" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="120.93547455438942" y="266.849713358774" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="140.08545762893664" y="269.38534106342655" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="160.61663232117508" y="268.05697737099035" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="182.6028566205449" y="268.79045756793636" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="200.16796235375858" y="264.8366787540748" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="221.44323635535" y="267.0786230089957" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="243.26611659313795" y="268.5651699786368" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="265.4601023378933" y="265.6827041437195" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="283.9748489819474" y="268.4502821945084" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="92.52376962425438" y="286.3863265060559" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="110.78457955413275" y="281.79101830557755" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="130.1122292074325" y="283.5207494743096" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="153.65132783370908" y="285.5362337934599" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="171.0340802732807" y="283.7209575947717" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="190.72201966746786" y="281.2505317225746" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="213.1100922762182" y="284.2126512492814" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="235.299366886629" y="281.22093542017757" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="251.6615024227887" y="285.51356659253287" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="272.7130555612622" y="281.047194549441" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="104.15638601528937" y="300.9140747535894" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="124.84417285671992" y="301.246511155732" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="144.19530729308173" y="303.4592128906835" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="165.53670528052064" y="303.5565296505361" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="185.03999870035923" y="299.02280661538106" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="202.35418627152376" y="300.0958787652498" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="221.4438325507196" y="298.638724601836" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="241.81668045150948" y="298.93409932391455" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="265.6370279513055" y="302.0607479927058" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="280.8578739875454" y="303.49699700194236" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="112.38954124830363" y="318.4435646499452" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="134.9946680168977" y="316.4887963592852" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="155.96443567494774" y="317.94285850669957" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="171.1744679968036" y="317.43115341002607" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="192.19571508554293" y="317.54787811550716" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="212.6427486108162" y="315.62849188496216" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="233.10460313963563" y="317.29272466624946" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="250.67709974877909" y="321.0312889016432" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="275.83017575188245" y="316.1486775656369" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="104.9186636100227" y="337.9375269635653" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="124.9138738786877" y="334.39165408876295" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="143.21959334250562" y="335.9286957155433" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="164.2025046792797" y="333.3767732470808" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="184.7975253174397" y="333.9400641923539" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="201.61354054234994" y="332.9409903386729" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="224.80977154942835" y="333.342455157407" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="240.39973520924676" y="338.016649814323" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="260.06927798714423" y="338.8058353426931" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="111.43061701676812" y="350.8167087904756" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="131.5713717512956" y="351.2468758053377" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="153.772026582286" y="353.3465150373949" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="171.73976500834615" y="353.16053159917095" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="191.62313419641558" y="354.98207366905336" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="210.22169610926565" y="350.27060338019186" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="233.30629476806752" y="351.2967389789626" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="251.47407711750162" y="352.842333295328" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="144.24035240987737" y="371.29586169331" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="165.93662840191507" y="373.3712915909761" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-<use href="#fig" x="180.08553077596676" y="371.2326898864308" width="11.2" height="11.2" color="#E63946" transform="translate(-5.6,-6.72)"/>
-<use href="#fig" x="202.5844442470333" y="367.8124065246202" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="225.04761389110453" y="372.7032269274864" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="190.50334336495297" y="386.4735732333107" width="13.6" height="13.6" color="#FF4D5E" transform="translate(-6.8,-8.16)"/>
-<use href="#fig" x="211.20588032520618" y="387.82841383708575" width="8.8" height="8.8" color="#B82E3C" transform="translate(-4.4,-5.28)"/>
-</g>
-<text lang="bn" x="442" y="200" font-family="Atma, sans-serif" font-weight="700" font-size="120" fill="#0A0A0A" letter-spacing="-2">ঝামেলা</text>
-<text lang="bn" x="438" y="196" font-family="Atma, sans-serif" font-weight="700" font-size="120" fill="#E63946" letter-spacing="-2">ঝামেলা</text>
-<text x="442" y="276" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="800" font-size="56" fill="#FFFBF0" letter-spacing="8">JHAMELA</text>
-<rect x="442" y="300" width="120" height="6" fill="#E63946"/>
-<text lang="bn" x="442" y="356" font-family="Hind Siliguri, sans-serif" font-weight="600" font-size="34" fill="#FFFBF0">ঝামেলা জেনে নিন।</text>
-<text x="442" y="392" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="500" font-size="20" fill="#FFFBF0" opacity="0.7" letter-spacing="1">Know the hassle before you go.</text>
-<text x="442" y="560" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="600" font-size="13" fill="#FFFBF0" opacity="0.5" letter-spacing="4">ANONYMOUS · BANGLADESH</text>
-<g fill="#E63946" opacity="0.8">
-<circle cx="1080" cy="540" r="4"/>
-<circle cx="1095" cy="540" r="4"/>
-<circle cx="1110" cy="540" r="4"/>
-</g>
+  <!-- background field -->
+  <rect width="1200" height="630" fill="#0B3D2E"/>
+  <rect x="12" y="12" width="1176" height="606" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+  <rect x="20" y="20" width="1160" height="590" fill="none" stroke="#FFFBF0" stroke-width="1" opacity="0.15"/>
+
+  <!-- Canonical mark — EXACT paths from jhamela-mark.svg, scaled 5x and positioned left.
+       Mark native viewBox is 0 0 48 48. translate(90,135) scale(7.5) => 360x360 display. -->
+  <g transform="translate(90,135) scale(7.5)">
+    <rect x="7" y="7" width="38" height="38" rx="7" ry="7" fill="#0A0A0A"/>
+    <rect x="3" y="3" width="38" height="38" rx="7" ry="7" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="3"/>
+    <path d="M 18,12 L 28,11 L 33,13 L 36,17 L 37,23 L 36,29 L 33,33 L 28,35 L 22,36 L 16,34 L 13,30 L 11,24 L 11,18 L 13,14 L 18,17 Z" fill="#E63946" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Right side: text block -->
+  <!-- hard shadow for ঝামেলা -->
+  <text lang="bn" x="560" y="250" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="130" fill="#0A0A0A" letter-spacing="-2">ঝামেলা</text>
+  <text lang="bn" x="556" y="246" font-family="Atma, 'Hind Siliguri', sans-serif" font-weight="700" font-size="130" fill="#E63946" letter-spacing="-2">ঝামেলা</text>
+
+  <!-- JHAMELA latin -->
+  <text x="560" y="330" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="800" font-size="58" fill="#FFFBF0" letter-spacing="8">JHAMELA</text>
+
+  <!-- red accent rule -->
+  <rect x="560" y="356" width="120" height="6" fill="#E63946"/>
+
+  <!-- tagline -->
+  <text lang="bn" x="560" y="416" font-family="Hind Siliguri, sans-serif" font-weight="600" font-size="36" fill="#FFFBF0">ঝামেলা জেনে নিন।</text>
+
+  <!-- subtitle -->
+  <text x="560" y="452" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="500" font-size="20" fill="#FFFBF0" opacity="0.7" letter-spacing="1">Know the hassle before you go.</text>
+
+  <!-- micro-tag -->
+  <text x="560" y="568" font-family="Bricolage Grotesque, Inter, sans-serif" font-weight="600" font-size="13" fill="#FFFBF0" opacity="0.5" letter-spacing="4">ANONYMOUS · BANGLADESH</text>
 </svg>

@@ -66,8 +66,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "JHAMELA" }],
   icons: {
-    icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/brand/favicon.svg" }],
+    icon: [{ url: "/brand/jhamela-mark.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/brand/jhamela-mark.svg" }],
+    shortcut: [{ url: "/brand/jhamela-mark.svg" }],
   },
   openGraph: {
     title: "ঝামেলা — ঝামেলা জেনে নিন।",
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "bn_BD",
     alternateLocale: "en_US",
-    images: [{ url: "/brand/og-default.svg", width: 1200, height: 630 }],
+    images: [{ url: "/brand/og-default.svg", width: 1200, height: 630, alt: "ঝামেলা — JHAMELA" }],
   },
   twitter: {
     card: "summary_large_image",

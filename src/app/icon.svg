@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="JHAMELA navigation mark">
+  <rect x="7" y="7" width="38" height="38" rx="7" ry="7" fill="#0A0A0A"/>
+  <rect x="3" y="3" width="38" height="38" rx="7" ry="7" fill="#0B3D2E" stroke="#0A0A0A" stroke-width="3"/>
+  <path d="M 18,12 L 28,11 L 33,13 L 36,17 L 37,23 L 36,29 L 33,33 L 28,35 L 22,36 L 16,34 L 13,30 L 11,24 L 11,18 L 13,14 L 18,17 Z" fill="#E63946" stroke="#0A0A0A" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

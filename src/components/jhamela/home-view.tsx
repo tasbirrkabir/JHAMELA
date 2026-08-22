@@ -163,14 +163,13 @@ export function HomeView() {
               </div>
             </div>
 
-            {/* Right: hero brand mark */}
+            {/* Right: hero brand mark — canonical JHAMELA mark, scaled up */}
             <div className="hidden lg:block">
-              <div className="brutal-card relative overflow-hidden bg-[var(--brand-primary)] p-6">
-                
+              <div className="brutal-card relative overflow-hidden bg-[var(--brand-primary)] p-8">
                 <img
-                  src="/brand/jhamela-hero.svg"
-                  alt="A crowd of red human figures forming the silhouette of Bangladesh — many individual experiences form a larger picture."
-                  className="mx-auto h-auto w-full max-w-sm"
+                  src="/brand/jhamela-mark.svg"
+                  alt="JHAMELA — a crowd of red figures forming the silhouette of Bangladesh."
+                  className="mx-auto h-auto w-full max-w-[260px]"
                 />
                 <div className="font-body-bn mt-4 text-center text-xs text-[var(--brand-primary-foreground)]/80">
                   {locale === "bn" ? "অনেকের অভিজ্ঞতা থেকে তৈরি বাংলাদেশের চিত্র।" : "Bangladesh, formed from many experiences."}

@@ -147,3 +147,36 @@ Stage Summary:
 - All footer links resolve to real pages with substantive bilingual content.
 - Report form allows manual "Other" entry for service + location; raw text preserved + PII-redacted; flagged for moderator review.
 - No locked architectural decision violated. No fake production data (dev demo clearly isolated in prisma/seed-demo.ts).
+
+---
+Task ID: SP-3
+Agent: Lead (main)
+Task: Final brand asset replacement — install provided canonical jhamela-mark.svg everywhere, remove all old assets.
+
+Work Log:
+- Installed provided `upload/jhamela-mark.svg` → `public/brand/jhamela-mark.svg` (canonical, byte-for-byte untouched, 48x48 viewBox, deep-green field + red Bangladesh-silhouette path + thick black border).
+- Regenerated `public/brand/og-default.svg` (1200x630 social preview) embedding the EXACT canonical mark paths (same `<rect>` + `<path>` data) scaled 7.5x + positioned left, with wordmark ঝামেলা/JHAMELA + tagline on right. No redesign of the mark — placement only.
+- Removed obsolete assets: `public/brand/favicon.svg`, `public/brand/jhamela-hero.svg`, `public/brand/wordmark-bn.svg`, old `public/brand/og-default.svg`, `public/logo.svg` (stale Z.ai logo).
+- Updated `src/app/layout.tsx` metadata: icon/apple/shortcut → `/brand/jhamela-mark.svg`; OG + twitter images → `/brand/og-default.svg` (with alt text).
+- Added `src/app/icon.svg` (Next.js file-convention favicon auto-detection) = exact copy of canonical mark, so browser tab reliably shows the new mark.
+- Updated `src/components/jhamela/home-view.tsx`: hero card now uses `/brand/jhamela-mark.svg` scaled to max-w-[260px] (was the old jhamela-hero.svg detailed illustration). Hero brand-lockup small mark already pointed to canonical.
+- Header (navbar) + footer already referenced `/brand/jhamela-mark.svg` — now resolve to the new canonical mark.
+- Verified via grep: ZERO stale references to favicon.svg / jhamela-hero / wordmark-bn / public/logo.svg anywhere in src/ or public/.
+- Final `public/brand/` contains exactly 2 files: `jhamela-mark.svg` (canonical) + `og-default.svg` (embeds the canonical mark).
+
+Verification (agent-browser + curl):
+- Browser-tab favicon: shortcut icon + icon + apple-touch-icon all → /brand/jhamela-mark.svg ✓
+- Navbar mark → /brand/jhamela-mark.svg (h-9/h-10) ✓
+- Hero small brand lockup → /brand/jhamela-mark.svg (h-14) ✓
+- Hero large mark → /brand/jhamela-mark.svg (max-w-260px, scaled up) ✓
+- Footer mark → /brand/jhamela-mark.svg (h-9) ✓
+- VLM confirms: navbar + hero + footer + browser-tab favicon all show the SAME canonical mark (red silhouette on deep-green rounded square) ✓
+- Endpoints: /, /brand/jhamela-mark.svg, /brand/og-default.svg, /icon.svg, /api/health all 200 ✓
+- ESLint: 0 errors 0 warnings ✓
+- Mobile 390px + desktop 1280px verified ✓
+- Old assets removed, no legacy files left for future confusion ✓
+
+Stage Summary:
+- ONE canonical JHAMELA mark now used across the entire application: favicon, navbar, footer, hero, OG/social preview.
+- The provided `jhamela-mark.svg` is used as-is (not redesigned). The only derived asset is og-default.svg which embeds the exact same mark paths in a larger composition.
+- No old/competing logo systems remain.
