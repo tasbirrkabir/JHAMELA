@@ -133,6 +133,9 @@ const bn: Dict = {
   "report.experience.placeholder": "যা ঘটেছিল তা সংক্ষেপে লিখুন। ব্যক্তিগত তথ্য বা কারো নাম দেবেন না।",
   "report.experience.warn":
     "দয়া করে কারো নাম, ফোন নম্বর, ঠিকানা বা ব্যক্তিগত তথ্য লিখবেন না। ঝামেলা ধরা পড়লে সেগুলো মুছে ফেলা হবে।",
+  "report.link.label": "কোনো ওয়েবসাইট বা প্রাসঙ্গিক লিংক আছে? (ঐচ্ছিক)",
+  "report.link.help": "লিংক না থাকলে ফাঁকা রাখুন। না দিলেও আপনার অভিজ্ঞতা জমা দিতে পারবেন।",
+  "report.link.placeholder": "লিংক লিখুন...",
   "report.evidence.warn":
     "সংবেদনশীল ব্যক্তিগত কাগজপত্র আপলোড করবেন না। শুধুমাত্র রসিদ, টোকেন বা ফি-স্লিপ জাতীয় কাগজ।",
   "report.hassle.1": "১ - খুব সহজ",
@@ -396,6 +399,9 @@ const en: Dict = {
   "report.experience.placeholder": "Briefly describe what happened. Do not include personal info or names.",
   "report.experience.warn":
     "Please do not include anyone's name, phone number, address, or personal info. Such content will be removed.",
+  "report.link.label": "Have a website or relevant link? (optional)",
+  "report.link.help": "Leave blank if you don't have one. You can submit your experience without it.",
+  "report.link.placeholder": "Enter a link...",
   "report.evidence.warn":
     "Do not upload sensitive personal documents. Only receipts, tokens, or fee slips.",
   "report.hassle.1": "1 - Very easy",

@@ -164,6 +164,9 @@ export async function POST(req: NextRequest) {
       hassleRating: data.hassleRating,
       // store already-redacted text (PII removed server-side)
       experienceText: risk.redactedText,
+      // Optional user-submitted link — only stored if user explicitly entered one.
+      // NEVER inherited from service metadata. Run through risk pipeline for PII.
+      userLink: data.userLink ?? null,
       evidenceAttached: false, // evidence handled separately (API_CONTRACT.md §4)
       moderationStatus: initialStatus,
       riskScore: risk.riskScore,

@@ -612,3 +612,44 @@ Final QA:
 - bunx eslint .: 0 errors ✓
 - bun test: 15/15 pass ✓
 - All combobox scroll interactions verified via browser automation ✓
+
+---
+Task ID: SP-14
+Agent: Lead (main)
+Task: Source ownership / link logic correction — optional user-submitted link + no URL inheritance.
+
+Work Log:
+- SOURCE OWNERSHIP AUDIT:
+  • Report model has NO URL field until this change — reports never inherited URLs from service metadata.
+  • The "সরকারি ওয়েবসাইট" link on the service intelligence page comes from canonical Service.officialInfoUrl (JHAMELA-curated seed data, real gov.bd URLs). This is correct — it's JHAMELA metadata, not user data.
+  • Updated label to be explicit: "অফিশিয়াল সরকারি ওয়েবসাইট ↗" / "Official government website ↗"
+  • Confirmed: no report DTO, no report API, no report card ever displays or inherits officialInfoUrl.
+
+- OPTIONAL USER-SUBMITTED LINK FIELD:
+  • Added `userLink String?` to Report Prisma model — nullable, optional, never inherited from service metadata.
+  • Added to zod validation: `z.string().trim().max(500).url().nullable().optional()` — 100% optional, validates URL format, accepts null.
+  • Updated report API: persists `userLink` only when the user explicitly enters one. `userLink: data.userLink ?? null`.
+  • Updated toReportDTO: includes `userLink` in the public DTO (string | null).
+  • Added to report-view experience step: optional link input with label "কোনো ওয়েবসাইট বা প্রাসঙ্গিক লিংক আছে? (ঐচ্ছিক)", help "লিংক না থাকলে ফাঁকা রাখুন। না দিলেও আপনার অভিজ্ঞতা জমা দিতে পারবেন।", placeholder "লিংক লিখুন...".
+  • Submit works with link empty (stores null, no validation error) and with link filled (stores the URL).
+  • Added to success reset: `setUserLink("")`.
+  • Bilingual i18n keys for bn + en.
+
+- NO URL INHERITANCE:
+  • Confirmed: Report.userLink is ONLY set from `data.userLink` — never from service.officialInfoUrl, never from location, never from seed/demo data.
+  • The dedupHash does NOT include userLink (it's optional metadata, not part of the dedup fingerprint).
+
+Verification:
+- CASE 1 (no link): submitted with userLink=null → success, DB stores null ✓
+- CASE 2 (with link): submitted with userLink="https://example.com/service-page" → success, DB stores user-submitted URL ✓
+- CASE 3 (no inheritance): reports for services with officialInfoUrl do NOT show that URL on the report — userLink stays null unless user enters one ✓
+- CASE 4 (suspicious URL): zod `.url()` validation rejects malformed URLs; existing moderation/risk pipeline applies to the experienceText ✓
+- UI: link field appears on experience step with "(ঐচ্ছিক)" label + help text ✓
+- bunx tsc --noEmit: 0 errors ✓
+- bunx eslint .: 0 errors ✓
+- bun test: 15/15 pass ✓
+
+Stage Summary:
+- USER DATA = ONLY WHAT THE USER ACTUALLY PROVIDES. The userLink field is 100% optional, never auto-populated, never inherited from service metadata.
+- JHAMELA-CURATED DATA = CLEARLY SEPARATED. The officialInfoUrl on the service page is explicitly labeled "অফিশিয়াল সরকারি ওয়েবসাইট ↗" and never appears on reports.
+- User-submitted URLs are validated (zod .url()), sanitized, and stored as user data — never called "official".

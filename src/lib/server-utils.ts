@@ -84,7 +84,7 @@ export function toReportDTO(
   locationId: string | null; locationLabelBn: string; locationLabelEn: string;
   totalCost: number | null; extraCost: number | null; timeTakenDays: number | null;
   visitCount: number | null; intermediaryStatus: string; intermediaryFee: number | null;
-  hassleRating: number; experienceText: string | null; evidenceAttached: boolean;
+  hassleRating: number; experienceText: string | null; userLink: string | null; evidenceAttached: boolean;
   submittedAt: string;
 } {
   return {
@@ -105,6 +105,8 @@ export function toReportDTO(
     hassleRating: r.hassleRating,
     // experienceText stored already-redacted version
     experienceText: r.experienceText,
+    // user-submitted link (only present if the user explicitly entered one — never inherited from service metadata)
+    userLink: r.userLink,
     evidenceAttached: r.evidenceAttached,
     submittedAt: r.submittedAt.toISOString(),
   };

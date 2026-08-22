@@ -64,6 +64,9 @@ export const reportSubmissionSchema = z.object({
 
   experienceText: z.string().trim().max(MAX_EXPERIENCE_LEN).nullable().optional(),
 
+  // Optional user-submitted link — 100% optional, never required, never inherited from service metadata
+  userLink: z.string().trim().max(500).url().nullable().optional(),
+
   // anti-abuse
   botToken: z.string().min(1, "Bot verification missing"),
   honeypot: z.string().max(0, "Spam detected").optional().default(""),

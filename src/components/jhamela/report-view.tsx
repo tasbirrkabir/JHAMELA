@@ -51,6 +51,7 @@ export function ReportView() {
   const [selfService, setSelfService] = React.useState<SelfServicePossible | null>(null);
   const [hassle, setHassle] = React.useState<number>(3);
   const [experience, setExperience] = React.useState<string>("");
+  const [userLink, setUserLink] = React.useState<string>("");
   const [honeypot, setHoneypot] = React.useState<string>("");
 
   // Load taxonomy
@@ -155,6 +156,7 @@ export function ReportView() {
         selfServicePossible: intermediary === "yes" ? selfService : null,
         hassleRating: hassle,
         experienceText: experience.trim() || null,
+        userLink: userLink.trim() || null,
         botToken,
         honeypot,
         idempotencyKey,
@@ -221,6 +223,7 @@ export function ReportView() {
                 setSelfService(null);
                 setHassle(3);
                 setExperience("");
+                setUserLink("");
               }}
               className="brutal-btn bg-[var(--bg-surface)] px-5 py-3 font-body-bn text-sm font-bold"
             >
@@ -524,6 +527,21 @@ export function ReportView() {
             <div className="mt-3 flex items-start gap-2 border-l-2 border-[var(--state-warning)] bg-[var(--state-warning)]/5 p-2">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--state-warning)]" />
               <p className="font-body-bn text-xs">{t("report.experience.warn")}</p>
+            </div>
+
+            {/* Optional user-submitted link — 100% optional, never required, never inherited */}
+            <div className="mt-4 border-t-2 border-[var(--border-strong)]/15 pt-4">
+              <Label>{t("report.link.label")}</Label>
+              <p className="font-body-bn mb-2 text-xs text-[var(--fg-muted)]">{t("report.link.help")}</p>
+              <input
+                type="url"
+                value={userLink}
+                onChange={(e) => setUserLink(e.target.value)}
+                maxLength={500}
+                placeholder={t("report.link.placeholder")}
+                className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-2.5 text-sm outline-none focus:border-[var(--brand-accent)]"
+                aria-label={t("report.link.label")}
+              />
             </div>
           </Step>
         )}

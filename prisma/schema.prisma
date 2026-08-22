@@ -43,6 +43,7 @@ model Report {
   intermediaryReason String?
   selfServicePossible String? // yes | no | unsure
   experienceText    String?
+  userLink           String?   // optional user-submitted URL (NOT inherited from service metadata)
   evidenceAttached  Boolean  @default(false)
   evidenceObjectKey  String?
 
