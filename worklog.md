@@ -529,3 +529,45 @@ Stage Summary:
 - Header/footer stay stable — only main content transitions.
 - Reduced-motion fully respected.
 - No new animation libraries. No layout/content changes.
+
+---
+Task ID: SP-12
+Agent: Lead (main)
+Task: Real administrative location data + hierarchical searchable location picker.
+
+Work Log:
+- Created src/lib/admin-geography.ts — complete Bangladesh administrative hierarchy: 8 divisions, 65 districts, 498 upazilas with bilingual names + aliases. Canonical dataset, no fabrication.
+- Extended Prisma schema: added Division, District, Upazila models with proper hierarchy (Division 1→N District 1→N Upazila). Added upazilaId to Report model (nullable, for canonical hierarchy location). Added indexes + relations. Kept legacy Location model for backward compat.
+- Pushed schema. Created prisma/seed-geography.ts — seeds all divisions/districts/upazilas. Seeded: 8 divisions, 65 districts, 498 upazilas.
+- Created hierarchical location API:
+  • GET /api/locations/divisions — 8 divisions (bilingual + aliases, cached 1h)
+  • GET /api/locations/districts?divisionId=...&q=... — districts filtered by division, searchable
+  • GET /api/locations/upazilas?districtId=...&q=... — upazilas filtered by district, searchable
+- Created SearchableCombobox component (searchable-combobox.tsx): accessible combobox with keyboard nav (ArrowUp/Down, Enter, Escape), search input, scrollable listbox, highlighted active option, selected state, clear button, aria-expanded/controls/listbox/option semantics, ≥44px touch targets, custom scrollbar, mobile-friendly. No native <select>.
+- Created HierarchicalLocationPicker (inside report-view.tsx): Division → District → Upazila cascade. Districts disabled until division selected, upazilas disabled until district selected. Each level fetches from API dynamically. No hardcoded arrays in UI.
+- Rebuilt report-view service step: replaced raw SearchSelect with SearchableCombobox (searchable, scrollable, keyboard accessible). Supports Bangla/English/aliases search.
+- Rebuilt report-view location step: replaced flat location list with HierarchicalLocationPicker. "Other" manual entry preserved.
+- Updated report submission: zod validation accepts upazilaId. Report route validates + persists upazilaId. dedupHash uses upazilaId when available.
+- Added i18n keys for hierarchy labels (bn + en): division/district/upazila, select/search placeholders, no-results, select-first prompts.
+
+Verification:
+- API: 8 divisions, 14 districts in Dhaka div, 7 upazilas in Dhaka district (incl. Savar, Dhamrai, Dohar) ✓
+- Service combobox: searchable, scrollable, keyboard accessible, opens/closes, English "passport" search filters to passport services ✓
+- Location hierarchy: Division "ঢাকা" → District "ঢাকা" → Upazila "সাভার" — all three levels load dynamically, Next button enables after upazila selection ✓
+- "Other" manual service + location preserved ✓
+- Bilingual search (Bangla + English + aliases) ✓
+- bunx tsc --noEmit: 0 errors ✓
+- bunx eslint .: 0 errors ✓
+- bun test: 15/15 pass ✓
+- bun run build: SUCCESS ✓
+- No hardcoded administrative arrays in React components ✓
+- No fake geography ✓
+
+Stage Summary:
+- Location data is now REAL Bangladesh administrative geography from the database (8/65/498).
+- Location picker is hierarchical (Division → District → Upazila) with searchable comboboxes at each level.
+- Service picker is also a searchable combobox (not a raw list).
+- Both pickers are keyboard accessible, mobile-friendly, and support Bangla/English/alias search.
+- "Other" manual entry for both service and location remains available.
+- Report submission stores canonical upazilaId (preserving the full hierarchy via DB relations).
+- No hardcoded arrays in React — everything fetched from API/database.

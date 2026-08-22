@@ -20,7 +20,8 @@ model Report {
   id                String   @id @default(cuid())
   // Structured selection (one of the two selection modes is required)
   serviceId          String?   // null when the user picked "Other" + manual text
-  locationId        String?   // null when the user picked "Other" + manual text
+  locationId        String?   // null when the user picked "Other" + manual text (legacy flat location)
+  upazilaId         String?   // canonical hierarchy location (Division → District → Upazila)
 
   // Manual / "Other" entry — raw text captured when the taxonomy doesn't cover the user's reality.
   // Stored verbatim (after PII redaction) so it can later be normalized into canonical taxonomy.
@@ -60,6 +61,7 @@ model Report {
 
   service           Service?  @relation(fields: [serviceId], references: [id])
   location          Location? @relation(fields: [locationId], references: [id])
+  upazila           Upazila?  @relation(fields: [upazilaId], references: [id])
   moderationEvents  ModerationEvent[]
 
   @@index([serviceId, locationId])
@@ -68,6 +70,7 @@ model Report {
   @@index([idempotencyKey])
   @@index([serviceType])
   @@index([locationType])
+  @@index([upazilaId])
 }
 
 // ---------------------------------------------------------------------------
@@ -134,6 +137,63 @@ model ServiceAlias {
   @@index([serviceId])
   @@index([aliasNorm])
   @@unique([serviceId, locale, aliasNorm])
+}
+
+// ---------------------------------------------------------------------------
+// Hierarchical administrative geography (Division → District → Upazila)
+// Real Bangladesh geography: 8 divisions, 64 districts, ~500 upazilas.
+// ---------------------------------------------------------------------------
+
+model Division {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  nameBn      String
+  nameEn      String
+  aliasesBn   String   @default("")  // JSON array string
+  aliasesEn   String   @default("")  // JSON array string
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  districts   District[]
+
+  @@index([active])
+}
+
+model District {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  divisionId  String
+  nameBn      String
+  nameEn      String
+  aliasesBn   String   @default("")
+  aliasesEn   String   @default("")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  division    Division @relation(fields: [divisionId], references: [id])
+  upazilas    Upazila[]
+
+  @@index([divisionId])
+  @@index([active])
+}
+
+model Upazila {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  districtId  String
+  nameBn      String
+  nameEn      String
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  district    District @relation(fields: [districtId], references: [id])
+  reports     Report[]
+
+  @@index([districtId])
+  @@index([active])
 }
 
 model Location {

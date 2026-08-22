@@ -47,6 +47,7 @@ export async function POST(req: NextRequest) {
   // Validate service + location existence (only when canonical mode used)
   let service: { id: string } | null = null;
   let location: { id: string } | null = null;
+  let upazila: { id: string } | null = null;
   if (data.serviceType === "canonical" && data.serviceId) {
     const found = await db.service.findUnique({ where: { id: data.serviceId }, select: { id: true } });
     if (!found) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
@@ -56,6 +57,11 @@ export async function POST(req: NextRequest) {
     const found = await db.location.findUnique({ where: { id: data.locationId }, select: { id: true } });
     if (!found) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
     location = found;
+  }
+  if (data.locationType === "canonical" && data.upazilaId) {
+    const found = await db.upazila.findUnique({ where: { id: data.upazilaId }, select: { id: true } });
+    if (!found) return errorResponse("NOT_FOUND", "Upazila not found.", { upazilaId: "invalid" }, 404);
+    upazila = found;
   }
 
   // Idempotency: if same key already used, return existing status
@@ -72,7 +78,9 @@ export async function POST(req: NextRequest) {
   // Duplicate / near-duplicate detection (MODERATION.md §5)
   const hash = dedupHash({
     serviceId: data.serviceType === "canonical" ? (data.serviceId ?? "") : `other:${(data.serviceText ?? "").toLowerCase()}`,
-    locationId: data.locationType === "canonical" ? (data.locationId ?? "") : `other:${(data.locationText ?? "").toLowerCase()}`,
+    locationId: data.locationType === "canonical"
+      ? (data.upazilaId ?? data.locationId ?? "")
+      : `other:${(data.locationText ?? "").toLowerCase()}`,
     totalCost: data.totalCost ?? null,
     timeTakenDays: data.timeTakenDays ?? null,
     visitCount: data.visitCount ?? null,
@@ -139,7 +147,8 @@ export async function POST(req: NextRequest) {
   const report = await db.report.create({
     data: {
       serviceId: data.serviceType === "canonical" ? data.serviceId : null,
-      locationId: data.locationType === "canonical" ? data.locationId : null,
+      locationId: data.locationType === "canonical" ? data.locationId ?? null : null,
+      upazilaId: data.locationType === "canonical" ? (upazila?.id ?? null) : null,
       serviceType: data.serviceType,
       serviceText: data.serviceType === "other" ? (serviceTextRisk?.redactedText ?? data.serviceText) : null,
       locationType: data.locationType,

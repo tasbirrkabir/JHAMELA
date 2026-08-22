@@ -44,8 +44,9 @@ export const reportSubmissionSchema = z.object({
   serviceType: z.enum(["canonical", "other"]).default("canonical"),
   serviceText: z.string().trim().min(2).max(120).nullable().optional(),
 
-  // Location selection — either canonical (locationId) OR manual "other" (locationText)
-  locationId: z.string().min(1).nullable().optional(),
+  // Location selection — either canonical (upazilaId via hierarchy) OR manual "other" (locationText)
+  locationId: z.string().min(1).nullable().optional(), // legacy flat
+  upazilaId: z.string().min(1).nullable().optional(),
   locationType: z.enum(["canonical", "other"]).default("canonical"),
   locationText: z.string().trim().min(2).max(120).nullable().optional(),
 
@@ -73,10 +74,10 @@ export const reportSubmissionSchema = z.object({
   (d) => (d.serviceType === "canonical" && d.serviceId) || (d.serviceType === "other" && d.serviceText && d.serviceText.trim().length >= 2),
   { message: "Select a service or enter one manually.", path: ["serviceId"] }
 )
-// Same for location
+// Same for location — accepts either legacy locationId or new upazilaId
 .refine(
-  (d) => (d.locationType === "canonical" && d.locationId) || (d.locationType === "other" && d.locationText && d.locationText.trim().length >= 2),
-  { message: "Select a location or enter one manually.", path: ["locationId"] }
+  (d) => (d.locationType === "canonical" && (d.upazilaId || d.locationId)) || (d.locationType === "other" && d.locationText && d.locationText.trim().length >= 2),
+  { message: "Select a location or enter one manually.", path: ["upazilaId"] }
 )
 // Intermediary fee only meaningful when intermediary used
 .refine(

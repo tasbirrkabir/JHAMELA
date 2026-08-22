@@ -6,6 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { fetchBotToken } from "@/lib/pow-client";
 import { usePrefersReducedMotion } from "@/components/jhamela/hero-data-provider";
+import { SearchableCombobox, type ComboboxOption } from "@/components/jhamela/searchable-combobox";
 import type { IntermediaryStatus, SelfServicePossible } from "@/lib/types";
 import { INTERMEDIARY_STATUSES, SELF_SERVICE_OPTIONS } from "@/lib/validation";
 import {
@@ -34,7 +35,10 @@ export function ReportView() {
   const [serviceId, setServiceId] = React.useState<string | null>(null);
   const [serviceType, setServiceType] = React.useState<"canonical" | "other">("canonical");
   const [serviceText, setServiceText] = React.useState<string>("");
-  const [locationId, setLocationId] = React.useState<string | null>(null);
+  const [locationId, setLocationId] = React.useState<string | null>(null); // legacy flat
+  const [upazilaId, setUpazilaId] = React.useState<string | null>(null);
+  const [divisionId, setDivisionId] = React.useState<string | null>(null);
+  const [districtId, setDistrictId] = React.useState<string | null>(null);
   const [locationType, setLocationType] = React.useState<"canonical" | "other">("canonical");
   const [locationText, setLocationText] = React.useState<string>("");
   const [totalCost, setTotalCost] = React.useState<string>("");
@@ -111,7 +115,7 @@ export function ReportView() {
   const canProceed = React.useCallback((currentStep: string): boolean => {
     switch (currentStep) {
       case "service": return serviceType === "other" ? serviceText.trim().length >= 2 : !!serviceId;
-      case "location": return locationType === "other" ? locationText.trim().length >= 2 : !!locationId;
+      case "location": return locationType === "other" ? locationText.trim().length >= 2 : !!upazilaId;
       case "cost": return true; // optional
       case "time": return true;
       case "visits": return true;
@@ -120,7 +124,7 @@ export function ReportView() {
       case "experience": return true;
       default: return false;
     }
-  }, [serviceId, serviceType, serviceText, locationId, locationType, locationText, intermediary, hassle]);
+  }, [serviceId, serviceType, serviceText, upazilaId, locationType, locationText, intermediary, hassle]);
 
   const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
   const prev = () => setStep((s) => Math.max(s - 1, 0));
@@ -137,7 +141,8 @@ export function ReportView() {
         serviceId: serviceType === "canonical" ? serviceId : null,
         serviceType,
         serviceText: serviceType === "other" ? serviceText.trim() : null,
-        locationId: locationType === "canonical" ? locationId : null,
+        locationId: null, // legacy flat location, not used with hierarchy
+        upazilaId: locationType === "canonical" ? upazilaId : null,
         locationType,
         locationText: locationType === "other" ? locationText.trim() : null,
         totalCost: totalCost ? Number(totalCost) : null,
@@ -201,6 +206,9 @@ export function ReportView() {
                 setServiceType("canonical");
                 setServiceText("");
                 setLocationId(null);
+                setUpazilaId(null);
+                setDivisionId(null);
+                setDistrictId(null);
                 setLocationType("canonical");
                 setLocationText("");
                 setTotalCost("");
@@ -305,15 +313,19 @@ export function ReportView() {
               />
             </div>
             {serviceType === "canonical" ? (
-              <SearchSelect
-                query={serviceQuery}
-                setQuery={setServiceQuery}
+              <SearchableCombobox
+                options={services.map((s) => ({
+                  id: s.id,
+                  labelBn: s.nameBn,
+                  labelEn: s.nameEn,
+                }))}
+                value={serviceId}
+                onChange={setServiceId}
                 placeholder={t("report.selectServiceSearch")}
-                options={filteredServices}
-                selectedId={serviceId}
-                onSelect={setServiceId}
-                getLabel={(o) => (locale === "bn" ? o.nameBn : o.nameEn)}
-                getKey={(o) => o.id}
+                emptyText={t("search.noResults")}
+                locale={locale}
+                clearable
+                onClear={() => setServiceId(null)}
               />
             ) : (
               <div>
@@ -348,15 +360,15 @@ export function ReportView() {
               />
             </div>
             {locationType === "canonical" ? (
-              <SearchSelect
-                query={locationQuery}
-                setQuery={setLocationQuery}
-                placeholder={t("report.selectLocationSearch")}
-                options={filteredLocations}
-                selectedId={locationId}
-                onSelect={setLocationId}
-                getLabel={(o) => (locale === "bn" ? o.labelBn : o.labelEn)}
-                getKey={(o) => o.id}
+              <HierarchicalLocationPicker
+                divisionId={divisionId}
+                districtId={districtId}
+                upazilaId={upazilaId}
+                onDivisionChange={(id) => { setDivisionId(id); setDistrictId(null); setUpazilaId(null); }}
+                onDistrictChange={(id) => { setDistrictId(id); setUpazilaId(null); }}
+                onUpazilaChange={(id) => setUpazilaId(id)}
+                locale={locale}
+                t={t}
               />
             ) : (
               <div>
@@ -708,5 +720,149 @@ function StepTransition({ step, children }: { step: number; children: React.Reac
         {children}
       </motion.div>
     </AnimatePresence>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// HierarchicalLocationPicker — Division → District → Upazila
+// Fetches from /api/locations/{divisions,districts,upazilas}.
+// Districts filtered by selected division, upazilas by selected district.
+// Each level is a SearchableCombobox.
+// ---------------------------------------------------------------------------
+interface HierarchicalLocationPickerProps {
+  divisionId: string | null;
+  districtId: string | null;
+  upazilaId: string | null;
+  onDivisionChange: (id: string) => void;
+  onDistrictChange: (id: string) => void;
+  onUpazilaChange: (id: string) => void;
+  locale: "bn" | "en";
+  t: (key: string, params?: Record<string, string | number>) => string;
+}
+
+function HierarchicalLocationPicker({
+  divisionId, districtId, upazilaId,
+  onDivisionChange, onDistrictChange, onUpazilaChange,
+  locale, t,
+}: HierarchicalLocationPickerProps) {
+  const [divisions, setDivisions] = React.useState<ComboboxOption[]>([]);
+  const [districts, setDistricts] = React.useState<ComboboxOption[]>([]);
+  const [upazilas, setUpazilas] = React.useState<ComboboxOption[]>([]);
+
+  // Fetch divisions on mount
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/locations/divisions", { cache: "default" });
+        if (!res.ok) return;
+        const data = await res.json();
+        setDivisions((data.divisions ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn: string[]; aliasesEn: string[] }) => ({
+          id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
+          aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
+        })));
+      } catch { /* ignore */ }
+    })();
+  }, []);
+
+  // Fetch districts when division changes
+  React.useEffect(() => {
+    if (!divisionId) { setDistricts([]); return; }
+    (async () => {
+      try {
+        const res = await fetch(`/api/locations/districts?divisionId=${encodeURIComponent(divisionId)}`, { cache: "default" });
+        if (!res.ok) return;
+        const data = await res.json();
+        setDistricts((data.districts ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn: string[]; aliasesEn: string[] }) => ({
+          id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
+          aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
+        })));
+      } catch { /* ignore */ }
+    })();
+  }, [divisionId]);
+
+  // Fetch upazilas when district changes
+  React.useEffect(() => {
+    if (!districtId) { setUpazilas([]); return; }
+    (async () => {
+      try {
+        const res = await fetch(`/api/locations/upazilas?districtId=${encodeURIComponent(districtId)}`, { cache: "default" });
+        if (!res.ok) return;
+        const data = await res.json();
+        setUpazilas((data.upazilas ?? []).map((u: { id: string; nameBn: string; nameEn: string }) => ({
+          id: u.id, labelBn: u.nameBn, labelEn: u.nameEn,
+        })));
+      } catch { /* ignore */ }
+    })();
+  }, [districtId]);
+
+  return (
+    <div className="space-y-4">
+      {/* Division */}
+      <div>
+        <label className="font-body-bn mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
+          {t("report.location.division")}
+        </label>
+        <SearchableCombobox
+          options={divisions}
+          value={divisionId}
+          onChange={onDivisionChange}
+          placeholder={t("report.location.selectDivision")}
+          emptyText={t("report.location.noResults")}
+          locale={locale}
+          clearable
+          onClear={() => onDivisionChange("")}
+        />
+      </div>
+
+      {/* District — disabled until division selected */}
+      <div>
+        <label className="font-body-bn mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
+          {t("report.location.district")}
+        </label>
+        {divisionId ? (
+          <SearchableCombobox
+            options={districts}
+            value={districtId}
+            onChange={onDistrictChange}
+            placeholder={t("report.location.selectDistrict")}
+            emptyText={t("report.location.noResults")}
+            locale={locale}
+            clearable
+            onClear={() => onDistrictChange("")}
+          />
+        ) : (
+          <div className="flex items-center gap-2 border-2 border-dashed border-[var(--border-strong)]/40 bg-[var(--bg-muted-surface)]/50 p-2.5 min-h-[44px]">
+            <span className="font-body-bn text-sm text-[var(--fg-muted)]/60">
+              {t("report.location.selectDivisionFirst")}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Upazila — disabled until district selected */}
+      <div>
+        <label className="font-body-bn mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
+          {t("report.location.upazila")}
+        </label>
+        {districtId ? (
+          <SearchableCombobox
+            options={upazilas}
+            value={upazilaId}
+            onChange={onUpazilaChange}
+            placeholder={t("report.location.selectUpazila")}
+            emptyText={t("report.location.noResults")}
+            locale={locale}
+            clearable
+            onClear={() => onUpazilaChange("")}
+          />
+        ) : (
+          <div className="flex items-center gap-2 border-2 border-dashed border-[var(--border-strong)]/40 bg-[var(--bg-muted-surface)]/50 p-2.5 min-h-[44px]">
+            <span className="font-body-bn text-sm text-[var(--fg-muted)]/60">
+              {t("report.location.selectDistrictFirst")}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
