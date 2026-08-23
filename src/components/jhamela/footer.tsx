@@ -63,7 +63,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Important group + founder signature */}
+          {/* Important group */}
           <nav aria-label={locale === "bn" ? "গুরুত্বপূর্ণ" : "Important"}>
             <h3 className="font-body-bn mb-3 text-xs font-bold uppercase tracking-wider text-[var(--brand-primary-foreground)]/70">
               {locale === "bn" ? "গুরুত্বপূর্ণ" : "Important"}
@@ -83,45 +83,6 @@ export function Footer() {
             <p className="font-body-bn mt-4 text-xs leading-relaxed text-[var(--brand-primary-foreground)]/70">
               {t("footer.disclaimer")}
             </p>
-
-            {/* Founder signature — interactive, inside right column */}
-            <div className="mt-5 border-t border-[var(--brand-primary-foreground)]/15 pt-4">
-              {/* Quote with subtle oversized quotation marks */}
-              <div className="relative">
-                <span
-                  className="font-display-bn pointer-events-none absolute -left-1 -top-3 text-5xl leading-none select-none text-[var(--brand-primary-foreground)]/8"
-                  aria-hidden="true"
-                >
-                  &ldquo;
-                </span>
-                <p className="font-body-bn pl-5 pr-1 text-xs leading-relaxed text-[var(--brand-primary-foreground)]/50">
-                  Transparency begins when people no longer have to keep their experiences to themselves.
-                </p>
-              </div>
-
-              {/* Attribution — pill-style interactive link */}
-              <a
-                href="https://tasbirkabir.me"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-3 inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-all duration-300 ease-out hover:bg-[var(--brand-primary-foreground)]/10 focus-visible:bg-[var(--brand-primary-foreground)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]"
-                aria-label="Tasbir Kabir, Founder of JHAMELA — visit tasbirkabir.me"
-              >
-                <img
-                  src="/brand/founder-avatar.png"
-                  alt="Tasbir Kabir"
-                  className="h-7 w-7 rounded-full border border-[var(--brand-primary-foreground)]/25 object-cover transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105"
-                />
-                <span className="flex flex-col leading-tight">
-                  <span className="font-body-bn text-xs font-bold text-[var(--brand-primary-foreground)]/75 transition-colors group-hover:text-[var(--brand-primary-foreground)] group-hover:underline group-focus-visible:text-[var(--brand-primary-foreground)] group-focus-visible:underline">
-                    Tasbir Kabir
-                  </span>
-                  <span className="font-latin text-[9px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/35 transition-colors group-hover:text-[var(--brand-primary-foreground)]/55 group-focus-visible:text-[var(--brand-primary-foreground)]/55">
-                    Founder, JHAMELA
-                  </span>
-                </span>
-              </a>
-            </div>
           </nav>
         </div>
 

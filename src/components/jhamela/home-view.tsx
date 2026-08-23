@@ -9,6 +9,7 @@ import type { SearchHitDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { SkeletonCard } from "@/components/jhamela/skeletons";
 import { ParallaxHero } from "@/components/jhamela/parallax-hero";
+import { MissionStatement } from "@/components/jhamela/mission-statement";
 
 type TrendState = "surging" | "trending" | "popular" | "sparse";
 
@@ -174,6 +175,9 @@ export function HomeView() {
           </div>
         </div>
       </section>
+
+      {/* ===== MISSION STATEMENT ===== */}
+      <MissionStatement />
 
       {/* ===== SEARCH RESULTS / DISCOVERY ===== */}
       <section className="mx-auto max-w-6xl px-4 py-8">
