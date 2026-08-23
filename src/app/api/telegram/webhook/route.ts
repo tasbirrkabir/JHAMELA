@@ -9,12 +9,16 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. Verify Telegram Webhook Secret Token (if configured)
-    const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+    // 1. Verify Telegram Webhook Secret Token
+    const rawSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.replace(/["'\r\n]/g, "").trim();
+    const configuredSecret = (rawSecret
+      ? rawSecret.replace(/[^a-zA-Z0-9_-]/g, "").replace(/^[-_]+/, "")
+      : undefined) || "jhamela_webhook_secret_2026";
+
     if (configuredSecret) {
       const headerSecret = req.headers.get("x-telegram-bot-api-secret-token")?.trim();
       if (headerSecret !== configuredSecret) {
-        console.warn("[Telegram Webhook] Invalid secret token received");
+        console.warn("[Telegram Webhook] Invalid or missing secret token received");
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
     }

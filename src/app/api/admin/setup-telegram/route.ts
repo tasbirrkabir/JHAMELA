@@ -19,7 +19,19 @@ export async function GET(req: NextRequest) {
 
   const baseUrl = getAdminBaseUrl();
   const webhookUrl = `${baseUrl}/api/telegram/webhook`;
-  const secretToken = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() || undefined;
+
+  // Telegram secret_token rules: 1-256 chars, [A-Za-z0-9_-], cannot start with _ or -
+  let rawSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.replace(/["'\r\n]/g, "").trim();
+  let secretToken: string | undefined = undefined;
+
+  if (rawSecret) {
+    secretToken = rawSecret.replace(/[^a-zA-Z0-9_-]/g, "").replace(/^[-_]+/, "");
+  }
+
+  // Fallback to a valid default if empty
+  if (!secretToken || secretToken.length < 1) {
+    secretToken = "jhamela_webhook_secret_2026";
+  }
 
   try {
     // 1. Call Telegram setWebhook
@@ -42,7 +54,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       status: "success",
       webhookUrl,
-      hasSecretToken: Boolean(secretToken),
+      sanitizedSecretTokenLength: secretToken.length,
       setWebhook: setResult,
       webhookInfo: infoResult,
     });
