@@ -1,9 +1,10 @@
 // JHAMELA — database seed script.
-// Seeds canonical taxonomy ONLY (categories, services, service aliases, locations).
+// Seeds canonical taxonomy ONLY (categories, services, service aliases, locations, divisions, districts, upazilas).
 // NEVER seeds fake community reports. (AGENTS.md §15, IMPLEMENTATION_PLAN.md Phase 2)
 
 import { PrismaClient } from "@prisma/client";
 import { seedCategories, seedServices, seedLocations } from "../src/lib/seed-data";
+import { seedDivisions, seedDistricts, seedUpazilas } from "../src/lib/admin-geography";
 
 const prisma = new PrismaClient();
 
@@ -109,7 +110,91 @@ async function main() {
   }
   console.log(`  ✓ ${locationCount} locations`);
 
-  console.log("✅ Seed complete. No fake reports added.");
+  // Geography: Divisions
+  console.log("🗺️  Seeding Bangladesh administrative geography...");
+  for (const d of seedDivisions) {
+    await prisma.division.upsert({
+      where: { slug: d.slug },
+      update: {
+        nameBn: d.nameBn,
+        nameEn: d.nameEn,
+        aliasesBn: JSON.stringify(d.aliases.bn),
+        aliasesEn: JSON.stringify(d.aliases.en),
+        active: true,
+      },
+      create: {
+        slug: d.slug,
+        nameBn: d.nameBn,
+        nameEn: d.nameEn,
+        aliasesBn: JSON.stringify(d.aliases.bn),
+        aliasesEn: JSON.stringify(d.aliases.en),
+        active: true,
+      },
+    });
+  }
+  console.log(`  ✓ ${seedDivisions.length} divisions`);
+
+  // Geography: Districts
+  let districtCount = 0;
+  for (const d of seedDistricts) {
+    const division = await prisma.division.findUnique({ where: { slug: d.divisionSlug } });
+    if (!division) {
+      console.warn(`  ⚠ division not found for district ${d.slug}: ${d.divisionSlug}`);
+      continue;
+    }
+    await prisma.district.upsert({
+      where: { slug: d.slug },
+      update: {
+        divisionId: division.id,
+        nameBn: d.nameBn,
+        nameEn: d.nameEn,
+        aliasesBn: JSON.stringify(d.aliases.bn),
+        aliasesEn: JSON.stringify(d.aliases.en),
+        active: true,
+      },
+      create: {
+        slug: d.slug,
+        divisionId: division.id,
+        nameBn: d.nameBn,
+        nameEn: d.nameEn,
+        aliasesBn: JSON.stringify(d.aliases.bn),
+        aliasesEn: JSON.stringify(d.aliases.en),
+        active: true,
+      },
+    });
+    districtCount++;
+  }
+  console.log(`  ✓ ${districtCount} districts`);
+
+  // Geography: Upazilas
+  let upazilaCount = 0;
+  for (const u of seedUpazilas) {
+    const district = await prisma.district.findUnique({ where: { slug: u.districtSlug } });
+    if (!district) {
+      console.warn(`  ⚠ district not found for upazila ${u.slug}: ${u.districtSlug}`);
+      continue;
+    }
+    await prisma.upazila.upsert({
+      where: { slug: u.slug },
+      update: {
+        districtId: district.id,
+        nameBn: u.nameBn,
+        nameEn: u.nameEn,
+        active: true,
+      },
+      create: {
+        slug: u.slug,
+        districtId: district.id,
+        nameBn: u.nameBn,
+        nameEn: u.nameEn,
+        active: true,
+      },
+    });
+    upazilaCount++;
+  }
+  console.log(`  ✓ ${upazilaCount} upazilas`);
+
+  console.log("✅ Canonical seed complete. No fake reports added.");
 }
 
 main()

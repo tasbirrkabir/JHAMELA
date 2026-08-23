@@ -11,7 +11,7 @@ import { getClientIp } from "@/lib/server-utils";
 import { adminBruteForceCheck, adminBruteForceRecordFailure, adminBruteForceReset } from "@/lib/anti-abuse";
 import type { NextRequest } from "next/server";
 
-const ADMIN_CODE = process.env.JHAMELA_ADMIN_CODE || "jhamela-dev-admin";
+const ADMIN_CODE = process.env.ADMIN_CODE || process.env.JHAMELA_ADMIN_CODE || "jhamela-dev-admin";
 
 export function getAdminCode(): string {
   return ADMIN_CODE;
