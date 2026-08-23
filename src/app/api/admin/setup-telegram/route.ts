@@ -1,4 +1,4 @@
-// GET /api/admin/setup-telegram?code=<ADMIN_CODE>
+// GET /api/admin/setup-telegram?code=<ADMIN_CODE>&secret=<OPTIONAL_SECRET>
 // Cloud-side Telegram webhook setup tool.
 // Executes directly from Vercel AWS Lambda to bypass local ISP blocks on api.telegram.org.
 
@@ -20,15 +20,13 @@ export async function GET(req: NextRequest) {
   const baseUrl = getAdminBaseUrl();
   const webhookUrl = `${baseUrl}/api/telegram/webhook`;
 
-  // Telegram secret_token rules: 1-256 chars, [A-Za-z0-9_-], cannot start with _ or -
-  let rawSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.replace(/["'\r\n]/g, "").trim();
-  let secretToken: string | undefined = undefined;
+  const url = new URL(req.url);
+  const querySecret = url.searchParams.get("secret");
 
-  if (rawSecret) {
-    secretToken = rawSecret.replace(/[^a-zA-Z0-9_-]/g, "").replace(/^[-_]+/, "");
-  }
+  // Determine secret token: query param > env > default clean token
+  let rawSecret = (querySecret || process.env.TELEGRAM_WEBHOOK_SECRET || "jhamela_webhook_secret_2026").trim();
+  let secretToken = rawSecret.replace(/[^a-zA-Z0-9_-]/g, "").replace(/^[-_]+/, "");
 
-  // Fallback to a valid default if empty
   if (!secretToken || secretToken.length < 1) {
     secretToken = "jhamela_webhook_secret_2026";
   }
@@ -52,9 +50,9 @@ export async function GET(req: NextRequest) {
     const infoResult = await infoRes.json();
 
     return NextResponse.json({
-      status: "success",
+      status: setResult.ok ? "success" : "telegram_api_error",
       webhookUrl,
-      sanitizedSecretTokenLength: secretToken.length,
+      usedSecretToken: secretToken,
       setWebhook: setResult,
       webhookInfo: infoResult,
     });
