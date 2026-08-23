@@ -86,33 +86,40 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Bottom bar — founder credit */}
+        {/* Bottom bar — copyright + founder signature */}
         <div className="mt-8 border-t-2 border-[var(--brand-primary-foreground)]/20 pt-4">
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:items-end">
             <p className="font-body-bn text-center text-xs text-[var(--brand-primary-foreground)]/60 sm:text-left">
               {t("footer.copyright", { year: new Date().getFullYear() })}
             </p>
-            {/* Founder credit — quiet, understated, editorial */}
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/brand/founder-avatar.png"
-                alt="Tasbir Kabir"
-                className="h-8 w-8 rounded-full border-2 border-[var(--brand-primary-foreground)]/30 object-cover sm:h-9 sm:w-9"
-              />
-              <div className="flex flex-col">
-                <span className="font-body-bn text-sm font-bold text-[var(--brand-primary-foreground)]/90 leading-tight">
-                  Tasbir Kabir
+
+            {/* Founder signature — quote + attribution as one unit, right-aligned */}
+            <div className="flex flex-col items-end gap-1.5 sm:max-w-[280px]">
+              <p className="font-body-bn text-right text-[11px] leading-relaxed text-[var(--brand-primary-foreground)]/45">
+                Transparency begins when people no longer have to keep their experiences to themselves.
+              </p>
+              <a
+                href="https://tasbirkabir.me"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-2 transition-opacity hover:opacity-80"
+              >
+                <img
+                  src="/brand/founder-avatar.png"
+                  alt="Tasbir Kabir"
+                  className="h-7 w-7 rounded-full border border-[var(--brand-primary-foreground)]/25 object-cover"
+                />
+                <span className="flex flex-col leading-tight">
+                  <span className="font-body-bn text-xs font-bold text-[var(--brand-primary-foreground)]/80 group-hover:underline">
+                    Tasbir Kabir
+                  </span>
+                  <span className="font-latin text-[9px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/40">
+                    Founder, JHAMELA
+                  </span>
                 </span>
-                <span className="font-latin text-[10px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/50 leading-tight">
-                  Founder, JHAMELA
-                </span>
-              </div>
+              </a>
             </div>
           </div>
-          {/* Mission quote — subtle, editorial */}
-          <p className="font-body-bn mt-3 text-center text-xs italic text-[var(--brand-primary-foreground)]/40">
-            "Transparency begins when people no longer have to keep their experiences to themselves."
-          </p>
         </div>
       </div>
     </footer>
