@@ -8,6 +8,7 @@ import {
   reportRateLimit, parseBotToken, verifyProofOfWork,
 } from "@/lib/anti-abuse";
 import { getClientIp, errorResponse, json } from "@/lib/server-utils";
+import { sendTelegramReportNotification } from "@/lib/telegram";
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -45,21 +46,59 @@ export async function POST(req: NextRequest) {
   }
 
   // Validate service + location existence (only when canonical mode used)
-  let service: { id: string } | null = null;
-  let location: { id: string } | null = null;
-  let upazila: { id: string } | null = null;
+  let service: { id: string; nameBn: string; nameEn: string } | null = null;
+  let location: { id: string; divisionBn: string; districtBn: string; cityArea: string | null } | null = null;
+  let upazila: {
+    id: string;
+    nameBn: string;
+    nameEn: string;
+    district: {
+      nameBn: string;
+      nameEn: string;
+      division: {
+        nameBn: string;
+        nameEn: string;
+      };
+    };
+  } | null = null;
+
   if (data.serviceType === "canonical" && data.serviceId) {
-    const found = await db.service.findUnique({ where: { id: data.serviceId }, select: { id: true } });
+    const found = await db.service.findUnique({
+      where: { id: data.serviceId },
+      select: { id: true, nameBn: true, nameEn: true },
+    });
     if (!found) return errorResponse("NOT_FOUND", "Service not found.", { serviceId: "invalid" }, 404);
     service = found;
   }
   if (data.locationType === "canonical" && data.locationId) {
-    const found = await db.location.findUnique({ where: { id: data.locationId }, select: { id: true } });
+    const found = await db.location.findUnique({
+      where: { id: data.locationId },
+      select: { id: true, divisionBn: true, districtBn: true, cityArea: true },
+    });
     if (!found) return errorResponse("NOT_FOUND", "Location not found.", { locationId: "invalid" }, 404);
     location = found;
   }
   if (data.locationType === "canonical" && data.upazilaId) {
-    const found = await db.upazila.findUnique({ where: { id: data.upazilaId }, select: { id: true } });
+    const found = await db.upazila.findUnique({
+      where: { id: data.upazilaId },
+      select: {
+        id: true,
+        nameBn: true,
+        nameEn: true,
+        district: {
+          select: {
+            nameBn: true,
+            nameEn: true,
+            division: {
+              select: {
+                nameBn: true,
+                nameEn: true,
+              },
+            },
+          },
+        },
+      },
+    });
     if (!found) return errorResponse("NOT_FOUND", "Upazila not found.", { upazilaId: "invalid" }, 404);
     upazila = found;
   }
@@ -187,6 +226,42 @@ export async function POST(req: NextRequest) {
       reasonCode: isDuplicate ? "duplicate_signal" : (risk.flags.length > 0 ? "risk_signals" : "initial"),
       note: isDuplicate ? "duplicate/near-duplicate signal" : (risk.flags.length > 0 ? `flags: ${risk.flags.join(",")}` : "anonymous submission"),
     },
+  });
+
+  // Resolve human-readable service and location names for admin alert
+  let locationName = "অন্যান্য / অনুল্লেখিত";
+  if (data.locationType === "canonical") {
+    if (upazila) {
+      locationName = `${upazila.district.division.nameBn} → ${upazila.district.nameBn} → ${upazila.nameBn}`;
+    } else if (location) {
+      locationName = `${location.divisionBn} → ${location.districtBn}${location.cityArea ? ` → ${location.cityArea}` : ""}`;
+    }
+  } else if (data.locationText) {
+    locationName = locationTextRisk?.redactedText || data.locationText;
+  }
+
+  const serviceName = (data.serviceType === "canonical" && service)
+    ? service.nameBn
+    : (serviceTextRisk?.redactedText || data.serviceText || "অন্যান্য সেবা");
+
+  // Send Telegram admin notification (best-effort, failure will NEVER affect user report submission)
+  sendTelegramReportNotification({
+    reportId: report.id,
+    serviceName,
+    locationName,
+    totalCost: report.totalCost,
+    timeTakenDays: report.timeTakenDays,
+    visitCount: report.visitCount,
+    intermediaryStatus: report.intermediaryStatus,
+    hassleRating: report.hassleRating,
+    experienceText: report.experienceText,
+    moderationStatus: initialStatus,
+    isDuplicate,
+    riskFlags: risk.flags,
+    userLink: report.userLink,
+  }).catch(() => {
+    // Failsafe catch so any unexpected error is safely absorbed
+    console.error("[Telegram Notification] Background dispatch error");
   });
 
   return json({
