@@ -93,9 +93,9 @@ export function Footer() {
               {t("footer.copyright", { year: new Date().getFullYear() })}
             </p>
 
-            {/* Founder signature — quote + attribution as one unit, right-aligned */}
-            <div className="flex flex-col items-end gap-1.5 sm:max-w-[280px]">
-              <p className="font-body-bn text-right text-[11px] leading-relaxed text-[var(--brand-primary-foreground)]/45">
+            {/* Founder signature — quote + attribution as one tight unit */}
+            <div className="flex flex-col items-end gap-1 sm:max-w-[320px]">
+              <p className="font-body-bn text-right text-[10px] leading-snug text-[var(--brand-primary-foreground)]/40">
                 Transparency begins when people no longer have to keep their experiences to themselves.
               </p>
               <a
@@ -110,10 +110,10 @@ export function Footer() {
                   className="h-7 w-7 rounded-full border border-[var(--brand-primary-foreground)]/25 object-cover"
                 />
                 <span className="flex flex-col leading-tight">
-                  <span className="font-body-bn text-xs font-bold text-[var(--brand-primary-foreground)]/80 group-hover:underline">
+                  <span className="font-body-bn text-xs font-bold text-[var(--brand-primary-foreground)]/75 group-hover:underline">
                     Tasbir Kabir
                   </span>
-                  <span className="font-latin text-[9px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/40">
+                  <span className="font-latin text-[9px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/35">
                     Founder, JHAMELA
                   </span>
                 </span>
