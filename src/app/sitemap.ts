@@ -8,20 +8,28 @@ import { db } from "@/lib/db";
 
 const BASE_URL = "https://jhamela.local";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const services = await db.service.findMany({
-    where: { active: true },
-    select: { slug: true, updatedAt: true, id: true },
-    orderBy: { nameEn: "asc" },
-  });
+export const dynamic = "force-dynamic";
 
-  const withReports = await db.report.groupBy({
-    by: ["serviceId"],
-    where: { moderationStatus: "approved" },
-    _count: { id: true },
-  });
-  const eligibleIds = new Set(withReports.map((r) => r.serviceId));
-  const eligibleServices = services.filter((s) => eligibleIds.has(s.id));
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  let eligibleServices: Array<{ slug: string; updatedAt: Date }> = [];
+  try {
+    const services = await db.service.findMany({
+      where: { active: true },
+      select: { slug: true, updatedAt: true, id: true },
+      orderBy: { nameEn: "asc" },
+    });
+
+    const withReports = await db.report.groupBy({
+      by: ["serviceId"],
+      where: { moderationStatus: "approved" },
+      _count: { id: true },
+    });
+    const eligibleIds = new Set(withReports.map((r) => r.serviceId));
+    eligibleServices = services.filter((s) => eligibleIds.has(s.id));
+  } catch {
+    // Graceful fallback if database is not reachable at build time
+    eligibleServices = [];
+  }
 
   const entries: MetadataRoute.Sitemap = [
     // Homepage
