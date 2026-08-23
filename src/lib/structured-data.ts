@@ -108,7 +108,7 @@ export function servicePageSchema(serviceSlug: string, serviceName: string, repo
     "@type": "WebPage",
     name: `${serviceName} — বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য | JHAMELA`,
     description: `Community-reported experiences with ${serviceName} in Bangladesh. Anonymous reports on cost, time, visits, hassle, and intermediary involvement.`,
-    url: `${BASE_URL}/?service=${encodeURIComponent(serviceSlug)}`,
+    url: `${BASE_URL}/services/${encodeURIComponent(serviceSlug)}`,
     isPartOf: website,
     about: {
       "@type": "Thing",
@@ -150,7 +150,7 @@ export function getServiceSchemas(serviceSlug: string, serviceName: string, repo
     servicePageSchema(serviceSlug, serviceName, reportCount, sufficiencyState),
     breadcrumbSchema([
       { name: "JHAMELA", url: BASE_URL },
-      { name: serviceName, url: `${BASE_URL}/?service=${encodeURIComponent(serviceSlug)}` },
+      { name: serviceName, url: `${BASE_URL}/services/${encodeURIComponent(serviceSlug)}` },
     ]),
   ];
 }

@@ -83,14 +83,14 @@ export async function getServiceMetadata(serviceSlug: string): Promise<Metadata 
     title: `${nameBn} — বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য`,
     description: `${descBn}. ${descEn}.`,
     alternates: {
-      canonical: `${BASE_URL}/?service=${encodeURIComponent(service.slug)}`,
+      canonical: `${BASE_URL}/services/${encodeURIComponent(service.slug)}`,
     },
     openGraph: {
       title: `${nameBn} — JHAMELA`,
       description: descBn,
       type: "website",
       locale: "bn_BD",
-      url: `${BASE_URL}/?service=${encodeURIComponent(service.slug)}`,
+      url: `${BASE_URL}/services/${encodeURIComponent(service.slug)}`,
     },
     robots: {
       index: reportCount > 0, // only index if there's real data

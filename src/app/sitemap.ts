@@ -1,5 +1,6 @@
 // sitemap.xml — dynamic sitemap (SEO.md + GEO)
-// Includes: homepage, server-rendered service pages with approved reports, legal/info pages, llms.txt.
+// CANONICAL service URLs: /services/[slug] (server-rendered, crawlable)
+// SPA `?service=` URLs are NOT listed — they are interactive-only, not canonical.
 // Excludes: admin routes, API routes, report submission, pending/hidden services.
 
 import type { MetadataRoute } from "next";
@@ -23,19 +24,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const eligibleServices = services.filter((s) => eligibleIds.has(s.id));
 
   const entries: MetadataRoute.Sitemap = [
+    // Homepage
     { url: `${BASE_URL}/`, changeFrequency: "daily", priority: 1.0 },
-    // Server-rendered crawlable service pages (GEO)
+    // Canonical server-rendered service pages (PRIMARY SEO/GEO URLs)
     ...eligibleServices.map((s) => ({
       url: `${BASE_URL}/services/${s.slug}`,
       lastModified: s.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.8,
-    })),
-    // Interactive SPA service pages (for users with JS)
-    ...eligibleServices.map((s) => ({
-      url: `${BASE_URL}/?service=${encodeURIComponent(s.slug)}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.5,
     })),
     // Legal / info pages
     { url: `${BASE_URL}/?view=about`, changeFrequency: "monthly" as const, priority: 0.5 },
