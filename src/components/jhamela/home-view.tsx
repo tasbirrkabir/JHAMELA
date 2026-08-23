@@ -9,7 +9,6 @@ import type { SearchHitDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { SkeletonCard } from "@/components/jhamela/skeletons";
 import { ParallaxHero } from "@/components/jhamela/parallax-hero";
-import { MissionStatement } from "@/components/jhamela/mission-statement";
 
 type TrendState = "surging" | "trending" | "popular" | "sparse";
 
@@ -176,9 +175,6 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* ===== MISSION STATEMENT ===== */}
-      <MissionStatement />
-
       {/* ===== SEARCH RESULTS / DISCOVERY ===== */}
       <section className="mx-auto max-w-6xl px-4 py-8">
         {/* Results */}
@@ -259,9 +255,10 @@ export function HomeView() {
           <TrustCard icon={<TrendingUp className="h-6 w-6" />} title={t("about.principle4")} />
         </div>
 
-        {/* About CTA */}
-        <div className="mt-8 brutal-card-sm p-6 sm:p-8 bg-[var(--bg-muted-surface)]">
-          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* About CTA + Founder Mission */}
+        <div className="mt-8 brutal-card-sm overflow-hidden bg-[var(--bg-muted-surface)]">
+          {/* Top: heading + description + button */}
+          <div className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div className="max-w-2xl">
               <h3 className="font-display-bn text-2xl font-bold">{t("about.title")}</h3>
               <p className="font-body-bn mt-2 text-sm text-[var(--fg-muted)]">{t("about.body1")}</p>
@@ -272,6 +269,46 @@ export function HomeView() {
             >
               {t("nav.about")}
             </button>
+          </div>
+
+          {/* Divider */}
+          <div className="border-t border-[var(--border-strong)]/10" />
+
+          {/* Mission quote + founder attribution */}
+          <div className="relative p-6 sm:p-8">
+            {/* Subtle oversized quote mark */}
+            <span
+              className="font-display-bn pointer-events-none absolute left-4 top-3 text-6xl leading-none select-none text-[var(--brand-primary)]/[0.06] sm:left-6"
+              aria-hidden="true"
+            >
+              &ldquo;
+            </span>
+            <p className="font-display-bn relative z-10 pl-6 text-base leading-relaxed text-[var(--brand-primary)]/70 sm:text-lg">
+              Transparency begins when people no longer have to keep their experiences to themselves.
+            </p>
+
+            {/* Attribution */}
+            <a
+              href="https://tasbirkabir.me"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-3 ml-6 inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 transition-all duration-300 ease-out hover:bg-[var(--brand-primary)]/8 focus-visible:bg-[var(--brand-primary)]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]"
+              aria-label="Tasbir Kabir, Founder of JHAMELA"
+            >
+              <img
+                src="/brand/founder-avatar.png"
+                alt="Tasbir Kabir"
+                className="h-7 w-7 rounded-full border border-[var(--border-strong)]/15 object-cover transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105"
+              />
+              <span className="flex flex-col leading-tight">
+                <span className="font-body-bn text-xs font-bold text-[var(--fg-primary)] transition-colors group-hover:text-[var(--brand-primary)] group-hover:underline group-focus-visible:text-[var(--brand-primary)] group-focus-visible:underline">
+                  Tasbir Kabir
+                </span>
+                <span className="font-latin text-[9px] uppercase tracking-wider text-[var(--fg-muted)] transition-colors group-hover:text-[var(--brand-primary)]/60 group-focus-visible:text-[var(--brand-primary)]/60">
+                  Founder, JHAMELA
+                </span>
+              </span>
+            </a>
           </div>
         </div>
       </section>
