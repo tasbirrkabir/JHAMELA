@@ -15,7 +15,7 @@ export function getClientIp(req: Request): string {
 // Hash IP for storage/lookup (one-way). Not exposed publicly.
 export function hashIp(ip: string): string {
   if (ip === "unknown" || !ip) return "unknown";
-  return createHash("sha256").update(ip + "|" + process.env.IP_HASH_SALT || "jh-salt").digest("hex").slice(0, 24);
+  return createHash("sha256").update(ip + "|" + (process.env.IP_HASH_SALT || "jh-salt")).digest("hex").slice(0, 24);
 }
 
 // JSON response helper

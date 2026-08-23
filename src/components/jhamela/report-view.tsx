@@ -56,6 +56,7 @@ export function ReportView() {
 
   // Load taxonomy
   React.useEffect(() => {
+    let active = true;
     (async () => {
       try {
         const [catRes, locRes] = await Promise.all([
@@ -63,23 +64,34 @@ export function ReportView() {
           fetch("/api/locations?limit=100"),
         ]);
         if (catRes.ok) {
-          const data = await catRes.json();
-          const all = (data.categories ?? []).flatMap((c: { services?: ServiceOption[] }) => c.services ?? []);
-          setServices(all);
-          // Prefill if a service was selected
-          if (reportPrefillServiceSlug) {
-            const match = all.find((s: ServiceOption) => s.slug === reportPrefillServiceSlug);
-            if (match) setServiceId(match.id);
+          const ct = catRes.headers.get("content-type");
+          if (ct && ct.includes("application/json")) {
+            const data = await catRes.json();
+            if (active && data.categories) {
+              const all = (data.categories ?? []).flatMap((c: { services?: ServiceOption[] }) => c.services ?? []);
+              setServices(all);
+              // Prefill if a service was selected
+              if (reportPrefillServiceSlug) {
+                const match = all.find((s: ServiceOption) => s.slug === reportPrefillServiceSlug);
+                if (match) setServiceId(match.id);
+              }
+            }
           }
         }
         if (locRes.ok) {
-          const data = await locRes.json();
-          setLocations(data.locations ?? []);
+          const ct = locRes.headers.get("content-type");
+          if (ct && ct.includes("application/json")) {
+            const data = await locRes.json();
+            if (active && data.locations) {
+              setLocations(data.locations ?? []);
+            }
+          }
         }
-      } catch {
-        /* ignore */
+      } catch (err) {
+        console.error("[ReportView] Failed to load categories or locations:", err);
       }
     })();
+    return () => { active = false; };
   }, [reportPrefillServiceSlug]);
 
   const filteredServices = React.useMemo(() => {
@@ -321,6 +333,7 @@ export function ReportView() {
                   id: s.id,
                   labelBn: s.nameBn,
                   labelEn: s.nameEn,
+                  aliases: [s.slug.replace(/_/g, " "), s.slug],
                 }))}
                 value={serviceId}
                 onChange={setServiceId}
@@ -769,48 +782,72 @@ function HierarchicalLocationPicker({
 
   // Fetch divisions on mount
   React.useEffect(() => {
+    let active = true;
     (async () => {
       try {
-        const res = await fetch("/api/locations/divisions", { cache: "default" });
+        const res = await fetch("/api/locations/divisions");
         if (!res.ok) return;
+        const ct = res.headers.get("content-type");
+        if (!ct || !ct.includes("application/json")) return;
         const data = await res.json();
-        setDivisions((data.divisions ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn: string[]; aliasesEn: string[] }) => ({
-          id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
-          aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
-        })));
-      } catch { /* ignore */ }
+        if (active && data.divisions) {
+          setDivisions((data.divisions ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn?: string[]; aliasesEn?: string[] }) => ({
+            id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
+            aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
+          })));
+        }
+      } catch (err) {
+        console.error("[HierarchicalLocationPicker] Failed to load divisions:", err);
+      }
     })();
+    return () => { active = false; };
   }, []);
 
   // Fetch districts when division changes
   React.useEffect(() => {
     if (!divisionId) { setDistricts([]); return; }
+    let active = true;
     (async () => {
       try {
-        const res = await fetch(`/api/locations/districts?divisionId=${encodeURIComponent(divisionId)}`, { cache: "default" });
+        const res = await fetch(`/api/locations/districts?divisionId=${encodeURIComponent(divisionId)}`);
         if (!res.ok) return;
+        const ct = res.headers.get("content-type");
+        if (!ct || !ct.includes("application/json")) return;
         const data = await res.json();
-        setDistricts((data.districts ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn: string[]; aliasesEn: string[] }) => ({
-          id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
-          aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
-        })));
-      } catch { /* ignore */ }
+        if (active && data.districts) {
+          setDistricts((data.districts ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn?: string[]; aliasesEn?: string[] }) => ({
+            id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
+            aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
+          })));
+        }
+      } catch (err) {
+        console.error("[HierarchicalLocationPicker] Failed to load districts:", err);
+      }
     })();
+    return () => { active = false; };
   }, [divisionId]);
 
   // Fetch upazilas when district changes
   React.useEffect(() => {
     if (!districtId) { setUpazilas([]); return; }
+    let active = true;
     (async () => {
       try {
-        const res = await fetch(`/api/locations/upazilas?districtId=${encodeURIComponent(districtId)}`, { cache: "default" });
+        const res = await fetch(`/api/locations/upazilas?districtId=${encodeURIComponent(districtId)}`);
         if (!res.ok) return;
+        const ct = res.headers.get("content-type");
+        if (!ct || !ct.includes("application/json")) return;
         const data = await res.json();
-        setUpazilas((data.upazilas ?? []).map((u: { id: string; nameBn: string; nameEn: string }) => ({
-          id: u.id, labelBn: u.nameBn, labelEn: u.nameEn,
-        })));
-      } catch { /* ignore */ }
+        if (active && data.upazilas) {
+          setUpazilas((data.upazilas ?? []).map((u: { id: string; nameBn: string; nameEn: string }) => ({
+            id: u.id, labelBn: u.nameBn, labelEn: u.nameEn,
+          })));
+        }
+      } catch (err) {
+        console.error("[HierarchicalLocationPicker] Failed to load upazilas:", err);
+      }
     })();
+    return () => { active = false; };
   }, [districtId]);
 
   return (

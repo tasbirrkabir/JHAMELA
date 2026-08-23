@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { getClientIp, errorResponse, json } from "@/lib/server-utils";
 import { searchRateLimit } from "@/lib/anti-abuse";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req);
   const rl = searchRateLimit(ip);
@@ -18,22 +20,27 @@ export async function GET(req: NextRequest) {
     return errorResponse("VALIDATION_ERROR", "districtId is required.");
   }
 
-  const upazilas = await db.upazila.findMany({
-    where: { districtId, active: true },
-    orderBy: { nameEn: "asc" },
-    select: { id: true, slug: true, nameBn: true, nameEn: true },
-  });
+  try {
+    const upazilas = await db.upazila.findMany({
+      where: { districtId, active: true },
+      orderBy: { nameEn: "asc" },
+      select: { id: true, slug: true, nameBn: true, nameEn: true },
+    });
 
-  const filtered = q
-    ? upazilas.filter((u) =>
-        u.nameBn.toLowerCase().includes(q) ||
-        u.nameEn.toLowerCase().includes(q)
-      )
-    : upazilas;
+    const filtered = q
+      ? upazilas.filter((u) =>
+          u.nameBn.toLowerCase().includes(q) ||
+          u.nameEn.toLowerCase().includes(q)
+        )
+      : upazilas;
 
-  return json({
-    upazilas: filtered.map((u) => ({
-      id: u.id, slug: u.slug, nameBn: u.nameBn, nameEn: u.nameEn,
-    })),
-  }, 200, { "cache-control": "public, max-age=3600" });
+    return json({
+      upazilas: filtered.map((u) => ({
+        id: u.id, slug: u.slug, nameBn: u.nameBn, nameEn: u.nameEn,
+      })),
+    }, 200, { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" });
+  } catch (err: unknown) {
+    console.error("[API upazilas] Query error:", err instanceof Error ? err.message : "Unknown error");
+    return errorResponse("INTERNAL_ERROR", "Failed to retrieve upazilas.", undefined, 500);
+  }
 }
