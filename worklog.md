@@ -923,3 +923,48 @@ NOT IMPLEMENTED (and why):
 
 CAN THIS GUARANTEE CHATGPT, CLAUDE, OR GEMINI WILL MENTION JHAMELA?
 NO. GEO improves discoverability and retrieval readiness, but individual AI model responses, training, browsing, retrieval systems, ranking, and citation decisions remain outside JHAMELA's control.
+
+---
+Task ID: SP-20
+Agent: Lead (main)
+Task: GEO gap-fill — server-rendered crawlable service intelligence pages.
+
+AUDIT FINDING:
+- The SPA at `/?service=passport-renewal` rendered NO service content without JavaScript
+- Crawlers/AI systems saw only the homepage shell (search box + branding)
+- No actual service metrics (cost, time, visits, hassle, dalal) in raw HTML
+
+IMPLEMENTATION:
+- Created `src/app/services/[slug]/page.tsx` — a server-rendered (Next.js App Router) page
+- This page is crawlable WITHOUT JavaScript — all content is in raw HTML
+- Uses real approved DB data for ALL metrics (no fabrication)
+- Content includes:
+  • H1: [Service Name] — বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য
+  • Service description
+  • Approved report count + data confidence (insufficient/emerging/meaningful)
+  • Median cost (৳), median time (days), median visits, hassle level
+  • Intermediary/dalal percentage (when ≥3 reports)
+  • Last updated date
+  • Up to 5 anonymized recent experiences (text + metrics)
+  • Official government website (when available, clearly labeled)
+  • Official-vs-community distinction note
+  • Methodology link
+  • Anonymous experience CTA
+  • JSON-LD structured data (WebPage + Dataset + BreadcrumbList)
+- Zero-data pages show "এই সেবার জন্য এখনও কোনো অভিজ্ঞতা জমেনি" (truthful)
+- robots: only indexes when >0 approved reports
+- Updated sitemap to include `/services/[slug]` URLs (priority 0.8) alongside SPA `?service=` URLs (priority 0.5)
+
+VERIFICATION:
+- curl without JS: all 10 content checks PASS (service name, report count, cost, time, visits, hassle, sufficiency, official distinction, methodology link, anonymous CTA) ✓
+- JSON-LD: Organization + WebSite + Dataset + WebPage + BreadcrumbList present ✓
+- No moderation data leaked (no riskScore, riskFlags, moderationStatus, clientIpHash) ✓
+- Sitemap includes /services/ pages ✓
+- Sitemap excludes admin (0 admin entries) ✓
+- Zero-data service page shows truthful "no reports yet" message ✓
+- Browser: page renders correctly with real data (cost ৳৪০০০, time ১৫ দিন, visits ২ বার, "মাঝারি ঝামেলা") ✓
+- Mobile 390px: no overflow ✓
+- tsc: 0 errors ✓
+- lint: 0 errors ✓
+- tests: 15/15 pass ✓
+- build: SUCCESS (new route /services/[slug] as ƒ Dynamic) ✓
