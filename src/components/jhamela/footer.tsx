@@ -86,16 +86,33 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom bar — founder credit */}
         <div className="mt-8 border-t-2 border-[var(--brand-primary-foreground)]/20 pt-4">
-          <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
+          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
             <p className="font-body-bn text-center text-xs text-[var(--brand-primary-foreground)]/60 sm:text-left">
               {t("footer.copyright", { year: new Date().getFullYear() })}
             </p>
-            <p className="font-latin text-[10px] uppercase tracking-[0.2em] text-[var(--brand-primary-foreground)]/50">
-              Anonymous · Bangladesh
-            </p>
+            {/* Founder credit — quiet, understated, editorial */}
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/brand/founder-avatar.png"
+                alt="Tasbir Kabir"
+                className="h-8 w-8 rounded-full border-2 border-[var(--brand-primary-foreground)]/30 object-cover sm:h-9 sm:w-9"
+              />
+              <div className="flex flex-col">
+                <span className="font-body-bn text-sm font-bold text-[var(--brand-primary-foreground)]/90 leading-tight">
+                  Tasbir Kabir
+                </span>
+                <span className="font-latin text-[10px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/50 leading-tight">
+                  Founder, JHAMELA
+                </span>
+              </div>
+            </div>
           </div>
+          {/* Mission quote — subtle, editorial */}
+          <p className="font-body-bn mt-3 text-center text-xs italic text-[var(--brand-primary-foreground)]/40">
+            "Transparency begins when people no longer have to keep their experiences to themselves."
+          </p>
         </div>
       </div>
     </footer>
