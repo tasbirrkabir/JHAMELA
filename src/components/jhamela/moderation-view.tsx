@@ -100,6 +100,29 @@ export function ModerationView() {
     }
   }, []);
 
+  // When authed, check if reportId is in URL and load it directly
+  React.useEffect(() => {
+    if (!authed || typeof window === "undefined") return;
+    const targetId = new URLSearchParams(window.location.search).get("reportId");
+    const activeCode = code || (typeof sessionStorage !== "undefined" ? sessionStorage.getItem("jh_admin_code") : null);
+    if (!targetId || !activeCode) return;
+
+    (async () => {
+      try {
+        const res = await fetch(`/api/admin/reports/${encodeURIComponent(targetId)}?code=${encodeURIComponent(activeCode)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.report) {
+            setTab("reports");
+            setSelectedReport(data.report);
+          }
+        }
+      } catch {
+        // Silently continue to standard dashboard if report fails to load
+      }
+    })();
+  }, [authed, code]);
+
   const tryLogin = async () => {
     try {
       const res = await fetch(`/api/admin/stats?code=${encodeURIComponent(code)}`);

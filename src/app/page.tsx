@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Header } from "@/components/jhamela/header";
 import { Footer } from "@/components/jhamela/footer";
 import { HomeView } from "@/components/jhamela/home-view";
@@ -13,7 +14,33 @@ import { useApp } from "@/lib/app-store";
 import { LEGAL_DOCS } from "@/lib/legal-content";
 
 export default function Home() {
-  const { view } = useApp();
+  const { view, openAdmin, startReport, openService, openAbout, openPrivacy, openTerms, openGuidelines, openModerationPolicy } = useApp();
+
+  // Synchronize view on initial load if query params are present
+  React.useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get("view");
+    const reportId = params.get("reportId");
+
+    if (viewParam === "admin" || reportId) {
+      openAdmin();
+    } else if (viewParam === "report") {
+      startReport(params.get("service"));
+    } else if (viewParam === "service" && params.get("slug")) {
+      openService(params.get("slug")!, params.get("location"));
+    } else if (viewParam === "about") {
+      openAbout();
+    } else if (viewParam === "privacy") {
+      openPrivacy();
+    } else if (viewParam === "terms") {
+      openTerms();
+    } else if (viewParam === "guidelines") {
+      openGuidelines();
+    } else if (viewParam === "moderation-policy") {
+      openModerationPolicy();
+    }
+  }, [openAdmin, startReport, openService, openAbout, openPrivacy, openTerms, openGuidelines, openModerationPolicy]);
 
   // Render the active view. ViewTransition wraps the content and animates
   // exit/enter on `view` change. Header + Footer are OUTSIDE the transition

@@ -1,4 +1,4 @@
-// JHAMELA — automated tests for Telegram Admin Notification Service (src/lib/telegram.ts)
+// JHAMELA — automated tests for Telegram Admin Notification & Moderation Service
 // Run with: bun test
 
 import { test, expect, describe, beforeEach, afterEach } from "bun:test";
@@ -12,10 +12,18 @@ import {
   formatBnStatus,
   formatBnExperience,
   buildTelegramMessage,
+  buildTelegramInlineKeyboard,
+  buildModeratedInlineKeyboard,
+  updateMessageStatusText,
+  buildAdminReportUrl,
   isTelegramConfigured,
   sendTelegramReportNotification,
+  answerTelegramCallbackQuery,
+  editTelegramMessageText,
+  processTelegramModerationAction,
   type TelegramReportPayload,
 } from "../telegram";
+import { db } from "../db";
 
 describe("telegram — Bengali formatting helpers", () => {
   test("converts numbers to Bengali digits", () => {
@@ -58,6 +66,8 @@ describe("telegram — Bengali formatting helpers", () => {
     expect(formatBnStatus("pending")).toBe("⏳ Pending Review");
     expect(formatBnStatus("needs_review")).toBe("⚠️ Needs Review");
     expect(formatBnStatus("approved")).toBe("✅ Approved");
+    expect(formatBnStatus("rejected")).toBe("❌ Rejected");
+    expect(formatBnStatus("hidden")).toBe("🔒 Hidden");
   });
 
   test("formats experience excerpt safely and truncates long text", () => {
@@ -69,6 +79,49 @@ describe("telegram — Bengali formatting helpers", () => {
     const excerpt = formatBnExperience(longText);
     expect(excerpt.length).toBeLessThanOrEqual(223); // 220 + "..."
     expect(excerpt.endsWith("...")).toBe(true);
+  });
+});
+
+describe("telegram — inline keyboard & admin routing", () => {
+  test("builds protected admin report URL without secrets", () => {
+    const url = buildAdminReportUrl("rep_12345", "https://jhamela-gules.vercel.app");
+    expect(url).toBe("https://jhamela-gules.vercel.app/admin?reportId=rep_12345");
+    expect(url).not.toContain("code=");
+    expect(url).not.toContain("secret=");
+  });
+
+  test("builds 3 inline keyboard buttons (Approve, Reject, Open Admin Panel)", () => {
+    const markup = buildTelegramInlineKeyboard("rep_test_id", "https://jhamela-gules.vercel.app");
+
+    expect(markup.inline_keyboard).toHaveLength(2);
+    // Row 1: Action buttons
+    expect(markup.inline_keyboard[0]).toEqual([
+      { text: "✅ Approve", callback_data: "app:rep_test_id" },
+      { text: "❌ Reject", callback_data: "rej:rep_test_id" },
+    ]);
+    // Row 2: Protected Admin Panel link
+    expect(markup.inline_keyboard[1]).toEqual([
+      { text: "🔍 Open Admin Panel", url: "https://jhamela-gules.vercel.app/admin?reportId=rep_test_id" },
+    ]);
+  });
+
+  test("builds post-moderation keyboard retaining only Open Admin Panel", () => {
+    const markup = buildModeratedInlineKeyboard("rep_test_id", "https://jhamela-gules.vercel.app");
+    expect(markup.inline_keyboard).toHaveLength(1);
+    expect(markup.inline_keyboard[0]).toEqual([
+      { text: "🔍 Open Admin Panel", url: "https://jhamela-gules.vercel.app/admin?reportId=rep_test_id" },
+    ]);
+  });
+
+  test("updates status text in existing Telegram message accurately", () => {
+    const original = "🆕 <b>JHAMELA — New Report</b>\n\n<b>সেবা:</b>\nপাসপোর্ট\n\n<b>Status:</b>\n⏳ Pending Review";
+    const approved = updateMessageStatusText(original, "approved");
+    expect(approved).toContain("<b>Status:</b>\n✅ Approved");
+    expect(approved).not.toContain("Pending Review");
+
+    const rejected = updateMessageStatusText(original, "rejected");
+    expect(rejected).toContain("<b>Status:</b>\n❌ Rejected");
+    expect(rejected).not.toContain("Pending Review");
   });
 });
 
@@ -89,7 +142,7 @@ describe("telegram — message builder & PII sanitization", () => {
       riskFlags: [],
     };
 
-    const msg = buildTelegramMessage(payload, "https://jhamela.example.com");
+    const msg = buildTelegramMessage(payload);
 
     expect(msg).toContain("🆕 <b>JHAMELA — New Report</b>");
     expect(msg).toContain("<b>সেবা:</b>\nপাসপোর্ট নবায়ন");
@@ -101,7 +154,6 @@ describe("telegram — message builder & PII sanitization", () => {
     expect(msg).toContain("<b>ঝামেলা:</b>\nমাঝারি (৩/৫)");
     expect(msg).toContain("<b>অভিজ্ঞতা:</b>\nদালাল ছাড়া কাজ হয়নি [PHONE_REDACTED]");
     expect(msg).toContain("<b>Status:</b>\n⏳ Pending Review");
-    expect(msg).toContain('<a href="https://jhamela.example.com/?view=admin&reportId=rep_12345">রিভিউ করুন →</a>');
     // Ensure no secrets or IP hashes are in message
     expect(msg).not.toContain("IP_HASH");
     expect(msg).not.toContain("ADMIN_CODE");
@@ -121,7 +173,7 @@ describe("telegram — message builder & PII sanitization", () => {
       moderationStatus: "pending",
     };
 
-    const msg = buildTelegramMessage(payload, "https://jhamela.example.com");
+    const msg = buildTelegramMessage(payload);
     expect(msg).not.toContain("<script>");
     expect(msg).toContain("&lt;script&gt;alert('xss')&lt;/script&gt; &amp; Test");
     expect(msg).toContain("ঢাকা &lt; সাভার");
@@ -179,7 +231,7 @@ describe("telegram — delivery & failure resilience", () => {
     expect(res.reason).toBe("not_configured");
   });
 
-  test("successfully delivers when configured and Telegram returns 200", async () => {
+  test("successfully delivers message with inline buttons when Telegram returns 200", async () => {
     process.env.TELEGRAM_BOT_TOKEN = "dummy_test_token";
     process.env.TELEGRAM_ADMIN_CHAT_ID = "-100123456789";
 
@@ -190,6 +242,8 @@ describe("telegram — delivery & failure resilience", () => {
       const body = JSON.parse(init?.body as string);
       expect(body.chat_id).toBe("-100123456789");
       expect(body.parse_mode).toBe("HTML");
+      expect(body.reply_markup.inline_keyboard).toHaveLength(2);
+      expect(body.reply_markup.inline_keyboard[0][0].text).toBe("✅ Approve");
       return new Response(JSON.stringify({ ok: true, result: { message_id: 9988 } }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -254,5 +308,88 @@ describe("telegram — delivery & failure resilience", () => {
     const res = await sendTelegramReportNotification(payload, mockFetch);
     expect(res.success).toBe(false);
     expect(res.reason).toBe("Error");
+  });
+});
+
+describe("telegram — callback moderation execution & security", () => {
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    process.env.TELEGRAM_BOT_TOKEN = "test_bot_token";
+    process.env.TELEGRAM_ADMIN_CHAT_ID = "-1004420361224";
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  test("rejects moderation actions from unauthorized chat IDs", async () => {
+    let answeredAlert = false;
+    const mockFetch = (async (url: string, init?: RequestInit) => {
+      if (url.includes("answerCallbackQuery")) {
+        const b = JSON.parse(init?.body as string);
+        if (b.show_alert) answeredAlert = true;
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const res = await processTelegramModerationAction({
+      callbackQueryId: "cb_unauth",
+      chatId: "-100999999999", // Unauthorized chat ID
+      data: "app:rep_test_123",
+      fetchFn: mockFetch,
+    });
+
+    expect(res.success).toBe(false);
+    expect(res.error).toBe("unauthorized_chat");
+    expect(answeredAlert).toBe(true);
+  });
+
+  test("rejects invalid callback data format", async () => {
+    const mockFetch = (async () => new Response(JSON.stringify({ ok: true }), { status: 200 })) as unknown as typeof fetch;
+
+    const res = await processTelegramModerationAction({
+      callbackQueryId: "cb_invalid",
+      chatId: "-1004420361224",
+      data: "delete_everything",
+      fetchFn: mockFetch,
+    });
+
+    expect(res.success).toBe(false);
+    expect(res.error).toBe("invalid_action_format");
+  });
+
+  test("answers callback helper gracefully", async () => {
+    const mockFetch = (async (url: string, init?: RequestInit) => {
+      expect(url).toContain("answerCallbackQuery");
+      const b = JSON.parse(init?.body as string);
+      expect(b.callback_query_id).toBe("cb_test");
+      expect(b.text).toBe("Test Alert");
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const res = await answerTelegramCallbackQuery("cb_test", "Test Alert", false, mockFetch);
+    expect(res).toBe(true);
+  });
+
+  test("edits message text and keyboard helper gracefully", async () => {
+    const mockFetch = (async (url: string, init?: RequestInit) => {
+      expect(url).toContain("editMessageText");
+      const b = JSON.parse(init?.body as string);
+      expect(b.chat_id).toBe("-1004420361224");
+      expect(b.message_id).toBe(123);
+      expect(b.text).toContain("Status: ✅ Approved");
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const res = await editTelegramMessageText(
+      "-1004420361224",
+      123,
+      "New Text with Status: ✅ Approved",
+      buildModeratedInlineKeyboard("rep_test_id"),
+      mockFetch
+    );
+    expect(res).toBe(true);
   });
 });
