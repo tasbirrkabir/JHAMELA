@@ -63,7 +63,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Important group */}
+          {/* Important group + founder signature */}
           <nav aria-label={locale === "bn" ? "গুরুত্বপূর্ণ" : "Important"}>
             <h3 className="font-body-bn mb-3 text-xs font-bold uppercase tracking-wider text-[var(--brand-primary-foreground)]/70">
               {locale === "bn" ? "গুরুত্বপূর্ণ" : "Important"}
@@ -83,26 +83,17 @@ export function Footer() {
             <p className="font-body-bn mt-4 text-xs leading-relaxed text-[var(--brand-primary-foreground)]/70">
               {t("footer.disclaimer")}
             </p>
-          </nav>
-        </div>
 
-        {/* Bottom bar — copyright + founder signature */}
-        <div className="mt-8 border-t-2 border-[var(--brand-primary-foreground)]/20 pt-4">
-          <div className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:items-end">
-            <p className="font-body-bn text-center text-xs text-[var(--brand-primary-foreground)]/60 sm:text-left">
-              {t("footer.copyright", { year: new Date().getFullYear() })}
-            </p>
-
-            {/* Founder signature — quote + attribution as one tight unit */}
-            <div className="flex flex-col items-end gap-1 sm:max-w-[320px]">
-              <p className="font-body-bn text-right text-[10px] leading-snug text-[var(--brand-primary-foreground)]/40">
+            {/* Founder signature — inside this column, below disclaimer */}
+            <div className="mt-5 border-t border-[var(--brand-primary-foreground)]/15 pt-4">
+              <p className="font-body-bn text-xs italic leading-relaxed text-[var(--brand-primary-foreground)]/45">
                 Transparency begins when people no longer have to keep their experiences to themselves.
               </p>
               <a
                 href="https://tasbirkabir.me"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-2 transition-opacity hover:opacity-80"
+                className="group mt-2.5 flex items-center gap-2 transition-opacity hover:opacity-80"
               >
                 <img
                   src="/brand/founder-avatar.png"
@@ -114,12 +105,19 @@ export function Footer() {
                     Tasbir Kabir
                   </span>
                   <span className="font-latin text-[9px] uppercase tracking-wider text-[var(--brand-primary-foreground)]/35">
-                    Founder, JHAMELA
+                    Founder, JHAMELA ↗
                   </span>
                 </span>
               </a>
             </div>
-          </div>
+          </nav>
+        </div>
+
+        {/* Bottom bar — copyright only */}
+        <div className="mt-8 border-t-2 border-[var(--brand-primary-foreground)]/20 pt-4">
+          <p className="font-body-bn text-center text-xs text-[var(--brand-primary-foreground)]/60 sm:text-left">
+            {t("footer.copyright", { year: new Date().getFullYear() })}
+          </p>
         </div>
       </div>
     </footer>
