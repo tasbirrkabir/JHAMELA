@@ -7,8 +7,7 @@ const globalForPrisma = globalThis as unknown as {
 export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
-    // Disable query logging in production for performance + security
-    log: process.env.NODE_ENV === 'production' ? ['error', 'warn'] : ['query'],
+    log: process.env.NODE_ENV === 'production' ? ['error'] : ['query'],
   })
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+globalForPrisma.prisma = db
