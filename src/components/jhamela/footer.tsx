@@ -50,14 +50,14 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={t("support.cta")}
-                  className="group relative block bg-white p-2 border-2 border-[var(--border-strong)] rounded-md shadow-hard-sm transition-transform hover:-translate-y-0.5"
+                  className="group relative block bg-white p-1.5 border-2 border-[var(--border-strong)] rounded-lg shadow-hard-sm transition-transform hover:-translate-y-0.5"
                 >
                   <img
-                    src="/brand/chakhawan-qr.svg"
+                    src="/brand/chakhawan-qr.png"
                     alt="Chakhawan Support QR Code"
-                    width={112}
-                    height={112}
-                    className="h-28 w-28 object-contain"
+                    width={150}
+                    height={165}
+                    className="w-32 sm:w-36 h-auto object-contain rounded-md"
                   />
                 </a>
               </div>
