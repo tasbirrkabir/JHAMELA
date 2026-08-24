@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Header } from "@/components/jhamela/header";
 import { Footer } from "@/components/jhamela/footer";
+import { SupportPopup } from "@/components/jhamela/support-popup";
 import { HomeView } from "@/components/jhamela/home-view";
 import { ServiceView } from "@/components/jhamela/service-view";
 import { ReportView } from "@/components/jhamela/report-view";
@@ -70,6 +71,7 @@ export default function Home() {
         </ViewTransition>
       </main>
       <Footer />
+      <SupportPopup />
     </>
   );
 }

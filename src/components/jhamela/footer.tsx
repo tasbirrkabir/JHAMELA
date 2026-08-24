@@ -3,6 +3,7 @@
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
+import { ExternalLink } from "lucide-react";
 
 export function Footer() {
   const { t, locale } = useLocale();
@@ -11,6 +12,60 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t-[3px] border-brutal bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]">
       <div className="mx-auto max-w-6xl px-4 py-10">
+        {/* Community Support Section */}
+        <section aria-label={locale === "bn" ? "সাপোর্ট" : "Support"} className="mb-10">
+          <div className="brutal-card bg-[var(--bg-surface)] text-[var(--fg-primary)] p-5 md:p-6 shadow-hard border-brutal">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              {/* Text & Primary Action */}
+              <div className="flex-1 space-y-2 text-center md:text-left">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border-2 border-[var(--border-strong)] rounded-full bg-[var(--bg-muted-surface)] text-xs font-bold font-body-bn text-[var(--fg-muted)]">
+                  🌱 {t("support.badge")}
+                </div>
+                <h2 className="font-display-bn text-xl md:text-2xl font-bold leading-snug text-[var(--fg-primary)]">
+                  {t("support.title")}
+                </h2>
+                <p className="font-body-bn text-sm text-[var(--fg-muted)] max-w-xl leading-relaxed">
+                  {t("support.desc")}
+                </p>
+                <div className="pt-2">
+                  <a
+                    href="https://chakhawan.com/tasbirkabir"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="brutal-btn inline-flex items-center gap-2 bg-[var(--brand-accent)] px-5 py-2.5 font-body-bn text-sm font-bold text-[var(--brand-accent-foreground)] hover:bg-[var(--brand-accent)]/90 shadow-hard-sm"
+                  >
+                    {t("support.cta")}
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* QR Code Block */}
+              <div className="flex flex-col items-center gap-2 text-center shrink-0 border-t-2 md:border-t-0 md:border-l-2 border-[var(--border-strong)]/20 pt-4 md:pt-0 md:pl-6">
+                <span className="font-body-bn text-xs font-semibold text-[var(--fg-muted)]">
+                  {t("support.qrTitle")}
+                </span>
+                <a
+                  href="https://chakhawan.com/tasbirkabir"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t("support.cta")}
+                  className="group relative block bg-white p-2 border-2 border-[var(--border-strong)] rounded-md shadow-hard-sm transition-transform hover:-translate-y-0.5"
+                >
+                  <img
+                    src="/brand/chakhawan-qr.svg"
+                    alt="Chakhawan Support QR Code"
+                    width={112}
+                    height={112}
+                    className="h-28 w-28 object-contain"
+                  />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3-Column Navigation Grid */}
         <div className="grid gap-8 md:grid-cols-3">
           {/* Brand block */}
           <div className="space-y-3">

@@ -230,6 +230,17 @@ const bn: Dict = {
     "ঝামেলা একটি স্বাধীন, বেনামি গণঅভিজ্ঞতা প্ল্যাটফর্ম। কোনো সরকারি বা বেসরকারি প্রতিষ্ঠানের সাথে এর সম্পর্ক নেই। এখানকার তথ্য সম্প্রদায়ের অভিজ্ঞতা থেকে — নির্দিষ্ট ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ হিসেবে বিবেচ্য নয়।",
   "footer.copyright": "© {year} ঝামেলা। বাংলাদেশের জন্য।",
 
+  // Support & Community
+  "support.badge": "স্বাধীন উদ্যোগ",
+  "support.title": "JHAMELA ভালো লাগলে, পাশে থাকতে পারেন।",
+  "support.desc": "এই প্রজেক্টটি এখনো স্বাধীনভাবে তৈরি ও পরিচালিত হচ্ছে। চাইলে ছোট্ট একটি সাপোর্টের মাধ্যমে পাশে থাকতে পারেন।",
+  "support.cta": "☕ সাপোর্ট করুন",
+  "support.qrTitle": "অথবা QR স্ক্যান করুন",
+  "support.popup.title": "JHAMELA স্বাধীনভাবে তৈরি হচ্ছে।",
+  "support.popup.desc": "মানুষের বাস্তব অভিজ্ঞতা সামনে আনা এবং তথ্য সংগ্রহের এই কাজটি চালিয়ে যেতে চাই। ভালো লাগলে, পাশে থাকতে পারেন।",
+  "support.popup.cta": "☕ সাপোর্ট করুন",
+  "support.popup.dismiss": "এখন নয়",
+
   // Trust / moderation
   "mod.title": "মডারেশন ড্যাশবোর্ড",
   "mod.subtitle": "অভ্যন্তরীণ ব্যবহারের জন্য।",
@@ -490,6 +501,17 @@ const en: Dict = {
   "footer.disclaimer":
     "JHAMELA is an independent, anonymous community-experience platform. It is not affiliated with any government or private institution. Data here comes from community experience and should not be treated as an accusation against any specific person or institution.",
   "footer.copyright": "© {year} JHAMELA. Made for Bangladesh.",
+
+  // Support & Community
+  "support.badge": "Independent Initiative",
+  "support.title": "If you appreciate JHAMELA, you can support us.",
+  "support.desc": "This project is built and maintained independently. You can support its journey with a small voluntary contribution.",
+  "support.cta": "☕ Support JHAMELA",
+  "support.qrTitle": "Or scan QR code",
+  "support.popup.title": "JHAMELA is built independently.",
+  "support.popup.desc": "We want to keep surfacing real public experiences and gathering community insights. If you like this work, you can support us.",
+  "support.popup.cta": "☕ Support JHAMELA",
+  "support.popup.dismiss": "Not now",
 
   "mod.title": "Moderation dashboard",
   "mod.subtitle": "Internal use only.",
