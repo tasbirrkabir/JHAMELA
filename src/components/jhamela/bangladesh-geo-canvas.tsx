@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { BANGLADESH_DIVISION_PATHS, BANGLADESH_MAP_VIEWBOX, type BangladeshDivisionPath } from "@/data/bangladesh-division-paths";
 import type { MapLocationSummaryDTO } from "@/lib/types";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
 
@@ -11,18 +12,6 @@ interface BangladeshGeoCanvasProps {
   className?: string;
 }
 
-// Normalized coordinate centers for the 8 administrative divisions (% of width/height)
-const DIVISION_POSITIONS: Record<string, { x: number; y: number; nameBn: string }> = {
-  div_dhaka: { x: 50, y: 52, nameBn: "ঢাকা" },
-  div_chittagong: { x: 74, y: 68, nameBn: "চট্টগ্রাম" },
-  div_sylhet: { x: 78, y: 34, nameBn: "সিলেট" },
-  div_rajshahi: { x: 26, y: 40, nameBn: "রাজশাহী" },
-  div_khulna: { x: 34, y: 72, nameBn: "খুলনা" },
-  div_barishal: { x: 52, y: 78, nameBn: "বরিশাল" },
-  div_rangpur: { x: 30, y: 20, nameBn: "রংপুর" },
-  div_mymensingh: { x: 52, y: 34, nameBn: "ময়মনসিংহ" },
-};
-
 export function BangladeshGeoCanvas({
   divisions,
   selectedDivisionId,
@@ -30,7 +19,9 @@ export function BangladeshGeoCanvas({
   className = "",
 }: BangladeshGeoCanvasProps) {
   const [hoveredId, setHoveredId] = React.useState<string | null>(null);
+  const [mousePos, setMousePos] = React.useState<{ x: number; y: number } | null>(null);
 
+  // Map backend division summary data by division ID
   const divisionDataMap = React.useMemo(() => {
     const map = new Map<string, MapLocationSummaryDTO>();
     for (const d of divisions) {
@@ -39,85 +30,188 @@ export function BangladeshGeoCanvas({
     return map;
   }, [divisions]);
 
+  const hoveredDiv = hoveredId ? divisionDataMap.get(hoveredId) : null;
+  const hoveredPathMeta = hoveredId
+    ? BANGLADESH_DIVISION_PATHS.find((p) => p.id === hoveredId)
+    : null;
+
   return (
     <div className={`brutal-card p-4 bg-[var(--bg-surface)] border-brutal shadow-hard flex flex-col items-center justify-center relative select-none ${className}`}>
-      {/* SVG Map Container */}
-      <div className="relative w-full max-w-[480px] aspect-[4/5] bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded-lg p-2 overflow-hidden">
-        {/* Stylized Bangladesh Silhouette Vector Background */}
+      {/* Map Header / Legend */}
+      <div className="w-full flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[var(--border-strong)]/20 text-xs font-body-bn">
+        <span className="font-bold text-[var(--fg-primary)] flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)] inline-block" />
+          বিভাগীয় প্রশাসনিক মানচিত্র (ADM-1)
+        </span>
+        <span className="text-[11px] text-[var(--fg-muted)]">
+          যেকোনো বিভাগে ক্লিক করুন
+        </span>
+      </div>
+
+      {/* SVG Container with Exact Geographic Paths */}
+      <div
+        className="relative w-full max-w-[420px] aspect-[500/650] flex items-center justify-center"
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setMousePos({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+          });
+        }}
+        onMouseLeave={() => {
+          setHoveredId(null);
+          setMousePos(null);
+        }}
+      >
         <svg
-          viewBox="0 0 500 600"
-          className="w-full h-full object-contain pointer-events-none opacity-20 dark:opacity-30"
-          aria-hidden="true"
+          viewBox={`0 0 ${BANGLADESH_MAP_VIEWBOX.width} ${BANGLADESH_MAP_VIEWBOX.height}`}
+          className="w-full h-full object-contain filter drop-shadow-sm"
+          role="img"
+          aria-label="বাংলাদেশের প্রশাসনিক বিভাগসমূহের বাস্তব মানচিত্র"
         >
-          <path
-            d="M 120 40 Q 180 30 220 50 Q 260 20 300 45 Q 380 40 430 110 Q 460 180 450 250 Q 430 310 400 340 Q 420 420 440 500 Q 400 580 370 540 Q 330 450 300 480 Q 250 560 210 540 Q 160 520 130 460 Q 80 400 90 320 Q 50 260 70 180 Q 80 100 120 40 Z"
-            fill="var(--brand-primary)"
-            stroke="var(--border-strong)"
-            strokeWidth="8"
-          />
+          <g>
+            {BANGLADESH_DIVISION_PATHS.map((divPath: BangladeshDivisionPath) => {
+              const divData = divisionDataMap.get(divPath.id);
+              const isSelected = selectedDivisionId === divPath.id;
+              const isHovered = hoveredId === divPath.id;
+              const reportCount = divData?.reportCount || 0;
+              const score = divData?.jhamelaScore;
+
+              // Data-driven color palette
+              let fillColor = "var(--bg-canvas)";
+              if (isSelected) {
+                fillColor = "var(--brand-primary)";
+              } else if (isHovered) {
+                fillColor = "var(--brand-accent)";
+              } else if (reportCount > 0) {
+                if (score != null && score >= 7.0) {
+                  fillColor = "#fee2e2"; // subtle red
+                } else if (score != null && score >= 4.0) {
+                  fillColor = "#fef3c7"; // subtle amber
+                } else {
+                  fillColor = "#e0f2fe"; // subtle blue
+                }
+              }
+
+              const strokeColor = isSelected
+                ? "var(--brand-accent)"
+                : isHovered
+                ? "var(--fg-primary)"
+                : "var(--border-strong)";
+
+              const strokeWidth = isSelected ? 3.5 : isHovered ? 2.5 : 1.5;
+
+              return (
+                <g key={divPath.id} className="cursor-pointer">
+                  {/* Division Boundary Geographic Path */}
+                  <path
+                    d={divPath.path}
+                    fill={fillColor}
+                    stroke={strokeColor}
+                    strokeWidth={strokeWidth}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    onClick={() => onSelectDivision(divPath.id)}
+                    onMouseEnter={() => setHoveredId(divPath.id)}
+                    className="transition-colors duration-150 focus:outline-none"
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${divPath.nameBn} বিভাগ, মোট রিপোর্ট: ${reportCount}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onSelectDivision(divPath.id);
+                      }
+                    }}
+                  />
+
+                  {/* Centroid Geographic Label */}
+                  <g
+                    transform={`translate(${divPath.labelX}, ${divPath.labelY})`}
+                    className="pointer-events-none select-none"
+                  >
+                    <text
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      className={`font-body-bn text-[13px] font-black tracking-wide ${
+                        isSelected
+                          ? "fill-white font-black"
+                          : isHovered
+                          ? "fill-white font-black"
+                          : "fill-[var(--fg-primary)]"
+                      }`}
+                      style={{
+                        paintOrder: "stroke",
+                        stroke: isSelected || isHovered ? "rgba(0,0,0,0.6)" : "var(--bg-surface)",
+                        strokeWidth: isSelected || isHovered ? 3 : 2.5,
+                        strokeLinejoin: "round",
+                      }}
+                    >
+                      {divPath.nameBn}
+                    </text>
+
+                    {/* Report count mini-badge */}
+                    {reportCount > 0 && (
+                      <text
+                        y={14}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        className={`font-latin text-[10px] font-bold ${
+                          isSelected || isHovered ? "fill-white" : "fill-[var(--brand-accent)]"
+                        }`}
+                        style={{
+                          paintOrder: "stroke",
+                          stroke: isSelected || isHovered ? "rgba(0,0,0,0.8)" : "var(--bg-surface)",
+                          strokeWidth: 2,
+                        }}
+                      >
+                        {toBnDigits(reportCount)} রিপোর্ট
+                      </text>
+                    )}
+                  </g>
+                </g>
+              );
+            })}
+          </g>
         </svg>
 
-        {/* Division Interactive Pins & Buttons */}
-        {Object.entries(DIVISION_POSITIONS).map(([divId, pos]) => {
-          const divData = divisionDataMap.get(divId);
-          const isSelected = selectedDivisionId === divId;
-          const isHovered = hoveredId === divId;
-          const reportCount = divData?.reportCount || 0;
-          const score = divData?.jhamelaScore;
-
-          const badgeBg =
-            score != null && score >= 7.0
-              ? "bg-[var(--state-danger)] text-white"
-              : score != null && score >= 4.0
-              ? "bg-[var(--state-warning)] text-black"
-              : "bg-[var(--brand-primary)] text-white";
-
-          return (
-            <button
-              key={divId}
-              type="button"
-              onClick={() => onSelectDivision(divId)}
-              onMouseEnter={() => setHoveredId(divId)}
-              onMouseLeave={() => setHoveredId(null)}
-              style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-200 focus:outline-none group z-10`}
-              aria-label={`${pos.nameBn} বিভাগ — ${reportCount} টি রিপোর্ট`}
-            >
-              {/* Pulse ring when selected or has reports */}
-              <div
-                className={`relative flex items-center justify-center p-2 rounded-full border-2 transition-transform ${
-                  isSelected
-                    ? "scale-110 border-black bg-[var(--brand-accent)] shadow-hard"
-                    : isHovered
-                    ? "scale-105 border-[var(--brand-accent)] bg-[var(--bg-surface)] shadow-hard-sm"
-                    : "border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-hard-sm"
-                }`}
-              >
-                {/* Center Pin Indicator */}
-                <div
-                  className={`h-3.5 w-3.5 rounded-full ${
-                    isSelected ? "bg-white animate-pulse" : badgeBg
-                  }`}
-                />
-
-                {/* Division Title Tag */}
-                <div className="ml-1.5 pr-1 font-body-bn text-xs font-black whitespace-nowrap text-[var(--fg-primary)] flex items-center gap-1">
-                  <span>{pos.nameBn}</span>
-                  {reportCount > 0 && (
-                    <span className="font-latin text-[10px] px-1 rounded bg-[var(--brand-accent)] text-white font-bold">
-                      {toBnDigits(reportCount)}
-                    </span>
-                  )}
-                </div>
+        {/* Dynamic Hover Tooltip */}
+        {hoveredId && mousePos && hoveredPathMeta && (
+          <div
+            className="pointer-events-none absolute z-30 transform -translate-x-1/2 -translate-y-full mb-3 brutal-card-sm p-2.5 bg-[var(--bg-surface)] border-2 border-[var(--border-strong)] shadow-hard text-left"
+            style={{
+              left: `${mousePos.x}px`,
+              top: `${mousePos.y}px`,
+            }}
+          >
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className="font-body-bn text-xs font-bold text-[var(--fg-primary)]">
+                📍 {hoveredPathMeta.nameBn} বিভাগ
+              </span>
+            </div>
+            <div className="font-body-bn text-[11px] space-y-0.5 text-[var(--fg-muted)]">
+              <div>
+                রিপোর্ট:{" "}
+                <strong className="text-[var(--fg-primary)] font-latin">
+                  {toBnDigits(hoveredDiv?.reportCount || 0)} টি
+                </strong>
               </div>
-            </button>
-          );
-        })}
+              <div>
+                ঝামেলা স্কোর:{" "}
+                <strong className="text-[var(--brand-accent)] font-latin">
+                  {hoveredDiv?.jhamelaScore != null
+                    ? `${toBnDigits(hoveredDiv.jhamelaScore)}/১০`
+                    : "তথ্য সংগ্রহাধীন"}
+                </strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
-        {/* Bottom Helper */}
-        <div className="absolute bottom-2 left-2 right-2 text-center bg-[var(--bg-surface)]/90 backdrop-blur-xs border border-[var(--border-strong)] py-1 px-2 rounded text-[11px] font-bold font-body-bn text-[var(--fg-muted)]">
-          📍 যে কোনো বিভাগের পিনে ক্লিক করে বিস্তারিত তথ্য দেখুন
-        </div>
+      {/* Map Source Attribution */}
+      <div className="w-full text-center mt-3 pt-2 border-t border-[var(--border-strong)]/10 text-[10px] font-body-bn text-[var(--fg-muted)]">
+        ভৌগোলিক সীমানা তথ্যসূত্র: <span className="font-latin font-semibold">geoBoundaries BGD ADM-1 (Open License)</span>
       </div>
     </div>
   );
