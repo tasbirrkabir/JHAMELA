@@ -11,12 +11,13 @@ describe("Data Preservation & Non-Destructive Intelligence Regression Test", () 
       serviceNameBn: "নতুন ড্রাইভিং লাইসেন্স",
       serviceNameEn: "New Driving License",
       locationId: null,
-      locationLabelBn: "অনুল্লেখিত এলাকা",
-      locationLabelEn: "Unspecified Area",
-      totalCost: null,
+      upazilaId: "upz_naogaon_patnitala",
+      locationLabelBn: "রাজশাহী → নওগাঁ → পত্নিতলা",
+      locationLabelEn: "Rajshahi → Naogaon → Patnitala",
+      totalCost: 10500,
       extraCost: null,
-      timeTakenDays: null,
-      visitCount: null,
+      timeTakenDays: 90,
+      visitCount: 1,
       intermediaryStatus: "yes",
       intermediaryFee: null,
       hassleRating: 3,
@@ -69,13 +70,18 @@ describe("Data Preservation & Non-Destructive Intelligence Regression Test", () 
     const report = existingReports[0];
     const initialText = report.experienceText;
 
-    // Clustering check must never overwrite experienceText or status
+    // Canonical original report verification
     expect(report.id).toBe("cmt7lf9gh0001l404mpxsh43j");
     expect(report.experienceText).toBe(initialText);
     expect(report.experienceText).toBe("Dalal dhorle no pera");
     expect(report.moderationStatus).toBe("approved");
     expect(report.hassleRating).toBe(3);
     expect(report.intermediaryStatus).toBe("yes");
+    expect(report.totalCost).toBe(10500);
+    expect(report.timeTakenDays).toBe(90);
+    expect(report.visitCount).toBe(1);
+    expect(report.upazilaId).toBe("upz_naogaon_patnitala");
+    expect(report.locationLabelBn).toBe("রাজশাহী → নওগাঁ → পত্নিতলা");
     expect(report.serviceId).toBe("srv_driving_licence_new");
     expect(report.submittedAt.toISOString()).toBe("2026-08-24T18:52:25.121Z");
   });
@@ -95,5 +101,6 @@ describe("Data Preservation & Non-Destructive Intelligence Regression Test", () 
     expect(reportsCopy.length).toBe(existingReports.length);
     expect(reportsCopy.find((r: any) => r.id === "test_report_passport_1")?.clusterId).toBeNull();
     expect(reportsCopy.find((r: any) => r.id === "cmt7lf9gh0001l404mpxsh43j")?.experienceText).toBe("Dalal dhorle no pera");
+    expect(reportsCopy.find((r: any) => r.id === "cmt7lf9gh0001l404mpxsh43j")?.totalCost).toBe(10500);
   });
 });

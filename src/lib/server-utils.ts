@@ -81,7 +81,15 @@ export function toReportDTO(
   r: Report & {
     service?: Service | null;
     location?: Location | null;
-    upazila?: { nameBn: string; nameEn: string; district?: { nameBn: string; nameEn: string } } | null;
+    upazila?: {
+      nameBn: string;
+      nameEn: string;
+      district?: {
+        nameBn: string;
+        nameEn: string;
+        division?: { nameBn: string; nameEn: string };
+      };
+    } | null;
   }
 ): {
   id: string; serviceId: string | null; serviceSlug: string; serviceNameBn: string; serviceNameEn: string;
@@ -99,8 +107,28 @@ export function toReportDTO(
   let locationLabelBn = "অনুল্লেখিত এলাকা";
   let locationLabelEn = "Unspecified Area";
   if (r.upazila) {
-    locationLabelBn = r.upazila.district ? `${r.upazila.district.nameBn} → ${r.upazila.nameBn}` : r.upazila.nameBn;
-    locationLabelEn = r.upazila.district ? `${r.upazila.district.nameEn} → ${r.upazila.nameEn}` : r.upazila.nameEn;
+    const divBn = r.upazila.district?.division?.nameBn;
+    const divEn = r.upazila.district?.division?.nameEn;
+    const dstBn = r.upazila.district?.nameBn;
+    const dstEn = r.upazila.district?.nameEn;
+    const upzBn = r.upazila.nameBn;
+    const upzEn = r.upazila.nameEn;
+
+    if (divBn && dstBn) {
+      locationLabelBn = `${divBn} → ${dstBn} → ${upzBn}`;
+    } else if (dstBn) {
+      locationLabelBn = `${dstBn} → ${upzBn}`;
+    } else {
+      locationLabelBn = upzBn;
+    }
+
+    if (divEn && dstEn) {
+      locationLabelEn = `${divEn} → ${dstEn} → ${upzEn}`;
+    } else if (dstEn) {
+      locationLabelEn = `${dstEn} → ${upzEn}`;
+    } else {
+      locationLabelEn = upzEn;
+    }
   } else if (r.location) {
     locationLabelBn = `${r.location.districtBn}, ${r.location.divisionBn}`;
     locationLabelEn = `${r.location.district}, ${r.location.division}`;
