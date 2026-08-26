@@ -1,9 +1,8 @@
 "use client";
 
-// JHAMELA — single-page app navigation store (env constraint: only `/` is user-visible).
-// Public views: home | service | report | about | privacy | terms | guidelines | moderation-policy
-// Internal view: admin (NOT exposed in public navigation — accessed via dedicated entry)
-// and the currently-selected service/location for the intelligence view.
+// JHAMELA — single-page app navigation store
+// Public views: home | service | report | about | map | cluster | weekly | privacy | terms | guidelines | moderation-policy
+// Internal view: admin
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -12,6 +11,9 @@ export type View =
   | "home"
   | "service"
   | "report"
+  | "map"
+  | "cluster"
+  | "weekly"
   | "about"
   | "privacy"
   | "terms"
@@ -23,17 +25,20 @@ interface AppState {
   view: View;
   selectedServiceSlug: string | null;
   selectedLocationSlug: string | null; // null = all locations
+  selectedClusterSlug: string | null;
   reportPrefillServiceSlug: string | null;
 
   goHome: () => void;
   openService: (serviceSlug: string, locationSlug?: string | null) => void;
   startReport: (serviceSlug?: string | null) => void;
+  openMap: (locationSlug?: string | null) => void;
+  openCluster: (clusterSlug: string) => void;
+  openWeekly: () => void;
   openAbout: () => void;
   openPrivacy: () => void;
   openTerms: () => void;
   openGuidelines: () => void;
   openModerationPolicy: () => void;
-  // Internal admin entry — NOT surfaced in public nav. Programmatic only.
   openAdmin: () => void;
   setLocation: (locationSlug: string | null) => void;
 }
@@ -44,6 +49,7 @@ export const useApp = create<AppState>()(
       view: "home",
       selectedServiceSlug: null,
       selectedLocationSlug: null,
+      selectedClusterSlug: null,
       reportPrefillServiceSlug: null,
 
       goHome: () => set({ view: "home", reportPrefillServiceSlug: null }),
@@ -51,6 +57,12 @@ export const useApp = create<AppState>()(
         set({ view: "service", selectedServiceSlug: serviceSlug, selectedLocationSlug: locationSlug }),
       startReport: (serviceSlug = null) =>
         set({ view: "report", reportPrefillServiceSlug: serviceSlug }),
+      openMap: (locationSlug = null) =>
+        set({ view: "map", selectedLocationSlug: locationSlug }),
+      openCluster: (clusterSlug) =>
+        set({ view: "cluster", selectedClusterSlug: clusterSlug }),
+      openWeekly: () =>
+        set({ view: "weekly" }),
       openAbout: () => set({ view: "about" }),
       openPrivacy: () => set({ view: "privacy" }),
       openTerms: () => set({ view: "terms" }),
@@ -64,6 +76,7 @@ export const useApp = create<AppState>()(
       partialize: (s) => ({
         selectedServiceSlug: s.selectedServiceSlug,
         selectedLocationSlug: s.selectedLocationSlug,
+        selectedClusterSlug: s.selectedClusterSlug,
       }),
     }
   )

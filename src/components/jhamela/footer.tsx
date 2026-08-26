@@ -7,7 +7,7 @@ import { ExternalLink } from "lucide-react";
 
 export function Footer() {
   const { t, locale } = useLocale();
-  const { openAbout, openPrivacy, openTerms, openGuidelines, openModerationPolicy } = useApp();
+  const { openAbout, openPrivacy, openTerms, openGuidelines, openModerationPolicy, openMap, openWeekly } = useApp();
 
   return (
     <footer className="mt-auto border-t-[3px] border-brutal bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]">
@@ -100,6 +100,16 @@ export function Footer() {
               {BRAND.nameBn}
             </h3>
             <ul className="space-y-2 font-body-bn text-sm">
+              <li>
+                <FooterLink onClick={() => openMap()}>
+                  {t("nav.map")}
+                </FooterLink>
+              </li>
+              <li>
+                <FooterLink onClick={openWeekly}>
+                  {t("nav.weekly")}
+                </FooterLink>
+              </li>
               <li>
                 <FooterLink onClick={openAbout}>
                   {t("footer.about")}

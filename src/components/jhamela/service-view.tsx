@@ -9,6 +9,7 @@ import {
   SufficiencyBadge, StatCard, HassleLevel,
 } from "@/components/jhamela/ui-primitives";
 import { ReportCard } from "@/components/jhamela/report-card";
+import { JhamelaScoreBadge } from "@/components/jhamela/jhamela-score-badge";
 import { SkeletonText, SkeletonMetric, SkeletonReportCard } from "@/components/jhamela/skeletons";
 import { hassleLevel } from "@/lib/aggregation";
 import {
@@ -282,6 +283,14 @@ export function ServiceView() {
             label={t("service.hassleLevel")}
             value={hassle.sufficient && agg.medianHassleRating != null ? toBnDigits(agg.medianHassleRating) : "—"}
             sublabel={<HassleLevel level={hassle.level} sufficient={hassle.sufficient} />}
+          />
+        </div>
+
+        {/* Feature 3: Jhamela Score (0..10) */}
+        <div className="mt-4">
+          <JhamelaScoreBadge
+            score={agg.medianHassleRating ? ((agg.medianHassleRating - 1) / 4) * 10 : null}
+            reportCount={agg.reportCount}
           />
         </div>
       </section>

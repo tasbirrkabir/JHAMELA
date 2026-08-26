@@ -60,7 +60,11 @@ export const reportSubmissionSchema = z.object({
   intermediaryReason: z.string().trim().max(MAX_REASON_LEN).nullable().optional(),
   selfServicePossible: selfServiceSchema.nullable().optional(),
 
-  hassleRating: z.number().int().min(1).max(5),
+  // 5-step problem categorization
+  problemType: z.string().nullable().optional(),
+  approxDate: z.string().nullable().optional(),
+
+  hassleRating: z.number().int().min(1).max(5).default(3),
 
   experienceText: z.string().trim().max(MAX_EXPERIENCE_LEN).nullable().optional(),
 

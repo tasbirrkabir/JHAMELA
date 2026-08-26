@@ -6,6 +6,10 @@ export type IntermediaryStatus = "yes" | "no" | "assisted_by_known_person" | "pr
 export type SelfServicePossible = "yes" | "no" | "unsure";
 export type SufficiencyState = "insufficient" | "emerging" | "meaningful";
 
+export type ProblemType = "money" | "harassment" | "fraud" | "other";
+export type ApproxDate = "today" | "this_week" | "this_month" | "earlier";
+export type SameExperienceReaction = "same_as_reported" | "similar_experience" | "different_experience";
+
 export interface CategoryDTO {
   id: string;
   slug: string;
@@ -25,6 +29,7 @@ export interface ServiceDTO {
   descriptionEn?: string | null;
   officialInfoUrl?: string | null;
   reportCount?: number;
+  jhamelaScore?: number | null;
 }
 
 export interface LocationDTO {
@@ -48,6 +53,12 @@ export interface ReportDTO {
   locationId: string;
   locationLabelBn: string;
   locationLabelEn: string;
+  problemType?: ProblemType | string | null;
+  approxDate?: ApproxDate | string | null;
+  clusterId?: string | null;
+  clusterSlug?: string | null;
+  clusterTitleBn?: string | null;
+  clusterTitleEn?: string | null;
   totalCost: number | null;
   extraCost: number | null;
   timeTakenDays: number | null;
@@ -57,7 +68,143 @@ export interface ReportDTO {
   hassleRating: number;
   experienceText: string | null;
   evidenceAttached: boolean;
+  sameExperienceCount: number;
+  reactions?: {
+    sameAsReported: number;
+    similarExperience: number;
+    differentExperience: number;
+  };
   submittedAt: string; // ISO
+}
+
+export interface SameExperienceDTO {
+  id: string;
+  reportId: string;
+  clusterId?: string | null;
+  reactionType: SameExperienceReaction;
+  shortText?: string | null;
+  locationText?: string | null;
+  approxDate?: string | null;
+  createdAt: string;
+}
+
+export interface IssueClusterDTO {
+  id: string;
+  slug: string;
+  titleBn: string;
+  titleEn: string;
+  summaryBn?: string | null;
+  summaryEn?: string | null;
+  categorySlug?: string | null;
+  categoryNameBn?: string | null;
+  serviceId?: string | null;
+  serviceNameBn?: string | null;
+  divisionId?: string | null;
+  districtId?: string | null;
+  locationLabelBn?: string | null;
+  affectedCount: number;
+  severity: number; // 1..10
+  jhamelaScore: number; // 0..10
+  status: "active" | "resolved" | "archived" | string;
+  keywords: string[];
+  tags: string[];
+  recentGrowthRate?: number; // e.g. +32 this week
+  recentReports?: ReportDTO[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JhamelaScoreDTO {
+  score: number | null; // 0..10 or null if insufficient
+  level: "low" | "medium" | "high" | "not_enough_data";
+  labelBn: string;
+  labelEn: string;
+  confidence: SufficiencyState;
+  reportCount: number;
+  confirmationCount: number;
+  topFactors: {
+    factor: string;
+    factorBn: string;
+    weight: number;
+  }[];
+  disclaimer: string;
+}
+
+export interface WeeklyReportDTO {
+  weekNumber: number;
+  year: number;
+  dateRangeBn: string;
+  dateRangeEn: string;
+  totalNewReports: number;
+  totalConfirmations: number;
+  activeDistrictsCount: number;
+  mostReportedProblem: {
+    problemType: string;
+    titleBn: string;
+    titleEn: string;
+    count: number;
+    changePct: number;
+  };
+  mostReportedCategory: {
+    categorySlug: string;
+    nameBn: string;
+    nameEn: string;
+    count: number;
+  };
+  mostReportedDistrict: {
+    districtId: string;
+    districtSlug: string;
+    nameBn: string;
+    nameEn: string;
+    count: number;
+    jhamelaScore: number;
+  };
+  fastestGrowingIssue: {
+    clusterSlug: string;
+    titleBn: string;
+    titleEn: string;
+    growthThisWeek: number;
+    categoryBn: string;
+  };
+  highestScoreService: {
+    serviceSlug: string;
+    nameBn: string;
+    nameEn: string;
+    score: number;
+    reportCount: number;
+  };
+  mostImprovedDistrict?: {
+    districtSlug: string;
+    nameBn: string;
+    nameEn: string;
+    scoreImprovement: number;
+  } | null;
+  topIssueClusters: IssueClusterDTO[];
+}
+
+export interface MapLocationSummaryDTO {
+  id: string;
+  slug: string;
+  nameBn: string;
+  nameEn: string;
+  divisionId?: string;
+  divisionNameBn?: string;
+  reportCount: number;
+  confirmationCount: number;
+  jhamelaScore: number | null;
+  hassleLevel: "low" | "medium" | "high" | "not_enough_data";
+  mostCommonIssueBn: string;
+  trendingIssueBn: string;
+  changeVsLastPeriodPct: number;
+  activeClustersCount: number;
+}
+
+export interface MapSummaryDTO {
+  timePeriod: "all" | "30d" | "7d";
+  totalNationalReports: number;
+  nationalJhamelaScore: number;
+  divisions: MapLocationSummaryDTO[];
+  districts: MapLocationSummaryDTO[];
 }
 
 export interface AggregateDTO {
@@ -77,6 +224,7 @@ export interface AggregateDTO {
   intermediaryRate: number | null; // 0..1
   selfServiceRate: number | null; // 0..1
   medianHassleRating: number | null;
+  jhamelaScore?: number | null;
   sufficiencyState: SufficiencyState;
   calculatedAt: string | null;
 }
@@ -88,6 +236,8 @@ export interface ServiceIntelligenceDTO {
     byLocation: AggregateDTO[];
   };
   reports: ReportDTO[];
+  jhamelaScore: JhamelaScoreDTO;
+  clusters: IssueClusterDTO[];
   sufficiencyState: SufficiencyState;
   lastUpdated: string | null;
 }
@@ -98,6 +248,7 @@ export interface SearchHitDTO {
   sufficiencyState: SufficiencyState;
   medianCost: number | null;
   intermediaryRate: number | null;
+  jhamelaScore?: number | null;
 }
 
 export interface ApiError {
@@ -109,26 +260,41 @@ export interface ApiError {
 }
 
 export interface ReportSubmission {
-  serviceId: string;
-  locationId: string;
-  totalCost: number | null;
-  extraCost: number | null;
-  timeTakenDays: number | null;
-  visitCount: number | null;
-  intermediaryStatus: IntermediaryStatus;
-  intermediaryFee: number | null;
-  intermediaryReason: string | null;
-  selfServicePossible: SelfServicePossible | null;
-  hassleRating: number;
-  experienceText: string | null;
+  serviceType?: "canonical" | "other";
+  serviceId?: string;
+  serviceText?: string;
+  locationType?: "canonical" | "other";
+  divisionId?: string;
+  districtId?: string;
+  upazilaId?: string;
+  locationText?: string;
+  // 5-step problem categorization
+  problemType?: ProblemType | string;
+  approxDate?: ApproxDate | string;
+  totalCost?: number | null;
+  extraCost?: number | null;
+  timeTakenDays?: number | null;
+  visitCount?: number | null;
+  intermediaryStatus?: IntermediaryStatus;
+  intermediaryFee?: number | null;
+  intermediaryReason?: string | null;
+  selfServicePossible?: SelfServicePossible | null;
+  hassleRating?: number;
+  experienceText?: string | null;
+  evidenceAttached?: boolean;
   // anti-abuse
-  botToken: string;        // proof-of-work token
-  honeypot: string;        // must be empty
-  idempotencyKey: string;
+  botToken?: string;
+  honeypot?: string;
+  idempotencyKey?: string;
 }
 
 export interface ReportSubmitResult {
   id: string;
   status: ModerationStatus;
   message: string;
+  cluster?: {
+    id: string;
+    slug: string;
+    titleBn: string;
+  } | null;
 }

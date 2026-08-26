@@ -1,7 +1,6 @@
 // JHAMELA — Prisma schema
 // Source of truth: DATA_MODEL.md
-// Environment constraint: SQLite (equivalent relational store, acceptable per ARCHITECTURE.md).
-// Note: SQLite has no native enum type — Prisma stores enums as TEXT with app-level validation.
+// Database: PostgreSQL with Session Pooler on port 5432
 
 generator client {
   provider      = "prisma-client-js"
@@ -23,6 +22,7 @@ model Report {
   serviceId          String?   // null when the user picked "Other" + manual text
   locationId        String?   // null when the user picked "Other" + manual text (legacy flat location)
   upazilaId         String?   // canonical hierarchy location (Division → District → Upazila)
+  clusterId         String?   // optional link to an active IssueCluster
 
   // Manual / "Other" entry — raw text captured when the taxonomy doesn't cover the user's reality.
   // Stored verbatim (after PII redaction) so it can later be normalized into canonical taxonomy.
@@ -30,6 +30,10 @@ model Report {
   serviceText       String?   // raw service name when serviceType = "other"
   locationType      String   @default("canonical") // canonical | other
   locationText      String?   // raw location/area when locationType = "other"
+
+  // Progressive 5-step problem categorization
+  problemType       String?  // money | harassment | fraud | other
+  approxDate        String?  // today | this_week | this_month | earlier
 
   // Required structured fields
   totalCost          Int?     // BDT, non-negative. Nullable to allow "prefer not to say"-style omission on cost.
@@ -48,6 +52,9 @@ model Report {
   evidenceAttached  Boolean  @default(false)
   evidenceObjectKey  String?
 
+  // Viral confirmation count ("আমার সাথেও হয়েছে")
+  sameExperienceCount Int    @default(0)
+
   // Moderation / trust (internal only — never exposed publicly in raw form)
   moderationStatus  String   @default("pending") // pending | approved | rejected | hidden | needs_review
   riskScore         Int      @default(0) // 0..100 internal heuristic
@@ -64,7 +71,9 @@ model Report {
   service           Service?  @relation(fields: [serviceId], references: [id])
   location          Location? @relation(fields: [locationId], references: [id])
   upazila           Upazila?  @relation(fields: [upazilaId], references: [id])
+  cluster           IssueCluster? @relation(fields: [clusterId], references: [id])
   moderationEvents  ModerationEvent[]
+  sameExperiences   SameExperience[]
 
   @@index([serviceId, locationId])
   @@index([moderationStatus])
@@ -73,6 +82,65 @@ model Report {
   @@index([serviceType])
   @@index([locationType])
   @@index([upazilaId])
+  @@index([clusterId])
+  @@index([problemType])
+}
+
+// ---------------------------------------------------------------------------
+// "আমার সাথেও হয়েছে" (Same Experience Confirmations & Mini Additions)
+// ---------------------------------------------------------------------------
+model SameExperience {
+  id                String   @id @default(cuid())
+  reportId          String
+  clusterId         String?
+  reactionType      String   @default("same_as_reported") // same_as_reported | similar_experience | different_experience
+  shortText         String?  // optional mini description
+  locationText      String?  // optional location text
+  approxDate        String?  // today | this_week | this_month | earlier
+  clientIpHash      String?  // rate-limiting & abuse prevention
+  createdAt         DateTime @default(now())
+
+  report            Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  cluster           IssueCluster? @relation(fields: [clusterId], references: [id])
+
+  @@index([reportId])
+  @@index([clusterId])
+  @@index([reactionType])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Issue Clustering (সমস্যা ক্লাস্টার)
+// Groups similar individual reports into recurring pattern clusters
+// ---------------------------------------------------------------------------
+model IssueCluster {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  titleBn           String
+  titleEn           String
+  summaryBn         String?
+  summaryEn         String?
+  categorySlug      String?
+  serviceId         String?
+  divisionId        String?
+  districtId        String?
+  affectedCount     Int      @default(1)
+  severity          Float    @default(5.0) // 1..10
+  jhamelaScore      Float    @default(5.0) // 0..10
+  status            String   @default("active") // active | resolved | archived
+  keywords          String   @default("[]") // JSON string array of keywords
+  tags              String   @default("[]") // JSON string array of tags e.g. ["টাকা", "দেরি", "হয়রানি"]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  reports           Report[]
+  confirmations     SameExperience[]
+
+  @@index([slug])
+  @@index([categorySlug])
+  @@index([serviceId])
+  @@index([status])
+  @@index([jhamelaScore])
 }
 
 // ---------------------------------------------------------------------------

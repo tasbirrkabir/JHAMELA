@@ -9,6 +9,7 @@ import {
 } from "@/lib/anti-abuse";
 import { getClientIp, errorResponse, json } from "@/lib/server-utils";
 import { sendTelegramReportNotification } from "@/lib/telegram";
+import { ensureSeedClusters, matchClusterForReport, recalculateCluster } from "@/lib/clustering";
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -176,11 +177,18 @@ export async function POST(req: NextRequest) {
   } else if (risk.initialModerationStatus === "needs_review") {
     initialStatus = "needs_review";
   } else if (serviceTextRisk && serviceTextRisk.riskScore >= 25) {
-    // Manual entries with PII need review
     initialStatus = "needs_review";
   } else if (locationTextRisk && locationTextRisk.riskScore >= 25) {
     initialStatus = "needs_review";
   }
+
+  // Auto-match against active issue clusters
+  await ensureSeedClusters();
+  const matchedClusterId = await matchClusterForReport(
+    risk.redactedText || data.experienceText || "",
+    service?.nameBn || data.serviceText || "",
+    data.problemType || ""
+  );
 
   // Persist report
   const report = await db.report.create({
@@ -188,6 +196,9 @@ export async function POST(req: NextRequest) {
       serviceId: data.serviceType === "canonical" ? data.serviceId : null,
       locationId: data.locationType === "canonical" ? data.locationId ?? null : null,
       upazilaId: data.locationType === "canonical" ? (upazila?.id ?? null) : null,
+      clusterId: matchedClusterId,
+      problemType: data.problemType ?? null,
+      approxDate: data.approxDate ?? null,
       serviceType: data.serviceType,
       serviceText: data.serviceType === "other" ? (serviceTextRisk?.redactedText ?? data.serviceText) : null,
       locationType: data.locationType,
@@ -215,6 +226,10 @@ export async function POST(req: NextRequest) {
       idempotencyKey: data.idempotencyKey,
     },
   });
+
+  if (matchedClusterId) {
+    recalculateCluster(matchedClusterId).catch(() => {});
+  }
 
   // Audit event (append-only ModerationEvent — initial state)
   await db.moderationEvent.create({

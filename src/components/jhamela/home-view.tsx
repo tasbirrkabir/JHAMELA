@@ -4,8 +4,8 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
-import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info } from "lucide-react";
-import type { SearchHitDTO } from "@/lib/types";
+import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info, MapPin, Sparkles, AlertTriangle } from "lucide-react";
+import type { SearchHitDTO, IssueClusterDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { SkeletonCard } from "@/components/jhamela/skeletons";
 import { ParallaxHero } from "@/components/jhamela/parallax-hero";
@@ -23,10 +23,11 @@ interface TrendingService {
 
 export function HomeView() {
   const { t, locale } = useLocale();
-  const { openService, startReport, openAbout } = useApp();
+  const { openService, startReport, openAbout, openMap, openWeekly, openCluster } = useApp();
   const [query, setQuery] = React.useState("");
   const [results, setResults] = React.useState<SearchHitDTO[] | null>(null);
   const [trending, setTrending] = React.useState<TrendingService[]>([]);
+  const [clusters, setClusters] = React.useState<IssueClusterDTO[]>([]);
   const [trendingLoading, setTrendingLoading] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
   const [searched, setSearched] = React.useState(false);
@@ -34,17 +35,30 @@ export function HomeView() {
 
   // Fetch trending services (ranked by backend) on mount.
   // The backend owns the ranking — frontend only renders the returned order.
+  // Fetch trending services and clusters on mount
   React.useEffect(() => {
     let cancelled = false;
     (async () => {
       setTrendingLoading(true);
       try {
-        const res = await fetch("/api/services/trending?limit=6", { cache: "no-store" });
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        if (!cancelled) setTrending(data.services ?? []);
+        const [trendRes, clusterRes] = await Promise.all([
+          fetch("/api/services/trending?limit=6", { cache: "no-store" }),
+          fetch("/api/clusters", { cache: "no-store" }),
+        ]);
+
+        if (trendRes.ok) {
+          const data = await trendRes.json();
+          if (!cancelled) setTrending(data.services ?? []);
+        }
+        if (clusterRes.ok) {
+          const cData = await clusterRes.json();
+          if (!cancelled) setClusters(cData.clusters ?? []);
+        }
       } catch {
-        if (!cancelled) setTrending([]);
+        if (!cancelled) {
+          setTrending([]);
+          setClusters([]);
+        }
       } finally {
         if (!cancelled) setTrendingLoading(false);
       }
@@ -202,6 +216,102 @@ export function HomeView() {
                 {results.map((hit) => (
                   <SearchResultCard key={hit.service.id} hit={hit} onOpen={() => openService(hit.service.slug)} />
                 ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Viral Growth & Public Intelligence Hub */}
+        {!searched && (
+          <div className="mb-10 space-y-6">
+            {/* Top 2 Banners: Bangladesh Map & Weekly Intelligence */}
+            <div className="grid md:grid-cols-2 gap-4">
+              {/* 1. Bangladesh Map Card */}
+              <button
+                onClick={() => openMap()}
+                className="brutal-card p-5 bg-[var(--bg-surface)] text-left border-brutal shadow-hard hover:shadow-hard-accent transition-all group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-[var(--brand-accent)] bg-[var(--brand-accent)]/10 text-xs font-bold font-body-bn text-[var(--brand-accent)]">
+                    <MapPin className="h-3.5 w-3.5" />
+                    {locale === "bn" ? "ভৌগোলিক ইনটেলিজেন্স" : "Geographic Map"}
+                  </span>
+                  <span className="font-latin text-xs font-bold text-[var(--brand-accent)] group-hover:translate-x-1 transition-transform">
+                    এক্সপ্লোর করুন →
+                  </span>
+                </div>
+                <h3 className="font-display-bn text-xl sm:text-2xl font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
+                  🇧🇩 বাংলাদেশ ঝামেলা ম্যাপ
+                </h3>
+                <p className="font-body-bn text-xs sm:text-sm text-[var(--fg-muted)] mt-1.5 leading-relaxed">
+                  সারা দেশের ৬৪ জেলা ও ৮ বিভাগের বাস্তব ভোগান্তি, শীর্ষ সমস্যা এবং জাতীয় ঝামেলা স্কোর এক নজরে দেখুন।
+                </p>
+              </button>
+
+              {/* 2. Weekly Intelligence Report Card */}
+              <button
+                onClick={() => openWeekly()}
+                className="brutal-card p-5 bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] text-left border-brutal shadow-hard hover:shadow-hard-accent transition-all group relative overflow-hidden"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/30 bg-white/10 text-xs font-bold font-body-bn text-white">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+                    {locale === "bn" ? "সাপ্তাহিক ইনটেলিজেন্স" : "Weekly Intelligence"}
+                  </span>
+                  <span className="font-latin text-xs font-bold text-white group-hover:translate-x-1 transition-transform">
+                    রিপোর্ট দেখুন →
+                  </span>
+                </div>
+                <h3 className="font-display-bn text-xl sm:text-2xl font-bold text-white">
+                  📊 এই সপ্তাহের বাংলাদেশ রিপোর্ট
+                </h3>
+                <p className="font-body-bn text-xs sm:text-sm text-white/80 mt-1.5 leading-relaxed">
+                  গত ৭ দিনের শীর্ষ ভোগান্তি, দ্রুত বর্ধনশীল সমস্যা এবং সর্বোচ্চ রিপোর্টকৃত এলাকার তালিকা।
+                </p>
+              </button>
+            </div>
+
+            {/* Top Issue Clusters Section */}
+            {clusters.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-[var(--state-danger)]" />
+                    <h2 className="font-display-bn text-xl sm:text-2xl font-bold text-[var(--fg-primary)]">
+                      {locale === "bn" ? "চলতি সমস্যা ক্লাস্টারসমূহ" : "Active Issue Clusters"}
+                    </h2>
+                  </div>
+                  <span className="text-xs font-bold font-body-bn text-[var(--fg-muted)]">
+                    {toBnDigits(clusters.length)}টি ক্লাস্টার সক্রিয়
+                  </span>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {clusters.slice(0, 3).map((cl) => (
+                    <button
+                      key={cl.id}
+                      onClick={() => openCluster(cl.slug)}
+                      className="brutal-card-sm p-4 text-left bg-[var(--bg-canvas)] hover:border-[var(--brand-accent)] transition-all group flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-1 mb-1.5">
+                          <span className="text-[11px] font-bold font-body-bn text-[var(--state-danger)] bg-[var(--state-danger)]/10 px-2 py-0.5 rounded">
+                            স্কোর {toBnDigits(cl.jhamelaScore)}/১০
+                          </span>
+                          <span className="font-latin text-[11px] text-[var(--fg-muted)]">
+                            👥 {toBnDigits(cl.affectedCount)} জন ভুক্তভোগী
+                          </span>
+                        </div>
+                        <h4 className="font-display-bn text-base font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)] line-clamp-2">
+                          {cl.titleBn}
+                        </h4>
+                      </div>
+                      <span className="font-body-bn text-xs font-bold text-[var(--brand-accent)] mt-3 flex items-center gap-1">
+                        অভিজ্ঞতা দেখুন <ArrowRight className="h-3 w-3" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>

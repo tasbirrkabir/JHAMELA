@@ -1,251 +1,248 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { fetchBotToken } from "@/lib/pow-client";
-import { usePrefersReducedMotion } from "@/components/jhamela/hero-data-provider";
 import { SearchableCombobox, type ComboboxOption } from "@/components/jhamela/searchable-combobox";
-import type { IntermediaryStatus, SelfServicePossible } from "@/lib/types";
-import { INTERMEDIARY_STATUSES, SELF_SERVICE_OPTIONS } from "@/lib/validation";
+import { trackGrowthEvent } from "@/lib/analytics";
+import type { ProblemType, ApproxDate, IntermediaryStatus } from "@/lib/types";
 import {
-  ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Users, AlertTriangle,
+  ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Sparkles, Share2, Copy, AlertTriangle,
+  DollarSign, MessageSquare, AlertCircle, PlusCircle, CheckCircle2,
 } from "lucide-react";
+import { toast } from "sonner";
 
 interface ServiceOption { id: string; slug: string; nameBn: string; nameEn: string; }
-interface LocationOption { id: string; slug: string; labelBn: string; labelEn: string; }
-
-type Status = "form" | "submitting" | "success" | "error";
 
 export function ReportView() {
   const { t, locale } = useLocale();
-  const { goHome, reportPrefillServiceSlug, openService } = useApp();
+  const { goHome, reportPrefillServiceSlug } = useApp();
 
-  const [step, setStep] = React.useState(0);
-  const [status, setStatus] = React.useState<Status>("form");
-  const [errorMsg, setErrorMsg] = React.useState("");
-  const [submittedId, setSubmittedId] = React.useState<string | null>(null);
+  const [step, setStep] = React.useState(1); // 1 to 5
+  const [submitting, setSubmitting] = React.useState(false);
+  const [success, setSuccess] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
-  // Form state
+  // 5-Step Form State
+  const [problemType, setProblemType] = React.useState<ProblemType>("money");
+  const [approxDate, setApproxDate] = React.useState<ApproxDate>("this_week");
+
+  // Service selection
   const [services, setServices] = React.useState<ServiceOption[]>([]);
-  const [locations, setLocations] = React.useState<LocationOption[]>([]);
-  const [serviceQuery, setServiceQuery] = React.useState("");
-  const [locationQuery, setLocationQuery] = React.useState("");
   const [serviceId, setServiceId] = React.useState<string | null>(null);
   const [serviceType, setServiceType] = React.useState<"canonical" | "other">("canonical");
   const [serviceText, setServiceText] = React.useState<string>("");
-  const [locationId, setLocationId] = React.useState<string | null>(null); // legacy flat
-  const [upazilaId, setUpazilaId] = React.useState<string | null>(null);
+
+  // Location selection (Division -> District -> Upazila)
+  const [divisions, setDivisions] = React.useState<any[]>([]);
+  const [districts, setDistricts] = React.useState<any[]>([]);
+  const [upazilas, setUpazilas] = React.useState<any[]>([]);
   const [divisionId, setDivisionId] = React.useState<string | null>(null);
   const [districtId, setDistrictId] = React.useState<string | null>(null);
+  const [upazilaId, setUpazilaId] = React.useState<string | null>(null);
   const [locationType, setLocationType] = React.useState<"canonical" | "other">("canonical");
   const [locationText, setLocationText] = React.useState<string>("");
+
+  // Details
+  const [experienceText, setExperienceText] = React.useState<string>("");
   const [totalCost, setTotalCost] = React.useState<string>("");
-  const [extraCost, setExtraCost] = React.useState<string>("");
   const [timeDays, setTimeDays] = React.useState<string>("");
-  const [visits, setVisits] = React.useState<string>("");
-  const [intermediary, setIntermediary] = React.useState<IntermediaryStatus | null>(null);
-  const [intermediaryFee, setIntermediaryFee] = React.useState<string>("");
-  const [intermediaryReason, setIntermediaryReason] = React.useState<string>("");
-  const [selfService, setSelfService] = React.useState<SelfServicePossible | null>(null);
-  const [hassle, setHassle] = React.useState<number>(3);
-  const [experience, setExperience] = React.useState<string>("");
-  const [userLink, setUserLink] = React.useState<string>("");
+  const [intermediary, setIntermediary] = React.useState<IntermediaryStatus>("no");
+  const [hassle, setHassle] = React.useState<number>(4);
   const [honeypot, setHoneypot] = React.useState<string>("");
 
-  // Load taxonomy
+  // Track start of report funnel
+  React.useEffect(() => {
+    trackGrowthEvent("report_started");
+  }, []);
+
+  // Load services & divisions
   React.useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const [catRes, locRes] = await Promise.all([
+        const [catRes, divRes] = await Promise.all([
           fetch("/api/categories?withServices=true"),
-          fetch("/api/locations?limit=100"),
+          fetch("/api/locations/divisions"),
         ]);
         if (catRes.ok) {
-          const ct = catRes.headers.get("content-type");
-          if (ct && ct.includes("application/json")) {
-            const data = await catRes.json();
-            if (active && data.categories) {
-              const all = (data.categories ?? []).flatMap((c: { services?: ServiceOption[] }) => c.services ?? []);
-              setServices(all);
-              // Prefill if a service was selected
-              if (reportPrefillServiceSlug) {
-                const match = all.find((s: ServiceOption) => s.slug === reportPrefillServiceSlug);
-                if (match) setServiceId(match.id);
-              }
+          const data = await catRes.json();
+          if (active && data.categories) {
+            const all = (data.categories ?? []).flatMap((c: any) => c.services ?? []);
+            setServices(all);
+            if (reportPrefillServiceSlug) {
+              const match = all.find((s: any) => s.slug === reportPrefillServiceSlug);
+              if (match) setServiceId(match.id);
             }
           }
         }
-        if (locRes.ok) {
-          const ct = locRes.headers.get("content-type");
-          if (ct && ct.includes("application/json")) {
-            const data = await locRes.json();
-            if (active && data.locations) {
-              setLocations(data.locations ?? []);
-            }
+        if (divRes.ok) {
+          const data = await divRes.json();
+          if (active && data.divisions) {
+            setDivisions(data.divisions);
           }
         }
       } catch (err) {
-        console.error("[ReportView] Failed to load categories or locations:", err);
+        console.error("Failed to load taxonomy:", err);
       }
     })();
     return () => { active = false; };
   }, [reportPrefillServiceSlug]);
 
-  const filteredServices = React.useMemo(() => {
-    if (!serviceQuery.trim()) return services.slice(0, 30);
-    const q = serviceQuery.toLowerCase();
-    return services
-      .filter((s) =>
-        s.nameBn.toLowerCase().includes(q) ||
-        s.nameEn.toLowerCase().includes(q) ||
-        s.slug.includes(q)
-      )
-      .slice(0, 30);
-  }, [services, serviceQuery]);
-
-  const filteredLocations = React.useMemo(() => {
-    if (!locationQuery.trim()) return locations.slice(0, 30);
-    const q = locationQuery.toLowerCase();
-    return locations
-      .filter((l) =>
-        l.labelBn.toLowerCase().includes(q) ||
-        l.labelEn.toLowerCase().includes(q) ||
-        l.slug.includes(q)
-      )
-      .slice(0, 30);
-  }, [locations, locationQuery]);
-
-  const selectedService = services.find((s) => s.id === serviceId);
-  const selectedLocation = locations.find((l) => l.id === locationId);
-
-  const steps = [
-    "service", "location", "cost", "time", "visits", "dalal", "hassle", "experience",
-  ] as const;
-
-  const canProceed = React.useCallback((currentStep: string): boolean => {
-    switch (currentStep) {
-      case "service": return serviceType === "other" ? serviceText.trim().length >= 2 : !!serviceId;
-      case "location": return locationType === "other" ? locationText.trim().length >= 2 : !!upazilaId;
-      case "cost": return true; // optional
-      case "time": return true;
-      case "visits": return true;
-      case "dalal": return intermediary !== null;
-      case "hassle": return hassle >= 1 && hassle <= 5;
-      case "experience": return true;
-      default: return false;
+  // Load districts when division selected
+  React.useEffect(() => {
+    if (!divisionId) {
+      setDistricts([]);
+      setDistrictId(null);
+      setUpazilas([]);
+      setUpazilaId(null);
+      return;
     }
-  }, [serviceId, serviceType, serviceText, upazilaId, locationType, locationText, intermediary, hassle]);
+    fetch(`/api/locations/districts?divisionId=${divisionId}`)
+      .then((res) => res.json())
+      .then((d) => setDistricts(d.districts || []))
+      .catch(() => {});
+  }, [divisionId]);
 
-  const next = () => setStep((s) => Math.min(s + 1, steps.length - 1));
-  const prev = () => setStep((s) => Math.max(s - 1, 0));
+  // Load upazilas when district selected
+  React.useEffect(() => {
+    if (!districtId) {
+      setUpazilas([]);
+      setUpazilaId(null);
+      return;
+    }
+    fetch(`/api/locations/upazilas?districtId=${districtId}`)
+      .then((res) => res.json())
+      .then((d) => setUpazilas(d.upazilas || []))
+      .catch(() => {});
+  }, [districtId]);
 
-  const submit = async () => {
-    setStatus("submitting");
-    setErrorMsg("");
+  const handleSelectProblemType = (type: ProblemType) => {
+    setProblemType(type);
+    trackGrowthEvent("category_selected", { problemType: type });
+    setStep(2);
+  };
+
+  const handleSubmit = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    setErrorMsg(null);
+
     try {
-      // Bot protection: solve proof-of-work
+      // 1. Solve Proof-of-Work
       const botToken = await fetchBotToken();
-      const idempotencyKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
+      // 2. Submit report payload
       const payload = {
-        serviceId: serviceType === "canonical" ? serviceId : null,
         serviceType,
-        serviceText: serviceType === "other" ? serviceText.trim() : null,
-        locationId: null, // legacy flat location, not used with hierarchy
-        upazilaId: locationType === "canonical" ? upazilaId : null,
+        serviceId: serviceType === "canonical" ? serviceId : undefined,
+        serviceText: serviceType === "other" ? serviceText : undefined,
         locationType,
-        locationText: locationType === "other" ? locationText.trim() : null,
-        totalCost: totalCost ? Number(totalCost) : null,
-        extraCost: extraCost ? Number(extraCost) : null,
-        timeTakenDays: timeDays ? Number(timeDays) : null,
-        visitCount: visits ? Number(visits) : null,
+        divisionId: locationType === "canonical" ? divisionId : undefined,
+        districtId: locationType === "canonical" ? districtId : undefined,
+        upazilaId: locationType === "canonical" ? upazilaId : undefined,
+        locationText: locationType === "other" ? locationText : undefined,
+        problemType,
+        approxDate,
+        totalCost: totalCost ? parseInt(totalCost, 10) : undefined,
+        timeTakenDays: timeDays ? parseInt(timeDays, 10) : undefined,
+        visitCount: 2,
         intermediaryStatus: intermediary,
-        intermediaryFee: intermediaryFee && intermediary === "yes" ? Number(intermediaryFee) : null,
-        intermediaryReason: intermediaryReason && intermediary === "yes" ? intermediaryReason : null,
-        selfServicePossible: intermediary === "yes" ? selfService : null,
         hassleRating: hassle,
-        experienceText: experience.trim() || null,
-        userLink: userLink.trim() || null,
+        experienceText: experienceText.trim() || undefined,
         botToken,
         honeypot,
-        idempotencyKey,
+        idempotencyKey: `jh_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       };
 
       const res = await fetch("/api/reports", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        const code = data?.error?.code ?? "UNKNOWN";
-        if (code === "RATE_LIMITED") setErrorMsg(t("report.error.rateLimit"));
-        else if (code === "BOT_VERIFICATION_FAILED" || code === "BOT_DETECTED") setErrorMsg(t("report.error.bot"));
-        else if (code === "VALIDATION_ERROR") setErrorMsg(t("report.error.validation"));
-        else setErrorMsg(t("report.error.generic"));
-        setStatus("error");
-        return;
+
+      const json = await res.json();
+      if (res.ok) {
+        trackGrowthEvent("report_submitted", { problemType, hasText: !!experienceText });
+        setSuccess(true);
+      } else {
+        setErrorMsg(json.error?.message || "রিপোর্ট জমা দিতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
       }
-      setSubmittedId(data.id);
-      setStatus("success");
     } catch {
-      setErrorMsg(t("report.error.generic"));
-      setStatus("error");
+      setErrorMsg("সার্ভারে সংযোগ করা যায়নি। দয়া করে আবার চেষ্টা করুন।");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  // ---- SUCCESS ----
-  if (status === "success") {
+  const handleCopyShareLink = () => {
+    trackGrowthEvent("share_clicked", { type: "report_success", format: "copy_link" });
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.origin);
+      setCopied(true);
+      toast.success("লিঙ্ক কপি করা হয়েছে!");
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
+  // SUCCESS SCREEN
+  if (success) {
     return (
-      <div className="mx-auto max-w-2xl flex-1 px-4 py-12">
-        <div className="brutal-card overflow-hidden p-6 text-center sm:p-10">
-          <div className="brutal-stripes h-2 w-full opacity-80" aria-hidden="true" />
-          <div className="font-display-bn mx-auto mb-4 flex h-16 w-16 items-center justify-center border-3 border-[var(--state-success)] bg-[var(--state-success)]/10">
-            <Check className="h-8 w-8 text-[var(--state-success)]" />
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <div className="brutal-card p-6 md:p-8 bg-[var(--bg-surface)] text-[var(--fg-primary)] border-brutal shadow-hard text-center space-y-5">
+          <div className="inline-flex items-center justify-center h-14 w-14 rounded-full bg-[var(--state-success)] text-white mx-auto shadow-hard">
+            <CheckCircle2 className="h-8 w-8" />
           </div>
-          <h1 className="font-display-bn text-3xl font-bold">{t("report.success.title")}</h1>
-          <p className="font-body-bn mx-auto mt-3 max-w-md text-sm text-[var(--fg-muted)]">
-            {t("report.success.body")}
+
+          <h1 className="font-display-bn text-2xl md:text-3xl font-bold text-[var(--fg-primary)]">
+            {t("stepForm.success.title")}
+          </h1>
+
+          <p className="font-body-bn text-sm sm:text-base text-[var(--fg-muted)] max-w-md mx-auto leading-relaxed">
+            {t("stepForm.success.anonymous")}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
+
+          <div className="p-4 bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded-lg text-xs font-body-bn text-[var(--brand-primary)] max-w-md mx-auto">
+            ✨ {t("stepForm.success.clusterCheck")}
+          </div>
+
+          {/* Social Sharing CTA */}
+          <div className="pt-4 border-t-2 border-[var(--border-strong)]/20 space-y-3">
+            <h3 className="font-display-bn text-base font-bold text-[var(--fg-primary)]">
+              আপনার বন্ধুদেরও কি এমন অভিজ্ঞতা হয়েছে?
+            </h3>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                onClick={() => {
+                  trackGrowthEvent("share_clicked", { type: "report_success", format: "whatsapp" });
+                  const text = encodeURIComponent(`কোনো কাজ করতে যাওয়ার আগে বাস্তব অভিজ্ঞতা জেনে নিন JHAMELA-তে: ${window.location.origin}`);
+                  window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
+                }}
+                className="brutal-btn px-4 py-2 bg-[#25D366] text-white text-xs font-bold font-body-bn flex items-center gap-1.5"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                <span>WhatsApp-এ শেয়ার</span>
+              </button>
+
+              <button
+                onClick={handleCopyShareLink}
+                className="brutal-btn px-4 py-2 bg-[var(--bg-muted-surface)] text-[var(--fg-primary)] text-xs font-bold font-body-bn flex items-center gap-1.5"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-[var(--state-success)]" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copied ? "কপি হয়েছে" : "লিঙ্ক কপি করুন"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-2">
             <button
-              onClick={() => {
-                // reset
-                setStep(0);
-                setStatus("form");
-                setServiceId(null);
-                setServiceType("canonical");
-                setServiceText("");
-                setLocationId(null);
-                setUpazilaId(null);
-                setDivisionId(null);
-                setDistrictId(null);
-                setLocationType("canonical");
-                setLocationText("");
-                setTotalCost("");
-                setExtraCost("");
-                setTimeDays("");
-                setVisits("");
-                setIntermediary(null);
-                setIntermediaryFee("");
-                setIntermediaryReason("");
-                setSelfService(null);
-                setHassle(3);
-                setExperience("");
-                setUserLink("");
-              }}
-              className="brutal-btn bg-[var(--bg-surface)] px-5 py-3 font-body-bn text-sm font-bold"
+              onClick={goHome}
+              className="brutal-btn bg-[var(--brand-primary)] px-6 py-2.5 text-xs font-bold font-body-bn text-white"
             >
-              {t("report.success.another")}
-            </button>
-            <button
-              onClick={selectedService ? () => openService(selectedService.slug) : goHome}
-              className="brutal-btn bg-[var(--brand-primary)] px-5 py-3 font-body-bn text-sm font-bold text-[var(--brand-primary-foreground)]"
-            >
-              {t("report.success.done")}
+              হোম পেজে ফিরে যান
             </button>
           </div>
         </div>
@@ -253,671 +250,412 @@ export function ReportView() {
     );
   }
 
-  const currentStep = steps[step];
-
   return (
-    <div className="mx-auto max-w-2xl flex-1 px-4 py-6">
-      {/* Back */}
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <button onClick={goHome} className="brutal-btn bg-[var(--bg-surface)] px-3 py-2 font-body-bn text-sm">
-          <ArrowLeft className="h-4 w-4" />
-          {t("service.back")}
-        </button>
-        {/* Step indicator */}
-        <div className="flex items-center gap-1">
-          {steps.map((s, i) => (
+    <div className="mx-auto max-w-2xl px-4 py-8">
+      {/* Progress Bar & Header */}
+      <div className="mb-6 space-y-2">
+        <div className="flex items-center justify-between text-xs font-bold font-body-bn text-[var(--fg-muted)]">
+          <button
+            onClick={() => (step > 1 ? setStep(step - 1) : goHome())}
+            className="inline-flex items-center gap-1 hover:text-[var(--fg-primary)]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>{step > 1 ? "পেছনে" : "হোম"}</span>
+          </button>
+          <span>ধাপ {step} / ৫</span>
+        </div>
+
+        {/* 5-step bar */}
+        <div className="grid grid-cols-5 gap-1.5">
+          {[1, 2, 3, 4, 5].map((i) => (
             <div
-              key={s}
-              className={`h-2 w-2 border border-[var(--border-strong)] ${
+              key={i}
+              className={`h-2 border border-[var(--border-strong)] rounded-full transition-all ${
                 i <= step ? "bg-[var(--brand-accent)]" : "bg-[var(--bg-muted-surface)]"
               }`}
-              aria-label={`Step ${i + 1}`}
             />
           ))}
         </div>
       </div>
 
-      {/* Header */}
-      <div className="brutal-card-sm mb-4 bg-[var(--brand-primary)] p-4 text-[var(--brand-primary-foreground)] sm:p-5">
-        <h1 className="font-display-bn text-2xl font-bold sm:text-3xl">{t("report.title")}</h1>
-        <p className="font-body-bn mt-1 flex items-center gap-1.5 text-sm text-[var(--brand-primary-foreground)]/80">
-          <ShieldCheck className="h-4 w-4" />
-          {t("report.subtitle")}
-        </p>
-      </div>
-
-      {/* Step content */}
-      <div className="brutal-card-sm min-h-[280px] p-5 sm:p-6">
-        {status === "error" && (
-          <div className="mb-4 flex items-start gap-2 border-2 border-[var(--state-danger)] bg-[var(--state-danger)]/5 p-3">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--state-danger)]" />
-            <div>
-              <div className="font-body-bn text-sm font-bold text-[var(--state-danger)]">{t("report.error.title")}</div>
-              <div className="font-body-bn text-sm">{errorMsg}</div>
-            </div>
+      {/* STEP 1: কি ধরনের ঝামেলা? */}
+      {step === 1 && (
+        <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-6">
+          <div>
+            <h1 className="font-display-bn text-2xl sm:text-3xl font-bold text-[var(--fg-primary)]">
+              {t("stepForm.step1.title")}
+            </h1>
+            <p className="font-body-bn text-sm text-[var(--fg-muted)] mt-1">
+              {t("stepForm.step1.subtitle")}
+            </p>
           </div>
-        )}
 
-        {/* In-form step transition — small horizontal/vertical slide, NOT the full page transition */}
-        <StepTransition step={step}>
-
-        {/* Honeypot (hidden from humans) */}
-        <input
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
-          className="absolute left-[-9999px] h-0 w-0 opacity-0"
-          aria-hidden="true"
-        />
-
-        {currentStep === "service" && (
-          <Step title={t("report.step.service")}>
-            {/* Mode toggle: canonical / other */}
-            <div className="mb-3 flex gap-2">
-              <ModeToggle
-                active={serviceType === "canonical"}
-                onClick={() => { setServiceType("canonical"); setServiceText(""); }}
-                label={t("report.selectService")}
-              />
-              <ModeToggle
-                active={serviceType === "other"}
-                onClick={() => { setServiceType("other"); setServiceId(null); setServiceQuery(""); }}
-                label={t("report.service.other")}
-              />
-            </div>
-            {serviceType === "canonical" ? (
-              <SearchableCombobox
-                options={services.map((s) => ({
-                  id: s.id,
-                  labelBn: s.nameBn,
-                  labelEn: s.nameEn,
-                  aliases: [s.slug.replace(/_/g, " "), s.slug],
-                }))}
-                value={serviceId}
-                onChange={setServiceId}
-                placeholder={t("report.selectServiceSearch")}
-                emptyText={t("search.noResults")}
-                locale={locale}
-                clearable
-                onClear={() => setServiceId(null)}
-              />
-            ) : (
-              <div>
-                <input
-                  type="text"
-                  value={serviceText}
-                  onChange={(e) => setServiceText(e.target.value)}
-                  maxLength={120}
-                  placeholder={t("report.service.other.placeholder")}
-                  className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--brand-accent)]"
-                  aria-label={t("report.service.other")}
-                />
-                <p className="font-body-bn mt-2 text-xs text-[var(--fg-muted)]">{t("report.service.other.help")}</p>
-                <p className="font-body-bn mt-1 text-xs text-[var(--state-warning)]">{t("report.experience.warn")}</p>
+          <div className="grid sm:grid-cols-2 gap-3.5">
+            <button
+              onClick={() => handleSelectProblemType("money")}
+              className="brutal-card-sm p-4 text-left bg-[var(--bg-canvas)] hover:border-[var(--brand-accent)] hover:shadow-hard-accent transition-all group"
+            >
+              <div className="h-9 w-9 rounded-full bg-[var(--brand-accent)]/15 text-[var(--brand-accent)] flex items-center justify-center font-bold mb-2">
+                <DollarSign className="h-5 w-5" />
               </div>
-            )}
-          </Step>
-        )}
+              <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
+                💰 {t("stepForm.type.money")}
+              </h3>
+              <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
+                {t("stepForm.type.moneyDesc")}
+              </p>
+            </button>
 
-        {currentStep === "location" && (
-          <Step title={t("report.step.location")}>
-            <div className="mb-3 flex gap-2">
-              <ModeToggle
-                active={locationType === "canonical"}
-                onClick={() => { setLocationType("canonical"); setLocationText(""); }}
-                label={t("report.selectLocation")}
-              />
-              <ModeToggle
-                active={locationType === "other"}
-                onClick={() => { setLocationType("other"); setLocationId(null); setLocationQuery(""); }}
-                label={t("report.location.other")}
-              />
-            </div>
-            {locationType === "canonical" ? (
-              <HierarchicalLocationPicker
-                divisionId={divisionId}
-                districtId={districtId}
-                upazilaId={upazilaId}
-                onDivisionChange={(id) => { setDivisionId(id); setDistrictId(null); setUpazilaId(null); }}
-                onDistrictChange={(id) => { setDistrictId(id); setUpazilaId(null); }}
-                onUpazilaChange={(id) => setUpazilaId(id)}
-                locale={locale}
-                t={t}
-              />
-            ) : (
-              <div>
-                <input
-                  type="text"
-                  value={locationText}
-                  onChange={(e) => setLocationText(e.target.value)}
-                  maxLength={120}
-                  placeholder={t("report.location.other.placeholder")}
-                  className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--brand-accent)]"
-                  aria-label={t("report.location.other")}
-                />
-                <p className="font-body-bn mt-2 text-xs text-[var(--fg-muted)]">{t("report.location.other.help")}</p>
-                <p className="font-body-bn mt-1 text-xs text-[var(--state-warning)]">{t("report.experience.warn")}</p>
+            <button
+              onClick={() => handleSelectProblemType("harassment")}
+              className="brutal-card-sm p-4 text-left bg-[var(--bg-canvas)] hover:border-[var(--brand-accent)] hover:shadow-hard-accent transition-all group"
+            >
+              <div className="h-9 w-9 rounded-full bg-[var(--brand-accent)]/15 text-[var(--brand-accent)] flex items-center justify-center font-bold mb-2">
+                <AlertCircle className="h-5 w-5" />
               </div>
-            )}
-          </Step>
-        )}
+              <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
+                😡 {t("stepForm.type.harassment")}
+              </h3>
+              <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
+                {t("stepForm.type.harassmentDesc")}
+              </p>
+            </button>
 
-        {currentStep === "cost" && (
-          <Step title={t("report.step.cost")} help={t("report.cost.help")}>
-            <NumberInput value={totalCost} onChange={setTotalCost} unit={t("report.costUnit")} placeholder="5000" />
-            <div className="mt-3">
-              <Label>{t("report.step.extra")} <span className="text-[var(--fg-muted)]">({t("common.optional")})</span></Label>
-              <NumberInput value={extraCost} onChange={setExtraCost} unit={t("report.costUnit")} placeholder="500" />
-            </div>
-          </Step>
-        )}
-
-        {currentStep === "time" && (
-          <Step title={t("report.step.time")}>
-            <NumberInput value={timeDays} onChange={setTimeDays} unit={t("report.daysUnit")} placeholder="7" />
-          </Step>
-        )}
-
-        {currentStep === "visits" && (
-          <Step title={t("report.step.visits")}>
-            <NumberInput value={visits} onChange={setVisits} unit={t("report.visitsUnit")} placeholder="2" />
-          </Step>
-        )}
-
-        {currentStep === "dalal" && (
-          <Step
-            title={t("report.step.dalal")}
-            icon={<Users className="h-5 w-5 text-[var(--brand-accent)]" />}
-          >
-            <div className="grid gap-2">
-              {INTERMEDIARY_STATUSES.map((status) => (
-                <button
-                  key={status}
-                  onClick={() => setIntermediary(status)}
-                  className={`font-body-bn border-2 p-3 text-left text-sm font-semibold transition-colors ${
-                    intermediary === status
-                      ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10"
-                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted-surface)]"
-                  }`}
-                >
-                  {t(`dalal.${status === "yes" ? "yes" : status === "no" ? "no" : status === "assisted_by_known_person" ? "assisted" : "preferNot"}`)}
-                </button>
-              ))}
-            </div>
-
-            {/* Conditional intermediary follow-ups */}
-            {intermediary === "yes" && (
-              <div className="mt-4 space-y-3 border-t-2 border-[var(--border-strong)]/20 pt-4">
-                <div>
-                  <Label>{t("dalal.fee")}</Label>
-                  <NumberInput value={intermediaryFee} onChange={setIntermediaryFee} unit={t("report.costUnit")} placeholder="1000" />
-                </div>
-                <div>
-                  <Label>{t("dalal.reason")}</Label>
-                  <textarea
-                    value={intermediaryReason}
-                    onChange={(e) => setIntermediaryReason(e.target.value)}
-                    maxLength={500}
-                    rows={2}
-                    className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 text-sm outline-none focus:border-[var(--brand-accent)]"
-                    placeholder={locale === "bn" ? "সংক্ষেপে লিখুন..." : "Briefly..."}
-                  />
-                </div>
-                <div>
-                  <Label>{t("dalal.selfService")}</Label>
-                  <div className="flex gap-2">
-                    {SELF_SERVICE_OPTIONS.map((opt) => (
-                      <button
-                        key={opt}
-                        onClick={() => setSelfService(opt)}
-                        className={`font-body-bn flex-1 border-2 p-2 text-sm font-semibold ${
-                          selfService === opt
-                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]"
-                            : "border-[var(--border-strong)] bg-[var(--bg-surface)]"
-                        }`}
-                      >
-                        {t(`dalal.selfService.${opt}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+            <button
+              onClick={() => handleSelectProblemType("fraud")}
+              className="brutal-card-sm p-4 text-left bg-[var(--bg-canvas)] hover:border-[var(--brand-accent)] hover:shadow-hard-accent transition-all group"
+            >
+              <div className="h-9 w-9 rounded-full bg-[var(--brand-accent)]/15 text-[var(--brand-accent)] flex items-center justify-center font-bold mb-2">
+                <AlertTriangle className="h-5 w-5" />
               </div>
-            )}
-          </Step>
-        )}
+              <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
+                🚫 {t("stepForm.type.fraud")}
+              </h3>
+              <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
+                {t("stepForm.type.fraudDesc")}
+              </p>
+            </button>
 
-        {currentStep === "hassle" && (
-          <Step title={t("report.step.hassle")}>
-            <div className="space-y-2">
-              {[1, 2, 3, 4, 5].map((rating) => (
-                <button
-                  key={rating}
-                  onClick={() => setHassle(rating)}
-                  className={`font-body-bn flex w-full items-center justify-between border-2 p-3 text-left text-sm font-semibold transition-colors ${
-                    hassle === rating
-                      ? "border-[var(--brand-accent)] bg-[var(--brand-accent)]/10"
-                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted-surface)]"
-                  }`}
-                >
-                  <span>{t(`report.hassle.${rating}`)}</span>
-                  <span className="flex gap-1">
-                    {[1, 2, 3, 4, 5].map((i) => (
-                      <span
-                        key={i}
-                        className={`h-3 w-3 border border-[var(--border-strong)] ${
-                          i <= rating
-                            ? rating <= 2
-                              ? "bg-[var(--state-success)]"
-                              : rating <= 3
-                              ? "bg-[var(--state-warning)]"
-                              : "bg-[var(--state-danger)]"
-                            : "bg-transparent"
-                        }`}
-                      />
-                    ))}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </Step>
-        )}
-
-        {currentStep === "experience" && (
-          <Step title={t("report.step.experience")} subtitle={`(${t("common.optional")})`}>
-            <textarea
-              value={experience}
-              onChange={(e) => setExperience(e.target.value)}
-              maxLength={2000}
-              rows={5}
-              className="font-body-bn w-full resize-y border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--brand-accent)]"
-              placeholder={t("report.experience.placeholder")}
-            />
-            <div className="font-body-bn mt-1 text-xs text-[var(--fg-muted)]">
-              {experience.length} / 2000
-            </div>
-            <div className="mt-3 flex items-start gap-2 border-l-2 border-[var(--state-warning)] bg-[var(--state-warning)]/5 p-2">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--state-warning)]" />
-              <p className="font-body-bn text-xs">{t("report.experience.warn")}</p>
-            </div>
-
-            {/* Optional user-submitted link — 100% optional, never required, never inherited */}
-            <div className="mt-4 border-t-2 border-[var(--border-strong)]/15 pt-4">
-              <Label>{t("report.link.label")}</Label>
-              <p className="font-body-bn mb-2 text-xs text-[var(--fg-muted)]">{t("report.link.help")}</p>
-              <input
-                type="url"
-                value={userLink}
-                onChange={(e) => setUserLink(e.target.value)}
-                maxLength={500}
-                placeholder={t("report.link.placeholder")}
-                className="font-body-bn w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-2.5 text-sm outline-none focus:border-[var(--brand-accent)]"
-                aria-label={t("report.link.label")}
-              />
-            </div>
-          </Step>
-        )}
-        </StepTransition>
-      </div>
-
-      {/* Nav */}
-      <div className="mt-4 flex items-center justify-between gap-2">
-        <button
-          onClick={prev}
-          disabled={step === 0}
-          className="brutal-btn bg-[var(--bg-surface)] px-4 py-2 font-body-bn text-sm disabled:opacity-40"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t("report.prev")}
-        </button>
-
-        {step < steps.length - 1 ? (
-          <button
-            onClick={next}
-            disabled={!canProceed(currentStep)}
-            className="brutal-btn bg-[var(--brand-primary)] px-5 py-2 font-body-bn text-sm font-bold text-[var(--brand-primary-foreground)] disabled:opacity-40"
-          >
-            {t("report.next")}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            onClick={submit}
-            disabled={status === "submitting" || !canProceed(currentStep)}
-            className="brutal-btn bg-[var(--brand-accent)] px-5 py-2 font-body-bn text-sm font-bold text-white disabled:opacity-40"
-          >
-            {status === "submitting" ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t("report.submitting")}
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="h-4 w-4" />
-                {t("report.submit")}
-              </>
-            )}
-          </button>
-        )}
-      </div>
-
-      {/* Summary on final step */}
-      {currentStep === "experience" && (
-        <div className="brutal-card-sm mt-4 bg-[var(--bg-muted-surface)] p-3 text-xs">
-          <div className="font-body-bn font-semibold text-[var(--fg-muted)]">{t("report.review")}</div>
-          <ul className="font-body-bn mt-1 space-y-0.5">
-            <li>✓ {serviceType === "other"
-              ? `${t("report.other")}: ${serviceText}`
-              : (selectedService ? (locale === "bn" ? selectedService.nameBn : selectedService.nameEn) : "—")}</li>
-            <li>✓ {locationType === "other"
-              ? `${t("report.other")}: ${locationText}`
-              : (selectedLocation ? (locale === "bn" ? selectedLocation.labelBn : selectedLocation.labelEn) : "—")}</li>
-            {totalCost && <li>৳{totalCost}</li>}
-            {intermediary && <li>{t(`dalal.${intermediary === "yes" ? "yes" : intermediary === "no" ? "no" : intermediary === "assisted_by_known_person" ? "assisted" : "preferNot"}`)}</li>}
-            <li>{t("report.hassle." + hassle)}</li>
-          </ul>
+            <button
+              onClick={() => handleSelectProblemType("other")}
+              className="brutal-card-sm p-4 text-left bg-[var(--bg-canvas)] hover:border-[var(--brand-accent)] hover:shadow-hard-accent transition-all group"
+            >
+              <div className="h-9 w-9 rounded-full bg-[var(--bg-muted-surface)] text-[var(--fg-primary)] flex items-center justify-center font-bold mb-2">
+                <PlusCircle className="h-5 w-5" />
+              </div>
+              <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-primary)]">
+                ➕ {t("stepForm.type.other")}
+              </h3>
+              <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
+                {t("stepForm.type.otherDesc")}
+              </p>
+            </button>
+          </div>
         </div>
       )}
-    </div>
-  );
-}
 
-function Step({
-  title, subtitle, icon, help, children,
-}: {
-  title: string; subtitle?: string; icon?: React.ReactNode; help?: string; children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <div className="mb-1 flex items-center gap-2">
-        {icon}
-        <h2 className="font-display-bn text-xl font-bold">{title}</h2>
-        {subtitle && <span className="font-body-bn text-sm text-[var(--fg-muted)]">{subtitle}</span>}
-      </div>
-      {help && <p className="font-body-bn mb-3 text-xs text-[var(--fg-muted)]">{help}</p>}
-      <div className="mt-3">{children}</div>
-    </div>
-  );
-}
+      {/* STEP 2: কোথায় বা কোন সেবায় হয়েছিল? */}
+      {step === 2 && (
+        <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-5">
+          <div>
+            <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+              {t("stepForm.step2.title")}
+            </h2>
+            <p className="font-body-bn text-sm text-[var(--fg-muted)] mt-1">
+              {t("stepForm.step2.subtitle")}
+            </p>
+          </div>
 
-function Label({ children }: { children: React.ReactNode }) {
-  return <div className="font-body-bn mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">{children}</div>;
-}
+          <div className="space-y-4 font-body-bn">
+            {/* Service Search */}
+            <div>
+              <label className="block text-xs font-bold mb-1">
+                সেবা বা প্রতিষ্ঠান <span className="text-[var(--brand-accent)]">*</span>
+              </label>
+              {serviceType === "canonical" ? (
+                <div className="space-y-1.5">
+                  <select
+                    value={serviceId || ""}
+                    onChange={(e) => {
+                      if (e.target.value === "other") {
+                        setServiceType("other");
+                        setServiceId(null);
+                      } else {
+                        setServiceId(e.target.value);
+                      }
+                    }}
+                    className="w-full p-2.5 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded focus:outline-none"
+                  >
+                    <option value="">সেবা নির্বাচন করুন...</option>
+                    {services.map((s) => (
+                      <option key={s.id} value={s.id}>{s.nameBn}</option>
+                    ))}
+                    <option value="other">➕ তালিকায় নেই (নিজে লিখুন)</option>
+                  </select>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <input
+                    type="text"
+                    value={serviceText}
+                    onChange={(e) => setServiceText(e.target.value)}
+                    placeholder="সেবা বা প্রতিষ্ঠানের নাম লিখুন..."
+                    className="w-full p-2.5 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => { setServiceType("canonical"); setServiceText(""); }}
+                    className="text-[11px] text-[var(--brand-primary)] underline font-semibold"
+                  >
+                    ← তালিকা থেকে নির্বাচন করুন
+                  </button>
+                </div>
+              )}
+            </div>
 
-function NumberInput({
-  value, onChange, unit, placeholder,
-}: {
-  value: string; onChange: (v: string) => void; unit: string; placeholder?: string;
-}) {
-  return (
-    <div className="flex items-stretch">
-      <input
-        type="number"
-        inputMode="numeric"
-        min={0}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="font-latin w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3 text-lg font-bold outline-none focus:border-[var(--brand-accent)]"
-      />
-      <span className="font-body-bn border-2 border-l-0 border-[var(--border-strong)] bg-[var(--bg-muted-surface)] px-3 py-3 text-sm font-semibold">
-        {unit}
-      </span>
-    </div>
-  );
-}
+            {/* Location Hierarchy */}
+            <div>
+              <label className="block text-xs font-bold mb-1">
+                এলাকা / জেলা <span className="text-[var(--brand-accent)]">*</span>
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select
+                  value={divisionId || ""}
+                  onChange={(e) => setDivisionId(e.target.value || null)}
+                  className="p-2 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded focus:outline-none"
+                >
+                  <option value="">বিভাগ নির্বাচন করুন...</option>
+                  {divisions.map((d) => (
+                    <option key={d.id} value={d.id}>{d.nameBn}</option>
+                  ))}
+                </select>
 
-function SearchSelect<T extends { id: string }>({
-  query, setQuery, placeholder, options, selectedId, onSelect, getLabel, getKey,
-}: {
-  query: string;
-  setQuery: (v: string) => void;
-  placeholder: string;
-  options: T[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  getLabel: (o: T) => string;
-  getKey: (o: T) => string;
-}) {
-  return (
-    <div>
-      <input
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={placeholder}
-        className="font-body-bn mb-2 w-full border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 text-sm outline-none focus:border-[var(--brand-accent)]"
-      />
-      <div className="jhamela-scroll max-h-64 overflow-y-auto border-2 border-[var(--border-strong)]">
-        {options.length === 0 ? (
-          <div className="font-body-bn p-3 text-sm text-[var(--fg-muted)]">—</div>
-        ) : (
-          options.map((o) => (
+                <select
+                  value={districtId || ""}
+                  onChange={(e) => setDistrictId(e.target.value || null)}
+                  disabled={!divisionId}
+                  className="p-2 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded focus:outline-none disabled:opacity-50"
+                >
+                  <option value="">জেলা নির্বাচন করুন...</option>
+                  {districts.map((d) => (
+                    <option key={d.id} value={d.id}>{d.nameBn}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-between pt-3 border-t-2 border-[var(--border-strong)]/20">
             <button
-              key={getKey(o)}
-              onClick={() => onSelect(getKey(o))}
-              className={`font-body-bn flex w-full items-center justify-between border-b border-[var(--border-strong)]/20 p-2 text-left text-sm transition-colors hover:bg-[var(--bg-muted-surface)] ${
-                selectedId === getKey(o) ? "bg-[var(--brand-accent)]/10 font-bold" : ""
-              }`}
+              type="button"
+              onClick={() => setStep(1)}
+              className="brutal-btn px-4 py-2 text-xs font-bold font-body-bn bg-[var(--bg-canvas)]"
             >
-              {getLabel(o)}
-              {selectedId === getKey(o) && <Check className="h-4 w-4 text-[var(--brand-accent)]" />}
+              পেছনে
             </button>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ModeToggle({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`font-body-bn flex-1 border-2 p-2 text-xs font-bold transition-colors ${
-        active
-          ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]"
-          : "border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted-surface)]"
-      }`}
-    >
-      {label}
-    </button>
-  );
-}
-
-
-// ---------------------------------------------------------------------------
-// StepTransition — small in-form step transition (~160–200ms).
-// Does NOT run the full page transition. Keeps the form feeling continuous.
-// Slides content slightly + fades. Respects prefers-reduced-motion.
-// ---------------------------------------------------------------------------
-function StepTransition({ step, children }: { step: number; children: React.ReactNode }) {
-  const reduced = usePrefersReducedMotion();
-  if (reduced) {
-    return <div>{children}</div>;
-  }
-  return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={step}
-        initial={{ opacity: 0, x: 16 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -12 }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// HierarchicalLocationPicker — Division → District → Upazila
-// Fetches from /api/locations/{divisions,districts,upazilas}.
-// Districts filtered by selected division, upazilas by selected district.
-// Each level is a SearchableCombobox.
-// ---------------------------------------------------------------------------
-interface HierarchicalLocationPickerProps {
-  divisionId: string | null;
-  districtId: string | null;
-  upazilaId: string | null;
-  onDivisionChange: (id: string) => void;
-  onDistrictChange: (id: string) => void;
-  onUpazilaChange: (id: string) => void;
-  locale: "bn" | "en";
-  t: (key: string, params?: Record<string, string | number>) => string;
-}
-
-function HierarchicalLocationPicker({
-  divisionId, districtId, upazilaId,
-  onDivisionChange, onDistrictChange, onUpazilaChange,
-  locale, t,
-}: HierarchicalLocationPickerProps) {
-  const [divisions, setDivisions] = React.useState<ComboboxOption[]>([]);
-  const [districts, setDistricts] = React.useState<ComboboxOption[]>([]);
-  const [upazilas, setUpazilas] = React.useState<ComboboxOption[]>([]);
-
-  // Fetch divisions on mount
-  React.useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/locations/divisions");
-        if (!res.ok) return;
-        const ct = res.headers.get("content-type");
-        if (!ct || !ct.includes("application/json")) return;
-        const data = await res.json();
-        if (active && data.divisions) {
-          setDivisions((data.divisions ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn?: string[]; aliasesEn?: string[] }) => ({
-            id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
-            aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
-          })));
-        }
-      } catch (err) {
-        console.error("[HierarchicalLocationPicker] Failed to load divisions:", err);
-      }
-    })();
-    return () => { active = false; };
-  }, []);
-
-  // Fetch districts when division changes
-  React.useEffect(() => {
-    if (!divisionId) { setDistricts([]); return; }
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch(`/api/locations/districts?divisionId=${encodeURIComponent(divisionId)}`);
-        if (!res.ok) return;
-        const ct = res.headers.get("content-type");
-        if (!ct || !ct.includes("application/json")) return;
-        const data = await res.json();
-        if (active && data.districts) {
-          setDistricts((data.districts ?? []).map((d: { id: string; nameBn: string; nameEn: string; aliasesBn?: string[]; aliasesEn?: string[] }) => ({
-            id: d.id, labelBn: d.nameBn, labelEn: d.nameEn,
-            aliases: [...(d.aliasesBn ?? []), ...(d.aliasesEn ?? [])],
-          })));
-        }
-      } catch (err) {
-        console.error("[HierarchicalLocationPicker] Failed to load districts:", err);
-      }
-    })();
-    return () => { active = false; };
-  }, [divisionId]);
-
-  // Fetch upazilas when district changes
-  React.useEffect(() => {
-    if (!districtId) { setUpazilas([]); return; }
-    let active = true;
-    (async () => {
-      try {
-        const res = await fetch(`/api/locations/upazilas?districtId=${encodeURIComponent(districtId)}`);
-        if (!res.ok) return;
-        const ct = res.headers.get("content-type");
-        if (!ct || !ct.includes("application/json")) return;
-        const data = await res.json();
-        if (active && data.upazilas) {
-          setUpazilas((data.upazilas ?? []).map((u: { id: string; nameBn: string; nameEn: string }) => ({
-            id: u.id, labelBn: u.nameBn, labelEn: u.nameEn,
-          })));
-        }
-      } catch (err) {
-        console.error("[HierarchicalLocationPicker] Failed to load upazilas:", err);
-      }
-    })();
-    return () => { active = false; };
-  }, [districtId]);
-
-  return (
-    <div className="space-y-4">
-      {/* Division */}
-      <div>
-        <label className="font-body-bn mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
-          {t("report.location.division")}
-        </label>
-        <SearchableCombobox
-          options={divisions}
-          value={divisionId}
-          onChange={onDivisionChange}
-          placeholder={t("report.location.selectDivision")}
-          emptyText={t("report.location.noResults")}
-          locale={locale}
-          clearable
-          onClear={() => onDivisionChange("")}
-        />
-      </div>
-
-      {/* District — disabled until division selected */}
-      <div>
-        <label className="font-body-bn mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
-          {t("report.location.district")}
-        </label>
-        {divisionId ? (
-          <SearchableCombobox
-            options={districts}
-            value={districtId}
-            onChange={onDistrictChange}
-            placeholder={t("report.location.selectDistrict")}
-            emptyText={t("report.location.noResults")}
-            locale={locale}
-            clearable
-            onClear={() => onDistrictChange("")}
-          />
-        ) : (
-          <div className="flex items-center gap-2 border-2 border-dashed border-[var(--border-strong)]/40 bg-[var(--bg-muted-surface)]/50 p-2.5 min-h-[44px]">
-            <span className="font-body-bn text-sm text-[var(--fg-muted)]/60">
-              {t("report.location.selectDivisionFirst")}
-            </span>
+            <button
+              type="button"
+              disabled={(!serviceId && !serviceText) || (!districtId && !locationText)}
+              onClick={() => setStep(3)}
+              className="brutal-btn px-5 py-2 text-xs font-bold font-body-bn bg-[var(--brand-accent)] text-white disabled:opacity-50"
+            >
+              পরবর্তী ধাপ →
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {/* Upazila — disabled until district selected */}
-      <div>
-        <label className="font-body-bn mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
-          {t("report.location.upazila")}
-        </label>
-        {districtId ? (
-          <SearchableCombobox
-            options={upazilas}
-            value={upazilaId}
-            onChange={onUpazilaChange}
-            placeholder={t("report.location.selectUpazila")}
-            emptyText={t("report.location.noResults")}
-            locale={locale}
-            clearable
-            onClear={() => onUpazilaChange("")}
-          />
-        ) : (
-          <div className="flex items-center gap-2 border-2 border-dashed border-[var(--border-strong)]/40 bg-[var(--bg-muted-surface)]/50 p-2.5 min-h-[44px]">
-            <span className="font-body-bn text-sm text-[var(--fg-muted)]/60">
-              {t("report.location.selectDistrictFirst")}
-            </span>
+      {/* STEP 3: কী ঘটেছিল? */}
+      {step === 3 && (
+        <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-5">
+          <div>
+            <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+              {t("stepForm.step3.title")}
+            </h2>
+            <p className="font-body-bn text-sm text-[var(--fg-muted)] mt-1">
+              {t("stepForm.step3.subtitle")}
+            </p>
           </div>
-        )}
-      </div>
+
+          <div className="space-y-4 font-body-bn">
+            <div>
+              <textarea
+                value={experienceText}
+                onChange={(e) => setExperienceText(e.target.value)}
+                placeholder={t("stepForm.step3.placeholder")}
+                rows={4}
+                maxLength={1500}
+                className="w-full p-3 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent)]"
+              />
+              <span className="text-[10px] text-[var(--fg-muted)] block text-right mt-1">
+                {experienceText.length}/১৫০০ অক্ষর
+              </span>
+            </div>
+
+            {/* Quick numerical details (Optional) */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label className="block text-xs font-bold mb-1">মোট খরচ (টাকা - ঐচ্ছিক)</label>
+                <input
+                  type="number"
+                  value={totalCost}
+                  onChange={(e) => setTotalCost(e.target.value)}
+                  placeholder="যেমনঃ ৪০০০"
+                  className="w-full p-2 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold mb-1">মোট সময় (দিন - ঐচ্ছিক)</label>
+                <input
+                  type="number"
+                  value={timeDays}
+                  onChange={(e) => setTimeDays(e.target.value)}
+                  placeholder="যেমনঃ ১৫"
+                  className="w-full p-2 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-between pt-3 border-t-2 border-[var(--border-strong)]/20">
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className="brutal-btn px-4 py-2 text-xs font-bold font-body-bn bg-[var(--bg-canvas)]"
+            >
+              পেছনে
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep(4)}
+              className="brutal-btn px-5 py-2 text-xs font-bold font-body-bn bg-[var(--brand-accent)] text-white"
+            >
+              পরবর্তী ধাপ →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 4: কবে ঘটেছিল? */}
+      {step === 4 && (
+        <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-5">
+          <div>
+            <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+              {t("stepForm.step4.title")}
+            </h2>
+            <p className="font-body-bn text-sm text-[var(--fg-muted)] mt-1">
+              {t("stepForm.step4.subtitle")}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 font-body-bn">
+            {[
+              { id: "today", label: t("stepForm.date.today"), desc: "আজকে ঘটেছে" },
+              { id: "this_week", label: t("stepForm.date.this_week"), desc: "গত ৭ দিনের মধ্যে" },
+              { id: "this_month", label: t("stepForm.date.this_month"), desc: "চলতি মাসে" },
+              { id: "earlier", label: t("stepForm.date.earlier"), desc: "১ মাস বা তার আগে" },
+            ].map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setApproxDate(d.id as ApproxDate)}
+                className={`p-3.5 text-left border-2 rounded-md transition-all ${
+                  approxDate === d.id
+                    ? "bg-[var(--brand-primary)] text-white border-[var(--border-strong)] shadow-hard-sm"
+                    : "bg-[var(--bg-canvas)] text-[var(--fg-primary)] border-[var(--border-strong)]/30"
+                }`}
+              >
+                <div className="text-sm font-bold">{d.label}</div>
+                <div className={`text-[11px] mt-0.5 ${approxDate === d.id ? "text-white/80" : "text-[var(--fg-muted)]"}`}>
+                  {d.desc}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex justify-between pt-3 border-t-2 border-[var(--border-strong)]/20">
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className="brutal-btn px-4 py-2 text-xs font-bold font-body-bn bg-[var(--bg-canvas)]"
+            >
+              পেছনে
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep(5)}
+              className="brutal-btn px-5 py-2 text-xs font-bold font-body-bn bg-[var(--brand-accent)] text-white"
+            >
+              চূড়ান্ত ধাপ →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 5: চূড়ান্ত পর্যালোচনা ও বেনামে জমা */}
+      {step === 5 && (
+        <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-5">
+          <div>
+            <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+              চূড়ান্ত পর্যালোচনা ও জমা দিন
+            </h2>
+            <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
+              🔒 আপনার কোনো ব্যক্তিগত তথ্য বা পরিচয় সংরক্ষণ করা হবে না।
+            </p>
+          </div>
+
+          {errorMsg && (
+            <div className="p-3 bg-[var(--state-danger)]/15 border-2 border-[var(--state-danger)] rounded text-xs font-body-bn text-[var(--state-danger)]">
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Review Summary */}
+          <div className="p-4 bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded-lg space-y-2 font-body-bn text-xs">
+            <div className="flex justify-between">
+              <span className="font-semibold text-[var(--fg-muted)]">সমস্যার ধরন:</span>
+              <span className="font-bold text-[var(--brand-accent)]">
+                {problemType === "money" ? "টাকা সংক্রান্ত" : problemType === "harassment" ? "হয়রানি ও ভোগান্তি" : problemType === "fraud" ? "প্রতারণা" : "অন্যান্য"}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="font-semibold text-[var(--fg-muted)]">সময়কাল:</span>
+              <span className="font-bold">
+                {approxDate === "today" ? "আজ" : approxDate === "this_week" ? "এই সপ্তাহে" : approxDate === "this_month" ? "এই মাসে" : "আগে"}
+              </span>
+            </div>
+            {experienceText && (
+              <div className="pt-2 border-t border-[var(--border-strong)]/20">
+                <span className="font-semibold text-[var(--fg-muted)] block mb-1">অভিজ্ঞতা:</span>
+                <p className="text-[11px] italic bg-[var(--bg-muted-surface)] p-2 rounded">
+                  {experienceText}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-between pt-3 border-t-2 border-[var(--border-strong)]/20">
+            <button
+              type="button"
+              onClick={() => setStep(4)}
+              disabled={submitting}
+              className="brutal-btn px-4 py-2 text-xs font-bold font-body-bn bg-[var(--bg-canvas)]"
+            >
+              পেছনে
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={submitting}
+              className="brutal-btn px-6 py-2.5 text-sm font-bold font-body-bn bg-[var(--brand-accent)] text-white flex items-center gap-2 shadow-hard-sm"
+            >
+              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+              <span>{t("stepForm.step5.submit")}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

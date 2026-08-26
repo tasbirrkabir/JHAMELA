@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/i18n";
 
 export function Header() {
   const { locale, toggleLocale, t } = useLocale();
-  const { goHome, startReport, openAbout } = useApp();
+  const { goHome, startReport, openAbout, openMap, openWeekly } = useApp();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
@@ -25,10 +25,11 @@ export function Header() {
           </span>
         </button>
 
-        {/* Desktop nav — PUBLIC ONLY: home, about, language, report.
-            Admin/moderation is intentionally NOT surfaced here (hard requirement). */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        {/* Desktop nav — PUBLIC ONLY */}
+        <nav className="hidden items-center gap-1.5 md:flex" aria-label="Primary">
           <NavButton onClick={goHome}>{t("nav.home")}</NavButton>
+          <NavButton onClick={() => openMap()}>{t("nav.map")}</NavButton>
+          <NavButton onClick={openWeekly}>{t("nav.weekly")}</NavButton>
           <NavButton onClick={openAbout}>{t("nav.about")}</NavButton>
           <button
             onClick={toggleLocale}
@@ -39,7 +40,7 @@ export function Header() {
           </button>
           <button
             onClick={() => startReport(null)}
-            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white"
+            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white shadow-hard-sm"
           >
             {t("nav.report")}
           </button>
@@ -62,6 +63,12 @@ export function Header() {
           <div className="flex flex-col gap-2 p-4">
             <MobileNavButton onClick={() => { goHome(); setMobileOpen(false); }}>
               {t("nav.home")}
+            </MobileNavButton>
+            <MobileNavButton onClick={() => { openMap(); setMobileOpen(false); }}>
+              {t("nav.map")}
+            </MobileNavButton>
+            <MobileNavButton onClick={() => { openWeekly(); setMobileOpen(false); }}>
+              {t("nav.weekly")}
             </MobileNavButton>
             <MobileNavButton onClick={() => { openAbout(); setMobileOpen(false); }}>
               {t("nav.about")}

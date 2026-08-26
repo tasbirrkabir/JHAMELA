@@ -2,6 +2,7 @@
 
 import { useLocale } from "@/components/locale-provider";
 import { formatBdt, formatNumber, relativeTime, toBnDigits } from "@/components/jhamela/ui-primitives";
+import { SameExperienceButton } from "@/components/jhamela/same-experience-button";
 import type { ReportDTO } from "@/lib/types";
 import { Paperclip, ShieldCheck } from "lucide-react";
 
@@ -18,7 +19,7 @@ export function ReportCard({ report }: { report: ReportDTO }) {
   };
 
   return (
-    <article className="brutal-card-sm p-4 transition-transform hover:-translate-y-0.5">
+    <article className="brutal-card-sm p-4 transition-transform hover:-translate-y-0.5 bg-[var(--bg-surface)]">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
@@ -69,7 +70,7 @@ export function ReportCard({ report }: { report: ReportDTO }) {
 
       {/* Experience text (already redacted server-side) */}
       {report.experienceText && (
-        <p className="font-body-bn mt-3 border-l-2 border-[var(--brand-accent)] bg-[var(--bg-muted-surface)]/50 p-2 text-sm leading-relaxed">
+        <p className="font-body-bn mt-3 border-l-2 border-[var(--brand-accent)] bg-[var(--bg-muted-surface)]/50 p-2.5 text-xs sm:text-sm leading-relaxed">
           {report.experienceText}
         </p>
       )}
@@ -87,6 +88,13 @@ export function ReportCard({ report }: { report: ReportDTO }) {
           {t("card.communityReport")}
         </span>
       </div>
+
+      {/* Feature 1: "আমার সাথেও হয়েছে" Reaction Loop */}
+      <SameExperienceButton
+        reportId={report.id}
+        clusterId={report.clusterId}
+        initialCount={report.sameExperienceCount || 0}
+      />
     </article>
   );
 }
