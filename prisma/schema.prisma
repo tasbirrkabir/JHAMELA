@@ -71,7 +71,7 @@ model Report {
   service           Service?  @relation(fields: [serviceId], references: [id])
   location          Location? @relation(fields: [locationId], references: [id])
   upazila           Upazila?  @relation(fields: [upazilaId], references: [id])
-  cluster           IssueCluster? @relation(fields: [clusterId], references: [id])
+  cluster           IssueCluster? @relation(fields: [clusterId], references: [id], onDelete: SetNull)
   moderationEvents  ModerationEvent[]
   sameExperiences   SameExperience[]
 
@@ -101,7 +101,7 @@ model SameExperience {
   createdAt         DateTime @default(now())
 
   report            Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  cluster           IssueCluster? @relation(fields: [clusterId], references: [id])
+  cluster           IssueCluster? @relation(fields: [clusterId], references: [id], onDelete: SetNull)
 
   @@index([reportId])
   @@index([clusterId])
