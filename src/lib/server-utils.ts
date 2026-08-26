@@ -78,24 +78,46 @@ export function toLocationDTO(l: Location): {
 }
 
 export function toReportDTO(
-  r: Report & { service?: Service | null; location?: Location | null }
+  r: Report & {
+    service?: Service | null;
+    location?: Location | null;
+    upazila?: { nameBn: string; nameEn: string; district?: { nameBn: string; nameEn: string } } | null;
+  }
 ): {
   id: string; serviceId: string | null; serviceSlug: string; serviceNameBn: string; serviceNameEn: string;
   locationId: string | null; locationLabelBn: string; locationLabelEn: string;
   totalCost: number | null; extraCost: number | null; timeTakenDays: number | null;
   visitCount: number | null; intermediaryStatus: string; intermediaryFee: number | null;
   hassleRating: number; experienceText: string | null; userLink: string | null; evidenceAttached: boolean;
+  sameExperienceCount: number; problemType: string | null; clusterId: string | null;
   submittedAt: string;
 } {
+  const serviceNameBn = r.service?.nameBn ?? r.serviceText ?? "অন্যান্য সেবা";
+  const serviceNameEn = r.service?.nameEn ?? r.serviceText ?? "Other Service";
+  const serviceSlug = r.service?.slug ?? "other";
+
+  let locationLabelBn = "অনুল্লেখিত এলাকা";
+  let locationLabelEn = "Unspecified Area";
+  if (r.upazila) {
+    locationLabelBn = r.upazila.district ? `${r.upazila.district.nameBn} → ${r.upazila.nameBn}` : r.upazila.nameBn;
+    locationLabelEn = r.upazila.district ? `${r.upazila.district.nameEn} → ${r.upazila.nameEn}` : r.upazila.nameEn;
+  } else if (r.location) {
+    locationLabelBn = `${r.location.districtBn}, ${r.location.divisionBn}`;
+    locationLabelEn = `${r.location.district}, ${r.location.division}`;
+  } else if (r.locationText) {
+    locationLabelBn = r.locationText;
+    locationLabelEn = r.locationText;
+  }
+
   return {
     id: r.id,
     serviceId: r.serviceId,
-    serviceSlug: r.service?.slug ?? "",
-    serviceNameBn: r.service?.nameBn ?? "",
-    serviceNameEn: r.service?.nameEn ?? "",
+    serviceSlug,
+    serviceNameBn,
+    serviceNameEn,
     locationId: r.locationId,
-    locationLabelBn: r.location ? `${r.location.districtBn}, ${r.location.divisionBn}` : "",
-    locationLabelEn: r.location ? `${r.location.district}, ${r.location.division}` : "",
+    locationLabelBn,
+    locationLabelEn,
     totalCost: r.totalCost,
     extraCost: r.extraCost,
     timeTakenDays: r.timeTakenDays,
@@ -105,9 +127,12 @@ export function toReportDTO(
     hassleRating: r.hassleRating,
     // experienceText stored already-redacted version
     experienceText: r.experienceText,
-    // user-submitted link (only present if the user explicitly entered one — never inherited from service metadata)
+    // user-submitted link
     userLink: r.userLink,
     evidenceAttached: r.evidenceAttached,
+    sameExperienceCount: r.sameExperienceCount ?? 0,
+    problemType: r.problemType ?? null,
+    clusterId: r.clusterId ?? null,
     submittedAt: r.submittedAt.toISOString(),
   };
 }

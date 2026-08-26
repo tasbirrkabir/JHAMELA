@@ -110,21 +110,25 @@ export async function GET(req: NextRequest) {
     // Format division outputs
     const formattedDivisions = divisions.map((div) => {
       const data = divisionMap[div.id] || { reports: [], confirmations: 0 };
+      const hasReports = data.reports.length > 0;
       const scoreObj = computeJhamelaScore(data.reports, data.confirmations);
 
-      // Determine most common problem
-      const pCounts: Record<string, number> = {};
-      for (const r of data.reports) {
-        const pt = r.problemType || "other";
-        pCounts[pt] = (pCounts[pt] || 0) + 1;
-      }
-      let topPt = "money";
-      let maxC = 0;
-      for (const [k, v] of Object.entries(pCounts)) {
-        if (v > maxC) {
-          maxC = v;
-          topPt = k;
+      let mostCommonIssueBn: string | null = null;
+      if (hasReports) {
+        const pCounts: Record<string, number> = {};
+        for (const r of data.reports) {
+          const pt = r.problemType || "other";
+          pCounts[pt] = (pCounts[pt] || 0) + 1;
         }
+        let topPt = "money";
+        let maxC = 0;
+        for (const [k, v] of Object.entries(pCounts)) {
+          if (v > maxC) {
+            maxC = v;
+            topPt = k;
+          }
+        }
+        mostCommonIssueBn = problemLabels[topPt] || "সেবা জটিলতা";
       }
 
       return {
@@ -134,12 +138,12 @@ export async function GET(req: NextRequest) {
         nameEn: div.nameEn,
         reportCount: data.reports.length,
         confirmationCount: data.confirmations,
-        jhamelaScore: scoreObj.score ?? (data.reports.length > 0 ? 6.5 : null),
+        jhamelaScore: scoreObj.score,
         hassleLevel: scoreObj.level,
-        mostCommonIssueBn: problemLabels[topPt] || "অতিরিক্ত খরচ",
-        trendingIssueBn: "পাসপোর্ট ও সরকারি সেবা ভোগান্তি",
-        changeVsLastPeriodPct: 12.4,
-        activeClustersCount: Math.min(6, Math.max(1, Math.floor(data.reports.length / 2))),
+        mostCommonIssueBn,
+        trendingIssueBn: hasReports ? "পাসপোর্ট ও সরকারি সেবা ভোগান্তি" : null,
+        changeVsLastPeriodPct: null,
+        activeClustersCount: Math.min(6, Math.floor(data.reports.length / 2)),
       };
     });
 
@@ -148,6 +152,7 @@ export async function GET(req: NextRequest) {
     for (const div of divisions) {
       for (const dst of div.districts) {
         const data = districtMap[dst.id] || { reports: [], confirmations: 0 };
+        const hasReports = data.reports.length > 0;
         const scoreObj = computeJhamelaScore(data.reports, data.confirmations);
 
         formattedDistricts.push({
@@ -161,18 +166,18 @@ export async function GET(req: NextRequest) {
           confirmationCount: data.confirmations,
           jhamelaScore: scoreObj.score,
           hassleLevel: scoreObj.level,
-          mostCommonIssueBn: "অতিরিক্ত খরচ ও ভোগান্তি",
-          trendingIssueBn: "সার্ভার স্লো ও দীর্ঘ সময়",
-          changeVsLastPeriodPct: 8.2,
-          activeClustersCount: Math.min(4, Math.max(1, Math.floor(data.reports.length / 2))),
+          mostCommonIssueBn: hasReports ? "অতিরিক্ত খরচ ও ভোগান্তি" : null,
+          trendingIssueBn: null,
+          changeVsLastPeriodPct: null,
+          activeClustersCount: Math.min(4, Math.floor(data.reports.length / 2)),
         });
       }
     }
 
     return json({
       timePeriod: period,
-      totalNationalReports: Math.max(totalNationalReports, 14),
-      nationalJhamelaScore,
+      totalNationalReports,
+      nationalJhamelaScore: nationalScoreObj.score,
       divisions: formattedDivisions,
       districts: formattedDistricts,
     });

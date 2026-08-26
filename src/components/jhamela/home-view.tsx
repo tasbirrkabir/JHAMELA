@@ -4,11 +4,12 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
-import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info, MapPin, Sparkles, AlertTriangle } from "lucide-react";
-import type { SearchHitDTO, IssueClusterDTO } from "@/lib/types";
+import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info, MapPin, Sparkles, AlertTriangle, MessageSquare, Loader2 } from "lucide-react";
+import type { SearchHitDTO, IssueClusterDTO, ReportDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { SkeletonCard } from "@/components/jhamela/skeletons";
 import { ParallaxHero } from "@/components/jhamela/parallax-hero";
+import { ReportCard } from "@/components/jhamela/report-card";
 
 type TrendState = "surging" | "trending" | "popular" | "sparse";
 
@@ -28,22 +29,24 @@ export function HomeView() {
   const [results, setResults] = React.useState<SearchHitDTO[] | null>(null);
   const [trending, setTrending] = React.useState<TrendingService[]>([]);
   const [clusters, setClusters] = React.useState<IssueClusterDTO[]>([]);
+  const [recentReports, setRecentReports] = React.useState<ReportDTO[]>([]);
   const [trendingLoading, setTrendingLoading] = React.useState(true);
+  const [reportsLoading, setReportsLoading] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
   const [searched, setSearched] = React.useState(false);
   const debounceRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Fetch trending services (ranked by backend) on mount.
-  // The backend owns the ranking — frontend only renders the returned order.
-  // Fetch trending services and clusters on mount
+  // Fetch trending services, clusters, and recent reports on mount
   React.useEffect(() => {
     let cancelled = false;
     (async () => {
       setTrendingLoading(true);
+      setReportsLoading(true);
       try {
-        const [trendRes, clusterRes] = await Promise.all([
+        const [trendRes, clusterRes, repRes] = await Promise.all([
           fetch("/api/services/trending?limit=6", { cache: "no-store" }),
           fetch("/api/clusters", { cache: "no-store" }),
+          fetch("/api/reports?limit=10", { cache: "no-store" }),
         ]);
 
         if (trendRes.ok) {
@@ -54,13 +57,21 @@ export function HomeView() {
           const cData = await clusterRes.json();
           if (!cancelled) setClusters(cData.clusters ?? []);
         }
+        if (repRes.ok) {
+          const rData = await repRes.json();
+          if (!cancelled) setRecentReports(rData.reports ?? []);
+        }
       } catch {
         if (!cancelled) {
           setTrending([]);
           setClusters([]);
+          setRecentReports([]);
         }
       } finally {
-        if (!cancelled) setTrendingLoading(false);
+        if (!cancelled) {
+          setTrendingLoading(false);
+          setReportsLoading(false);
+        }
       }
     })();
     return () => { cancelled = true; };
@@ -352,6 +363,47 @@ export function HomeView() {
                     svc={svc}
                     onOpen={() => openService(svc.service.slug)}
                   />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Public Reports Feed — All Published Community Experiences */}
+        {!searched && (
+          <div className="mt-12 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[var(--border-strong)]/20 pb-3">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5 text-[var(--brand-accent)]" />
+                <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+                  {locale === "bn" ? "সর্বশেষ নাগরিক অভিজ্ঞতাসমূহ" : "Recent Community Experiences"}
+                </h2>
+              </div>
+              <span className="font-body-bn text-xs text-[var(--fg-muted)]">
+                সাধারণ মানুষের সরাসরি ও বেনামে জমা দেওয়া বাস্তব তথ্য
+              </span>
+            </div>
+
+            {reportsLoading ? (
+              <div className="flex justify-center p-8">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--brand-accent)]" />
+              </div>
+            ) : recentReports.length === 0 ? (
+              <div className="brutal-card p-6 bg-[var(--bg-surface)] text-center space-y-3">
+                <p className="font-body-bn text-sm text-[var(--fg-muted)]">
+                  এখনো কোনো অনুমোদিত রিপোর্ট নেই। প্রথম নাগরিক হিসেবে আপনার অভিজ্ঞতা জানান!
+                </p>
+                <button
+                  onClick={() => startReport(null)}
+                  className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold text-white"
+                >
+                  নিজের ঝামেলা জানান 🔒
+                </button>
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {recentReports.map((rep) => (
+                  <ReportCard key={rep.id} report={rep} />
                 ))}
               </div>
             )}

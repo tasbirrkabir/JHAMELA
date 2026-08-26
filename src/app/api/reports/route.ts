@@ -7,7 +7,7 @@ import { assessRisk, dedupHash, textSimilarity } from "@/lib/moderation";
 import {
   reportRateLimit, parseBotToken, verifyProofOfWork,
 } from "@/lib/anti-abuse";
-import { getClientIp, errorResponse, json } from "@/lib/server-utils";
+import { getClientIp, errorResponse, json, toReportDTO } from "@/lib/server-utils";
 import { sendTelegramReportNotification } from "@/lib/telegram";
 import { ensureSeedClusters, matchClusterForReport, recalculateCluster } from "@/lib/clustering";
 
@@ -283,5 +283,64 @@ export async function POST(req: NextRequest) {
     id: report.id,
     status: initialStatus,
     message: initialStatus === "needs_review" ? "received_for_review" : "received",
+  });
+}
+
+// GET /api/reports — returns public approved reports feed
+export async function GET(req: NextRequest) {
+  const url = new URL(req.url);
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") ?? 20)));
+  const serviceSlug = url.searchParams.get("serviceSlug");
+  const clusterSlug = url.searchParams.get("clusterSlug");
+  const problemType = url.searchParams.get("problemType");
+  const divisionId = url.searchParams.get("divisionId");
+
+  const whereClause: any = {
+    moderationStatus: "approved",
+  };
+
+  if (serviceSlug) {
+    whereClause.service = { slug: serviceSlug };
+  }
+  if (clusterSlug) {
+    whereClause.cluster = { slug: clusterSlug };
+  }
+  if (problemType) {
+    whereClause.problemType = problemType;
+  }
+  if (divisionId) {
+    whereClause.upazila = {
+      district: {
+        divisionId,
+      },
+    };
+  }
+
+  const [reports, totalCount] = await Promise.all([
+    db.report.findMany({
+      where: whereClause,
+      include: {
+        service: true,
+        location: true,
+        upazila: {
+          include: {
+            district: {
+              include: {
+                division: true,
+              },
+            },
+          },
+        },
+        cluster: true,
+      },
+      orderBy: { submittedAt: "desc" },
+      take: limit,
+    }),
+    db.report.count({ where: whereClause }),
+  ]);
+
+  return json({
+    reports: reports.map(toReportDTO),
+    totalCount,
   });
 }
