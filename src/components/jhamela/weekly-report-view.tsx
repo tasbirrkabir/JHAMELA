@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
@@ -282,13 +283,13 @@ export function WeeklyReportView() {
                   </p>
                 </div>
 
-                <button
-                  onClick={() => openCluster(data.fastestGrowingIssue!.clusterSlug)}
+                <Link
+                  href={`/issues/${data.fastestGrowingIssue.clusterSlug}`}
                   className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold font-body-bn text-white flex items-center gap-1.5 shrink-0"
                 >
                   <span>{locale === "bn" ? "বিস্তারিত দেখুন" : "View Details"}</span>
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </Link>
               </div>
             </div>
           ) : (

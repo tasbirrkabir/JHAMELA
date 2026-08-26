@@ -3,9 +3,9 @@ import { computeAggregate, sufficiencyFromCount, hassleLevel } from "@/lib/aggre
 import { JsonLd } from "@/components/jhamela/json-ld";
 import { getServiceSchemas } from "@/lib/structured-data";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import type { Metadata } from "next";
-
-const BASE_URL = "https://jhamela.local";
+import { ArrowLeft, Briefcase, Tag, Lock, ArrowRight, ShieldCheck, FileText, MapPin } from "lucide-react";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -13,39 +13,39 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     where: { slug },
     select: { id: true, slug: true, nameBn: true, nameEn: true, descriptionBn: true, descriptionEn: true, officialInfoUrl: true },
   });
-  if (!service) return { title: "Service not found" };
+  if (!service) return { title: "সেবা পাওয়া যায়নি | JHAMELA" };
 
   const reportCount = await db.report.count({
     where: { serviceId: service.id, moderationStatus: "approved" },
   });
   const sufficiency = sufficiencyFromCount(reportCount);
 
-  let desc = `${service.nameBn} নিয়ে কমিউনিটি-রিপোর্টেড অভিজ্ঞতা`;
+  let desc = `${service.nameBn} নিয়ে কমিউনিটি-রিপোর্টেড অভিজ্ঞতা ও ভোগান্তির চিত্র`;
   if (reportCount > 0) {
-    desc += ` — ${reportCount}টি অনুমোদিত রিপোর্ট (${sufficiency})`;
+    desc += ` — ${reportCount}টি অনুমোদিত রিপোর্ট`;
   } else {
     desc += ` — এখনও তথ্য জমেনি`;
   }
 
   return {
-    title: `${service.nameBn} — বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য`,
+    title: `${service.nameBn} — বাস্তব অভিজ্ঞতা, খরচ ও সময় | JHAMELA`,
     description: desc,
-    alternates: { canonical: `${BASE_URL}/services/${slug}` },
+    alternates: { canonical: `https://jhamela-gules.vercel.app/services/${slug}` },
     openGraph: {
       title: `${service.nameBn} — JHAMELA`,
       description: desc,
       type: "website",
       locale: "bn_BD",
-      url: `${BASE_URL}/services/${slug}`,
+      url: `https://jhamela-gules.vercel.app/services/${slug}`,
     },
     robots: {
-      index: reportCount > 0,
+      index: true,
       follow: true,
     },
   };
 }
 
-export default async function ServiceGEOPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const service = await db.service.findUnique({
     where: { slug },
@@ -57,10 +57,20 @@ export default async function ServiceGEOPage({ params }: { params: Promise<{ slu
   const reports = await db.report.findMany({
     where: { serviceId: service.id, moderationStatus: "approved" },
     select: {
+      id: true,
       totalCost: true, extraCost: true, timeTakenDays: true, visitCount: true,
       intermediaryStatus: true, intermediaryFee: true, hassleRating: true,
+      experienceText: true, evidenceAttached: true, submittedAt: true,
+      upazila: {
+        include: {
+          district: {
+            include: { division: true },
+          },
+        },
+      },
     },
-    take: 500,
+    orderBy: { submittedAt: "desc" },
+    take: 50,
   });
 
   const reportCount = reports.length;
@@ -68,32 +78,16 @@ export default async function ServiceGEOPage({ params }: { params: Promise<{ slu
   const agg = computeAggregate(reports);
   const hassle = hassleLevel(agg.medianHassleRating, reportCount);
 
-  // Fetch a few approved anonymized reports for display
-  const recentReports = await db.report.findMany({
-    where: { serviceId: service.id, moderationStatus: "approved" },
-    select: {
-      totalCost: true, timeTakenDays: true, visitCount: true,
-      intermediaryStatus: true, hassleRating: true,
-      experienceText: true, evidenceAttached: true, submittedAt: true,
-    },
-    orderBy: { submittedAt: "desc" },
-    take: 5,
-  });
-
-  const lastUpdated = reportCount > 0
-    ? reports.length > 0 ? new Date().toISOString() : null
-    : null;
-
   // Format sufficiency label
   const sufficiencyLabel = sufficiency === "meaningful" ? "যথেষ্ট তথ্য"
     : sufficiency === "emerging" ? "তথ্য জমছে"
-    : "তথ্য অপ্রতুল";
+    : "প্রাথমিক তথ্য (তথ্য অপ্রতুল)";
 
   const hassleLabel = hassle.sufficient
     ? (hassle.level === "low" ? "কম ঝামেলা" : hassle.level === "medium" ? "মাঝারি ঝামেলা" : "বেশি ঝামেলা")
     : "পর্যাপ্ত তথ্য নেই";
 
-  // Intermediary label
+  // Intermediary signal
   const determinate = reports.filter(r => r.intermediaryStatus !== "prefer_not_to_say");
   const usedIntermediary = reports.filter(r => r.intermediaryStatus === "yes" || r.intermediaryStatus === "assisted_by_known_person");
   const intermediaryPct = determinate.length > 0 ? Math.round((usedIntermediary.length / determinate.length) * 100) : null;
@@ -107,134 +101,175 @@ export default async function ServiceGEOPage({ params }: { params: Promise<{ slu
   const jsonLd = getServiceSchemas(service.slug, service.nameEn, reportCount, sufficiency);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] font-body-bn text-[var(--fg-primary)]">
+    <div className="mx-auto max-w-4xl px-4 py-8 space-y-6">
       <JsonLd data={jsonLd} />
 
-      <div className="mx-auto max-w-4xl px-4 py-8">
-        {/* Header */}
-        <div className="mb-2">
-          <a href="/" className="font-body-bn text-sm text-[var(--fg-muted)] hover:underline">← JHAMELA হোম</a>
+      {/* Navigation Breadcrumbs */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-body-bn text-[var(--fg-muted)]">
+        <div className="flex items-center gap-2">
+          <Link href="/services" className="inline-flex items-center gap-1.5 hover:underline text-[var(--brand-accent)] font-bold">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>সকল সেবা</span>
+          </Link>
+          <span>/</span>
+          {service.category && (
+            <Link href={`/categories/${service.category.slug}`} className="hover:underline font-bold">
+              {service.category.nameBn}
+            </Link>
+          )}
+        </div>
+        <span className="font-latin text-[11px]">Slug: {service.slug}</span>
+      </div>
+
+      {/* Hero Service Card */}
+      <div className="brutal-card p-6 md:p-8 bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] border-brutal shadow-hard space-y-3">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-white/40 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold font-body-bn">
+          <Briefcase className="h-3.5 w-3.5" />
+          <span>নাগরিক সেবা ইনটেলিজেন্স</span>
         </div>
 
-        <h1 className="font-display-bn text-3xl font-bold sm:text-4xl">
-          {service.nameBn} — বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য
+        <h1 className="font-display-bn text-3xl md:text-5xl font-black">
+          {service.nameBn}
         </h1>
+        <p className="font-latin text-sm text-white/70">
+          {service.nameEn}
+        </p>
 
         {service.descriptionBn && (
-          <p className="font-body-bn mt-2 text-sm text-[var(--fg-muted)]">{service.descriptionBn}</p>
-        )}
-
-        {/* Data confidence */}
-        <div className="mt-4 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-4">
-          <h2 className="font-display-bn text-lg font-bold">JHAMELA কমিউনিটি তথ্য</h2>
-          <p className="font-body-bn mt-1 text-sm text-[var(--fg-muted)]">
-            এই তথ্য {bnDigits(reportCount)}টি অনুমোদিত কমিউনিটি রিপোর্টের ওপর ভিত্তি করে। ডেটা কনফিডেন্স: {sufficiencyLabel}।
+          <p className="font-body-bn text-sm md:text-base text-white/90 pt-1 leading-relaxed max-w-2xl">
+            {service.descriptionBn}
           </p>
+        )}
+      </div>
 
-          {/* Metrics — only show if data exists */}
-          {reportCount > 0 ? (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Metric label="গড় খরচ" value={formatCost(agg.medianTotalCost)} />
-              <Metric label="গড় সময়" value={formatDays(agg.medianTimeDays)} />
-              <Metric label="গড় ভিজিট" value={formatVisits(agg.medianVisitCount)} />
-              <Metric label="ঝামেলার মাত্রা" value={hassleLabel} />
-            </div>
-          ) : (
-            <p className="font-body-bn mt-3 text-sm text-[var(--state-warning)]">
-              এই সেবার জন্য এখনও কোনো অভিজ্ঞতা জমেনি। প্রথম অভিজ্ঞতা জানান।
-            </p>
-          )}
-
-          {/* Intermediary signal */}
-          {intermediaryPct != null && reportCount >= 3 && (
-            <p className="font-body-bn mt-3 text-sm">
-              <strong>মধ্যস্থতাকারী নির্ভরতা:</strong> {bnDigits(intermediaryPct)}% অভিজ্ঞতায় মধ্যস্থতাকারী ব্যবহারের কথা উল্লেখ করা হয়েছে।
-            </p>
-          )}
-
-          {lastUpdated && (
-            <p className="font-body-bn mt-2 text-xs text-[var(--fg-muted)]">
-              সর্বশেষ হালনাগাদ: {new Date(lastUpdated).toLocaleDateString("bn-BD")}
-            </p>
-          )}
+      {/* Intelligence & Aggregates */}
+      <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-strong)]/30 pb-3">
+          <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
+            কমিউনিটি এগ্রিগেট ও বাস্তব চিত্র
+          </h2>
+          <span className="font-body-bn text-xs px-2.5 py-1 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded font-semibold text-[var(--fg-muted)]">
+            {reportCount > 0 ? `মোট ${bnDigits(reportCount)}টি রিপোর্ট` : "তথ্য অপ্রতুল"}
+          </span>
         </div>
 
-        {/* Recent experiences — only if data exists */}
-        {recentReports.length > 0 && (
-          <div className="mt-6">
-            <h2 className="font-display-bn text-xl font-bold">মানুষের অভিজ্ঞতা</h2>
-            <p className="font-body-bn mt-1 text-xs text-[var(--fg-muted)]">
-              নিচের অভিজ্ঞতাগুলো বেনামি এবং সম্প্রদায়ের দ্বারা জমানো। একটি অভিজ্ঞতা একটি তথ্যবিন্দু, চূড়ান্ত সিদ্ধান্ত নয়।
+        {reportCount > 0 ? (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <MetricCard label="গড় খরচ" value={formatCost(agg.medianTotalCost)} />
+            <MetricCard label="গড় সময়" value={formatDays(agg.medianTimeDays)} />
+            <MetricCard label="গড় ভিজিট" value={formatVisits(agg.medianVisitCount)} />
+            <MetricCard label="ঝামেলার মাত্রা" value={hassleLabel} />
+          </div>
+        ) : (
+          <div className="p-4 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-center space-y-1">
+            <p className="font-body-bn text-sm text-[var(--fg-muted)]">
+              এই সেবার জন্য এখনও পর্যাপ্ত রিপোর্ট জমা পড়েনি।
             </p>
-            <div className="mt-3 space-y-3">
-              {recentReports.map((r, i) => (
-                <div key={i} className="border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-3">
-                  <div className="flex flex-wrap gap-3 text-xs">
-                    <span>খরচ: {formatCost(r.totalCost)}</span>
-                    <span>সময়: {formatDays(r.timeTakenDays)}</span>
-                    <span>ভিজিট: {formatVisits(r.visitCount)}</span>
-                    <span>ঝামেলা: {bnDigits(r.hassleRating)}/৫</span>
+            <p className="font-body-bn text-xs text-[var(--brand-accent)] font-bold">
+              আপনার অভিজ্ঞতা যোগ করে প্রথম রিপোর্টটি জানান।
+            </p>
+          </div>
+        )}
+
+        {intermediaryPct != null && (
+          <div className="p-3 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex items-center justify-between">
+            <span>দালাল ও মধ্যস্থতাকারী নির্ভরতা</span>
+            <span className="font-latin font-bold text-[var(--brand-accent)]">{bnDigits(intermediaryPct)}%</span>
+          </div>
+        )}
+      </div>
+
+      {/* Recent Experiences for this Service */}
+      {reports.length > 0 && (
+        <div className="space-y-3">
+          <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+            নাগরিকদের অভিজ্ঞতা ({bnDigits(reports.length)}টি)
+          </h2>
+          <div className="space-y-3">
+            {reports.map((r) => {
+              const locationLabel = r.upazila?.district
+                ? `${r.upazila.district.division?.nameBn || ""} → ${r.upazila.district.nameBn} → ${r.upazila.nameBn}`
+                : "বাংলাদেশ";
+              return (
+                <div key={r.id} className="brutal-card-sm p-4 bg-[var(--bg-surface)] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-body-bn text-[var(--fg-muted)]">
+                    <span className="inline-flex items-center gap-1 font-bold text-[var(--fg-primary)]">
+                      <MapPin className="h-3 w-3 text-[var(--state-success)]" />
+                      {locationLabel}
+                    </span>
+                    <span className="font-latin">{new Date(r.submittedAt).toLocaleDateString("bn-BD")}</span>
                   </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-body-bn bg-[var(--bg-canvas)] p-2.5 border border-[var(--border-strong)] rounded">
+                    <div>খরচ: <span className="font-latin font-bold">{formatCost(r.totalCost)}</span></div>
+                    <div>সময়: <span className="font-latin font-bold">{formatDays(r.timeTakenDays)}</span></div>
+                    <div>ভিজিট: <span className="font-latin font-bold">{formatVisits(r.visitCount)}</span></div>
+                    <div>ঝামেলা: <span className="font-latin font-bold">{bnDigits(r.hassleRating)}/৫</span></div>
+                  </div>
+
                   {r.experienceText && (
-                    <p className="font-body-bn mt-2 border-l-2 border-[var(--brand-accent)] bg-[var(--bg-muted-surface)]/50 p-2 text-sm">
+                    <p className="font-body-bn text-xs sm:text-sm border-l-2 border-[var(--brand-accent)] bg-[var(--bg-muted-surface)]/50 p-2.5">
                       {r.experienceText}
                     </p>
                   )}
-                  {r.evidenceAttached && (
-                    <span className="font-body-bn mt-1 inline-block text-xs text-[var(--state-success)]">প্রমাণ যুক্ত</span>
-                  )}
+
+                  <div className="flex justify-end pt-1">
+                    <Link href={`/reports/${r.id}`} className="font-body-bn text-xs font-bold text-[var(--brand-accent)] hover:underline">
+                      রিপোর্ট বিস্তারিত →
+                    </Link>
+                  </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
-
-        {/* Official information */}
-        {service.officialInfoUrl && (
-          <div className="mt-6 border-2 border-[var(--brand-primary)] bg-[var(--brand-primary)]/5 p-4">
-            <h2 className="font-display-bn text-lg font-bold">সরকারি তথ্য</h2>
-            <p className="font-body-bn mt-1 text-xs text-[var(--fg-muted)]">
-              নিচের লিংকটি JHAMELA-এর যাচাইকৃত অফিসিয়াল উৎস তালিকা থেকে যুক্ত। সরকারি নিয়ম, ফি ও প্রক্রিয়ার জন্য সংশ্লিষ্ট কর্তৃপক্ষের তথ্য যাচাই করুন।
-            </p>
-            <a
-              href={service.officialInfoUrl}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="font-body-bn mt-2 inline-block text-sm font-bold text-[var(--brand-primary)] underline"
-            >
-              অফিসিয়াল সরকারি ওয়েবসাইট ↗
-            </a>
-          </div>
-        )}
-
-        {/* Important note */}
-        <div className="mt-6 border-l-4 border-[var(--state-warning)] bg-[var(--state-warning)]/5 p-4">
-          <p className="font-body-bn text-sm">
-            JHAMELA-এর তথ্য কমিউনিটির অভিজ্ঞতার ওপর ভিত্তি করে। সরকারি নিয়ম, ফি ও প্রক্রিয়ার জন্য সংশ্লিষ্ট সরকারি কর্তৃপক্ষের তথ্য যাচাই করুন।
-            <a href="/?view=about" className="ml-2 text-[var(--brand-accent)] underline">পদ্ধতিগত তথ্য</a>
-          </p>
         </div>
+      )}
 
-        {/* Anonymous experience CTA */}
-        <div className="mt-6 border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-4">
-          <h2 className="font-display-bn text-lg font-bold">নিজের অভিজ্ঞতা জানান</h2>
-          <p className="font-body-bn mt-1 text-sm text-[var(--fg-muted)]">
-            আপনার পরিচয় নয়, আপনার অভিজ্ঞতা গুরুত্বপূর্ণ। বেনামেলে অভিজ্ঞতা শেয়ার করতে পারেন।
+      {/* Official Government Info */}
+      {service.officialInfoUrl && (
+        <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal space-y-2">
+          <h3 className="font-display-bn text-base font-bold">অফিসিয়াল সরকারি তথ্য ও নিয়ম</h3>
+          <p className="font-body-bn text-xs text-[var(--fg-muted)]">
+            সরকারি নিয়ম, প্রক্রিয়া ও অফিসিয়াল ফি জানতে সংশ্লিষ্ট কর্তৃপক্ষের ওয়েবসাইট ভিজিট করুন।
           </p>
-          <a href="/" className="font-body-bn mt-2 inline-block text-sm font-bold text-[var(--brand-accent)] underline">
-            নিজের ঝামেলা জানান →
+          <a
+            href={service.officialInfoUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="font-body-bn text-xs font-bold text-[var(--brand-primary)] underline inline-flex items-center gap-1"
+          >
+            অফিসিয়াল সরকারি পোর্টাল ↗
           </a>
         </div>
+      )}
+
+      {/* Share CTA */}
+      <div className="brutal-card p-6 bg-[var(--bg-muted-surface)] border-brutal shadow-hard flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="space-y-1 text-center sm:text-left">
+          <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)]">
+            {service.nameBn} নিয়ে আপনার অভিজ্ঞতা জানান
+          </h3>
+          <p className="font-body-bn text-xs text-[var(--fg-muted)]">
+            আপনার অভিজ্ঞতা অন্য নাগরিককে হয়রানি ও অতিরিক্ত খরচ থেকে বাঁচাবে।
+          </p>
+        </div>
+        <Link
+          href={`/share?service=${service.slug}`}
+          className="brutal-btn bg-[var(--brand-accent)] px-5 py-2.5 text-xs font-bold font-body-bn text-white shadow-hard-sm shrink-0 flex items-center gap-1.5"
+        >
+          <Lock className="h-4 w-4" />
+          <span>অভিজ্ঞতা যোগ করুন</span>
+        </Link>
       </div>
     </div>
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border-2 border-[var(--border-strong)] bg-[var(--bg-canvas)] p-3">
-      <div className="font-body-bn text-xs font-semibold uppercase text-[var(--fg-muted)]">{label}</div>
-      <div className="font-latin mt-1 text-lg font-bold">{value}</div>
+    <div className="p-3 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded">
+      <span className="font-body-bn text-xs text-[var(--fg-muted)] block">{label}</span>
+      <span className="font-latin text-base font-bold text-[var(--fg-primary)] mt-0.5 block">{value}</span>
     </div>
   );
 }

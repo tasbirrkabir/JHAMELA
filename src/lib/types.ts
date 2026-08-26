@@ -46,11 +46,12 @@ export interface LocationDTO {
 
 export interface ReportDTO {
   id: string;
-  serviceId: string;
-  serviceSlug: string;
+  serviceId?: string | null;
+  serviceSlug?: string | null;
   serviceNameBn: string;
   serviceNameEn: string;
-  locationId: string;
+  categorySlug?: string | null;
+  locationId?: string | null;
   locationLabelBn: string;
   locationLabelEn: string;
   problemType?: ProblemType | string | null;
@@ -63,10 +64,11 @@ export interface ReportDTO {
   extraCost: number | null;
   timeTakenDays: number | null;
   visitCount: number | null;
-  intermediaryStatus: IntermediaryStatus;
+  intermediaryStatus: IntermediaryStatus | string;
   intermediaryFee: number | null;
   hassleRating: number;
   experienceText: string | null;
+  userLink?: string | null;
   evidenceAttached: boolean;
   sameExperienceCount: number;
   reactions?: {

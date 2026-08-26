@@ -39,6 +39,7 @@ export function errorResponse(
 // DTO mapping (Prisma -> safe public DTO). Never leak internal fields.
 // ---------------------------------------------------------------------------
 import type { Report, Service, Location, AggregateSnapshot, Category } from "@prisma/client";
+import type { ReportDTO } from "@/lib/types";
 
 export function toServiceDTO(s: Service & { category?: Category | null }): {
   id: string; slug: string; nameBn: string; nameEn: string;
@@ -79,7 +80,7 @@ export function toLocationDTO(l: Location): {
 
 export function toReportDTO(
   r: Report & {
-    service?: Service | null;
+    service?: (Service & { category?: Category | null }) | null;
     location?: Location | null;
     upazila?: {
       nameBn: string;
@@ -91,15 +92,7 @@ export function toReportDTO(
       };
     } | null;
   }
-): {
-  id: string; serviceId: string | null; serviceSlug: string; serviceNameBn: string; serviceNameEn: string;
-  locationId: string | null; locationLabelBn: string; locationLabelEn: string;
-  totalCost: number | null; extraCost: number | null; timeTakenDays: number | null;
-  visitCount: number | null; intermediaryStatus: string; intermediaryFee: number | null;
-  hassleRating: number; experienceText: string | null; userLink: string | null; evidenceAttached: boolean;
-  sameExperienceCount: number; problemType: string | null; clusterId: string | null;
-  submittedAt: string;
-} {
+): ReportDTO {
   const serviceNameBn = r.service?.nameBn ?? r.serviceText ?? "অন্যান্য সেবা";
   const serviceNameEn = r.service?.nameEn ?? r.serviceText ?? "Other Service";
   const serviceSlug = r.service?.slug ?? "other";
@@ -143,6 +136,7 @@ export function toReportDTO(
     serviceSlug,
     serviceNameBn,
     serviceNameEn,
+    categorySlug: r.service?.category?.slug ?? null,
     locationId: r.locationId,
     locationLabelBn,
     locationLabelEn,

@@ -1,13 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
-import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
 import { ExternalLink, Heart } from "lucide-react";
 
 export function Footer() {
   const { t, locale } = useLocale();
-  const { openAbout, openPrivacy, openTerms, openGuidelines, openModerationPolicy, openMap, openWeekly } = useApp();
 
   return (
     <footer className="mt-auto border-t-[3px] border-brutal bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]">
@@ -87,7 +86,6 @@ export function Footer() {
             <p className="font-body-bn text-xs text-[var(--brand-primary-foreground)]/65">
               {locale === "bn" ? "বাংলাদেশের জন্য তৈরি একটি স্বাধীন প্ল্যাটফর্ম।" : "An independent platform built for Bangladesh."}
             </p>
-            {/* Crowd accent: 3 small figures echoing the brand mark */}
             <div className="flex gap-1.5 pt-1" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
                 <span key={i} className="inline-block h-2 w-2 rounded-full bg-[var(--brand-accent)]" style={{ opacity: 1 - i * 0.15 }} />
@@ -102,48 +100,68 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 font-body-bn text-sm">
               <li>
-                <FooterLink onClick={() => openMap()}>
+                <Link href="/map" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
                   {t("nav.map")}
-                </FooterLink>
+                </Link>
               </li>
               <li>
-                <FooterLink onClick={openWeekly}>
+                <Link href="/weekly-report" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
                   {t("nav.weekly")}
-                </FooterLink>
+                </Link>
               </li>
               <li>
-                <FooterLink onClick={openAbout}>
+                <Link href="/reports" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {locale === "bn" ? "সকল রিপোর্ট" : "All Reports"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/services" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {locale === "bn" ? "সেবা তালিকা" : "Services Directory"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/categories" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {locale === "bn" ? "ক্যাটাগরি" : "Categories"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/locations" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {locale === "bn" ? "এলাকা ও জেলা" : "Locations"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
                   {t("footer.about")}
-                </FooterLink>
-              </li>
-              <li>
-                <FooterLink onClick={openPrivacy}>
-                  {t("footer.privacy")}
-                </FooterLink>
-              </li>
-              <li>
-                <FooterLink onClick={openTerms}>
-                  {t("footer.terms")}
-                </FooterLink>
+                </Link>
               </li>
             </ul>
           </nav>
 
-          {/* Important group */}
+          {/* Important / Legal group */}
           <nav aria-label={locale === "bn" ? "গুরুত্বপূর্ণ" : "Important"}>
             <h3 className="font-body-bn mb-3 text-xs font-bold uppercase tracking-wider text-[var(--brand-primary-foreground)]/70">
-              {locale === "bn" ? "গুরুত্বপূর্ণ" : "Important"}
+              {locale === "bn" ? "গুরুত্বপূর্ণ ও নীতি" : "Important & Policies"}
             </h3>
             <ul className="space-y-2 font-body-bn text-sm">
               <li>
-                <FooterLink onClick={openGuidelines}>
-                  {t("footer.guidelines")}
-                </FooterLink>
+                <Link href="/privacy" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {t("footer.privacy")}
+                </Link>
               </li>
               <li>
-                <FooterLink onClick={openModerationPolicy}>
+                <Link href="/terms" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {t("footer.terms")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/guidelines" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
+                  {t("footer.guidelines")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/moderation-policy" className="font-body-bn text-[var(--brand-primary-foreground)]/85 hover:underline">
                   {t("footer.moderation")}
-                </FooterLink>
+                </Link>
               </li>
             </ul>
             <p className="font-body-bn mt-4 text-xs leading-relaxed text-[var(--brand-primary-foreground)]/70">
@@ -152,7 +170,7 @@ export function Footer() {
           </nav>
         </div>
 
-        {/* Bottom bar — copyright only */}
+        {/* Bottom bar */}
         <div className="mt-8 border-t-2 border-[var(--brand-primary-foreground)]/20 pt-4">
           <p className="font-body-bn text-center text-xs text-[var(--brand-primary-foreground)]/60 sm:text-left">
             {t("footer.copyright", { year: new Date().getFullYear() })}
@@ -160,16 +178,5 @@ export function Footer() {
         </div>
       </div>
     </footer>
-  );
-}
-
-function FooterLink({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="font-body-bn text-left text-[var(--brand-primary-foreground)]/85 transition-colors hover:text-[var(--brand-primary-foreground)] hover:underline focus-visible:text-[var(--brand-primary-foreground)] focus-visible:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--brand-primary)] rounded"
-    >
-      {children}
-    </button>
   );
 }

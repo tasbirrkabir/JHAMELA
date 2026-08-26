@@ -7,9 +7,10 @@ import { SmoothScrollProvider } from "@/components/jhamela/smooth-scroll-provide
 import { JsonLd } from "@/components/jhamela/json-ld";
 import { getHomepageJsonLd } from "@/lib/geo-metadata";
 import { Toaster } from "@/components/ui/toaster";
+import { Header } from "@/components/jhamela/header";
+import { Footer } from "@/components/jhamela/footer";
+import { SupportPopup } from "@/components/jhamela/support-popup";
 
-// Local font files per DESIGN_SYSTEM.md (Atma, Hind Siliguri, Bricolage Grotesque).
-// Loaded via next/font/local to avoid build-time network dependency.
 const atma = localFont({
   src: [
     { path: "./fonts/atma/Atma-Regular.ttf", weight: "400", style: "normal" },
@@ -43,7 +44,7 @@ const bricolage = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jhamela.local"),
+  metadataBase: new URL("https://jhamela-gules.vercel.app"),
   title: {
     default: "ঝামেলা — ঝামেলা জেনে নিন। | JHAMELA",
     template: "%s | ঝামেলা JHAMELA",
@@ -57,9 +58,11 @@ export const metadata: Metadata = {
     "passport",
     "NID",
     "birth certificate",
+    "driving licence",
     "পাসপোর্ট",
     "জাতীয় পরিচয়পত্র",
     "জন্ম নিবন্ধন",
+    "ড্রাইভিং লাইসেন্স",
     "public service",
     "anonymous",
     "dalal",
@@ -104,7 +107,6 @@ export default function RootLayout({
   return (
     <html lang="bn" suppressHydrationWarning>
       <head>
-        {/* GEO: JSON-LD structured data for AI systems and search engines */}
         <JsonLd data={getHomepageJsonLd()} />
       </head>
       <body
@@ -113,8 +115,13 @@ export default function RootLayout({
         <ThemeProvider>
           <LocaleProvider>
             <SmoothScrollProvider>
-              <div className="flex min-h-screen flex-col">
-                {children}
+              <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--fg-primary)]">
+                <Header />
+                <main className="flex flex-1 flex-col">
+                  {children}
+                </main>
+                <Footer />
+                <SupportPopup />
               </div>
               <Toaster />
             </SmoothScrollProvider>

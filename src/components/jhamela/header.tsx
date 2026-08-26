@@ -1,22 +1,21 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
-import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
 import { Menu, X } from "lucide-react";
 
 export function Header() {
   const { locale, toggleLocale, t } = useLocale();
-  const { goHome, startReport, openAbout, openMap, openWeekly } = useApp();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b-[3px] border-brutal bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         {/* Brand */}
-        <button
-          onClick={goHome}
+        <Link
+          href="/"
           className="flex items-center gap-2 transition-transform hover:-translate-y-0.5"
           aria-label={`${BRAND.nameBn} — ${BRAND.nameEn}`}
         >
@@ -24,27 +23,59 @@ export function Header() {
           <span className="font-display-bn text-2xl leading-none text-[var(--brand-primary)] sm:text-3xl">
             {BRAND.nameBn}
           </span>
-        </button>
+        </Link>
 
         {/* Desktop nav — PUBLIC ONLY */}
         <nav className="hidden items-center gap-1.5 md:flex" aria-label="Primary">
-          <NavButton onClick={goHome}>{t("nav.home")}</NavButton>
-          <NavButton onClick={() => openMap()}>{t("nav.map")}</NavButton>
-          <NavButton onClick={openWeekly}>{t("nav.weekly")}</NavButton>
-          <NavButton onClick={openAbout}>{t("nav.about")}</NavButton>
+          <Link
+            href="/"
+            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+          >
+            {t("nav.home")}
+          </Link>
+          <Link
+            href="/map"
+            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+          >
+            {t("nav.map")}
+          </Link>
+          <Link
+            href="/weekly-report"
+            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+          >
+            {t("nav.weekly")}
+          </Link>
+          <Link
+            href="/reports"
+            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+          >
+            {locale === "bn" ? "অভিজ্ঞতা" : "Reports"}
+          </Link>
+          <Link
+            href="/services"
+            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+          >
+            {locale === "bn" ? "সেবা সমূহ" : "Services"}
+          </Link>
+          <Link
+            href="/about"
+            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+          >
+            {t("nav.about")}
+          </Link>
           <button
             onClick={toggleLocale}
-            className="brutal-btn bg-[var(--bg-surface)] px-3 py-1.5 font-latin text-sm text-[var(--fg-primary)]"
+            className="brutal-btn bg-[var(--bg-surface)] px-3 py-1.5 font-latin text-sm text-[var(--fg-primary)] ml-1"
             aria-label={locale === "bn" ? "Switch to English" : "বাংলায় পরিবর্তন করুন"}
           >
             <span className="font-latin">{locale === "bn" ? "EN" : "বাংলা"}</span>
           </button>
-          <button
-            onClick={() => startReport(null)}
-            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white shadow-hard-sm"
+          <Link
+            href="/share"
+            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white shadow-hard-sm ml-1"
           >
             {t("nav.report")}
-          </button>
+          </Link>
         </nav>
 
         {/* Mobile toggle */}
@@ -58,69 +89,70 @@ export function Header() {
         </button>
       </div>
 
-      {/* Mobile menu — PUBLIC ONLY */}
+      {/* Mobile menu */}
       {mobileOpen && (
         <div className="border-t-[3px] border-brutal bg-[var(--bg-surface)] md:hidden">
-          <div className="flex flex-col gap-2 p-4">
-            <MobileNavButton onClick={() => { goHome(); setMobileOpen(false); }}>
+          <div className="flex flex-col gap-1 p-4">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+            >
               {t("nav.home")}
-            </MobileNavButton>
-            <MobileNavButton onClick={() => { openMap(); setMobileOpen(false); }}>
+            </Link>
+            <Link
+              href="/map"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+            >
               {t("nav.map")}
-            </MobileNavButton>
-            <MobileNavButton onClick={() => { openWeekly(); setMobileOpen(false); }}>
+            </Link>
+            <Link
+              href="/weekly-report"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+            >
               {t("nav.weekly")}
-            </MobileNavButton>
-            <MobileNavButton onClick={() => { openAbout(); setMobileOpen(false); }}>
+            </Link>
+            <Link
+              href="/reports"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+            >
+              {locale === "bn" ? "সকল অভিজ্ঞতা" : "All Reports"}
+            </Link>
+            <Link
+              href="/services"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+            >
+              {locale === "bn" ? "সেবা সমূহ" : "Services"}
+            </Link>
+            <Link
+              href="/about"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+            >
               {t("nav.about")}
-            </MobileNavButton>
-            <div className="flex gap-2">
+            </Link>
+            <div className="flex gap-2 pt-2">
               <button
                 onClick={toggleLocale}
                 className="brutal-btn flex-1 bg-[var(--bg-canvas)] px-3 py-2 text-sm font-latin"
               >
                 {locale === "bn" ? "English" : "বাংলা"}
               </button>
-              <button
-                onClick={() => { startReport(null); setMobileOpen(false); }}
-                className="brutal-btn flex-1 bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white"
+              <Link
+                href="/share"
+                onClick={() => setMobileOpen(false)}
+                className="brutal-btn flex-1 bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white text-center"
               >
                 {t("nav.report")}
-              </button>
+              </Link>
             </div>
           </div>
         </div>
       )}
     </header>
-  );
-}
-
-function NavButton({
-  children,
-  onClick,
-  className = "",
-}: {
-  children: React.ReactNode;
-  onClick: () => void;
-  className?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)] focus-visible:bg-[var(--bg-muted-surface)] ${className}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function MobileNavButton({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      className="font-body-bn border-b-2 border-[var(--border-strong)]/20 px-2 py-3 text-left text-base font-semibold"
-    >
-      {children}
-    </button>
   );
 }

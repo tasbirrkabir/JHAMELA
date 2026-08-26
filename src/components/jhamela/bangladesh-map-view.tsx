@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
@@ -279,29 +280,42 @@ export function BangladeshMapView() {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
-                    {matchingDistricts.map((dst) => (
-                      <div
-                        key={dst.id}
-                        className="flex items-center justify-between p-2 bg-[var(--bg-muted-surface)] border border-[var(--border-strong)] rounded text-xs font-body-bn"
-                      >
-                        <span className="font-bold">{dst.nameBn}</span>
-                        <span className="font-latin text-[11px] text-[var(--fg-muted)]">
-                          {toBnDigits(dst.reportCount)}
-                        </span>
-                      </div>
-                    ))}
+                    {matchingDistricts.map((dst) => {
+                      const shortDstSlug = dst.slug.startsWith(`${selectedDivision.slug}-`)
+                        ? dst.slug.replace(`${selectedDivision.slug}-`, "")
+                        : dst.slug;
+                      return (
+                        <Link
+                          key={dst.id}
+                          href={`/locations/${selectedDivision.slug}/${shortDstSlug}`}
+                          className="flex items-center justify-between p-2 bg-[var(--bg-muted-surface)] hover:bg-[var(--bg-surface)] hover:border-[var(--brand-accent)] border border-[var(--border-strong)] rounded text-xs font-body-bn transition-colors"
+                        >
+                          <span className="font-bold">{dst.nameBn}</span>
+                          <span className="font-latin text-[11px] text-[var(--fg-muted)]">
+                            {toBnDigits(dst.reportCount)}টি
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
 
                 {/* CTA */}
-                <div className="pt-2 border-t-2 border-[var(--border-strong)]/20">
-                  <button
-                    onClick={() => startReport(null)}
-                    className="w-full brutal-btn bg-[var(--brand-primary)] px-4 py-2.5 text-xs font-bold font-body-bn text-white flex items-center justify-center gap-2 shadow-hard-sm"
+                <div className="pt-2 border-t-2 border-[var(--border-strong)]/20 flex flex-col sm:flex-row gap-2">
+                  <Link
+                    href={`/locations/${selectedDivision.slug}`}
+                    className="flex-1 brutal-btn bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-bold font-body-bn text-[var(--fg-primary)] flex items-center justify-center gap-2"
                   >
-                    <span>{selectedDivision.nameBn} বিভাগে নতুন কোনো ঝামেলা রিপোর্ট করুন</span>
+                    <span>{selectedDivision.nameBn} বিভাগীয় পেজ</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </Link>
+                  <Link
+                    href="/share"
+                    className="flex-1 brutal-btn bg-[var(--brand-accent)] px-4 py-2.5 text-xs font-bold font-body-bn text-white flex items-center justify-center gap-2 shadow-hard-sm"
+                  >
+                    <span>রিপোর্ট করুন</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
               </div>
             ) : null}
