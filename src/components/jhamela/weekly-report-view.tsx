@@ -6,12 +6,12 @@ import { useApp } from "@/lib/app-store";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { WeeklyReportDTO } from "@/lib/types";
-import { Flame, Trophy, MapPin, Share2, Copy, Check, TrendingUp, Sparkles, AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
+import { Flame, Share2, Copy, Check, Sparkles, ArrowRight, Loader2, PlusCircle } from "lucide-react";
 import { toast } from "sonner";
 
 export function WeeklyReportView() {
   const { t, locale } = useLocale();
-  const { openCluster, openMap, startReport } = useApp();
+  const { openCluster, startReport } = useApp();
 
   const [data, setData] = React.useState<WeeklyReportDTO | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -60,7 +60,9 @@ export function WeeklyReportView() {
 
   const handleShareWhatsApp = () => {
     trackGrowthEvent("share_clicked", { format: "whatsapp", type: "weekly" });
-    const text = encodeURIComponent(`🇧🇩 এই সপ্তাহের বাংলাদেশ ঝামেলা রিপোর্ট:\n\n🥇 শীর্ষ সমস্যা: ${data?.mostReportedProblem.titleBn}\n📍 শীর্ষ জেলা: ${data?.mostReportedDistrict.nameBn}\n\nবিস্তারিত দেখুন JHAMELA-তে: ${window.location.href}`);
+    const problemText = data?.mostReportedProblem?.titleBn || "বিভিন্ন নাগরিক সমস্যা";
+    const districtText = data?.mostReportedDistrict?.nameBn ? `${data.mostReportedDistrict.nameBn} জেলা` : "সারা বাংলাদেশ";
+    const text = encodeURIComponent(`🇧🇩 এই সপ্তাহের বাংলাদেশ ঝামেলা রিপোর্ট:\n\n🥇 শীর্ষ সমস্যা: ${problemText}\n📍 শীর্ষ জেলা: ${districtText}\n\nবিস্তারিত দেখুন JHAMELA-তে: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
 
@@ -91,9 +93,9 @@ export function WeeklyReportView() {
         </p>
 
         {/* Highlight Stats Row */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-white/20 text-left">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-6 pt-6 border-t border-white/20 text-left">
           <div className="p-3 bg-white/10 border border-white/20 rounded">
-            <span className="font-body-bn text-xs text-white/70 block">নতুন রিপোর্ট</span>
+            <span className="font-body-bn text-xs text-white/70 block">এই সপ্তাহে নতুন রিপোর্ট</span>
             <span className="font-latin text-2xl font-black text-white">
               +{toBnDigits(data.totalNewReports)}
             </span>
@@ -110,98 +112,130 @@ export function WeeklyReportView() {
               {toBnDigits(data.activeDistrictsCount)}টি
             </span>
           </div>
-          <div className="p-3 bg-white/10 border border-white/20 rounded">
-            <span className="font-body-bn text-xs text-white/70 block">জাতীয় ঝামেলা স্কোর</span>
-            <span className="font-latin text-2xl font-black text-white">৭.২ / ১০</span>
-          </div>
         </div>
       </div>
 
-      {/* Podium Rankings Grid */}
-      <div className="grid md:grid-cols-3 gap-5">
-        {/* 1. Most Reported Problem */}
-        <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🥇</span>
-            <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-accent)]">
-              {t("weekly.mostReportedProblem")}
-            </span>
+      {!data.hasEnoughData ? (
+        /* Honest Empty State for Weekly Digest */
+        <div className="brutal-card p-8 bg-[var(--bg-surface)] border-brutal shadow-hard text-center space-y-4">
+          <div className="inline-flex p-3 rounded-full bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)]">
+            <Sparkles className="h-6 w-6 text-[var(--brand-accent)]" />
           </div>
-          <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
-            {data.mostReportedProblem.titleBn}
-          </h2>
-          <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
-            <span>মোট অভিযোগ</span>
-            <span className="font-latin font-black text-sm text-[var(--brand-accent)]">
-              {toBnDigits(data.mostReportedProblem.count)}টি
-            </span>
-          </div>
-        </div>
-
-        {/* 2. Top Category */}
-        <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🥈</span>
-            <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-primary)]">
-              {t("weekly.mostReportedCategory")}
-            </span>
-          </div>
-          <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
-            {data.mostReportedCategory.nameBn}
-          </h2>
-          <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
-            <span>বিভাগীয় রিপোর্ট</span>
-            <span className="font-latin font-black text-sm text-[var(--brand-primary)]">
-              {toBnDigits(data.mostReportedCategory.count)}টি
-            </span>
-          </div>
-        </div>
-
-        {/* 3. Top District */}
-        <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">📍</span>
-            <span className="font-body-bn text-xs font-bold uppercase text-[var(--fg-muted)]">
-              {t("weekly.mostReportedDistrict")}
-            </span>
-          </div>
-          <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
-            {data.mostReportedDistrict.nameBn} জেলা
-          </h2>
-          <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
-            <span>ঝামেলা স্কোর</span>
-            <span className="font-latin font-black text-sm text-[var(--state-danger)]">
-              {toBnDigits(data.mostReportedDistrict.jhamelaScore)} / ১০
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Fastest Growing Issue Spotlight */}
-      <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold font-body-bn text-[var(--state-danger)]">
-              <Flame className="h-4 w-4" />
-              <span>{t("weekly.fastestGrowing")}</span>
-            </div>
-            <h3 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
-              {data.fastestGrowingIssue.titleBn}
-            </h3>
-            <p className="font-body-bn text-xs text-[var(--fg-muted)]">
-              ক্যাটাগরি: {data.fastestGrowingIssue.categoryBn} • এই সপ্তাহে যুক্ত হয়েছেন {toBnDigits(data.fastestGrowingIssue.growthThisWeek)} জন ভুক্তভোগী
+          <div className="max-w-md mx-auto space-y-2">
+            <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+              এই সপ্তাহের ডেটা সংকলনের কাজ চলছে
+            </h2>
+            <p className="font-body-bn text-xs sm:text-sm text-[var(--fg-muted)]">
+              সাপ্তাহিক র‍্যাংকিং ও ইনটেলিজেন্স শুধুমাত্র নাগরিকদের সরাসরি জমা দেওয়া অনুমোদিত রিপোর্টের ওপর ভিত্তি করে তৈরি হয়। পর্যাপ্ত রিপোর্ট জমা হলে সাপ্তাহিক রিপোর্ট প্রকাশিত হবে।
             </p>
           </div>
-
           <button
-            onClick={() => openCluster(data.fastestGrowingIssue.clusterSlug)}
-            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold font-body-bn text-white flex items-center gap-1.5 shrink-0"
+            onClick={() => startReport(null)}
+            className="brutal-btn bg-[var(--brand-accent)] px-5 py-2.5 text-xs font-bold font-body-bn text-white inline-flex items-center gap-2 shadow-hard-sm"
           >
-            <span>ক্লাস্টার বিস্তারিত দেখুন</span>
-            <ArrowRight className="h-4 w-4" />
+            <PlusCircle className="h-4 w-4" />
+            <span>নিজের অভিজ্ঞতা যোগ করুন 🔒</span>
           </button>
         </div>
-      </div>
+      ) : (
+        <>
+          {/* Podium Rankings Grid */}
+          <div className="grid md:grid-cols-3 gap-5">
+            {/* 1. Most Reported Problem */}
+            {data.mostReportedProblem && (
+              <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">🥇</span>
+                  <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-accent)]">
+                    {t("weekly.mostReportedProblem")}
+                  </span>
+                </div>
+                <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
+                  {data.mostReportedProblem.titleBn}
+                </h2>
+                <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
+                  <span>মোট অভিযোগ</span>
+                  <span className="font-latin font-black text-sm text-[var(--brand-accent)]">
+                    {toBnDigits(data.mostReportedProblem.count)}টি
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* 2. Top Category */}
+            {data.mostReportedCategory && (
+              <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">🥈</span>
+                  <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-primary)]">
+                    {t("weekly.mostReportedCategory")}
+                  </span>
+                </div>
+                <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
+                  {data.mostReportedCategory.nameBn}
+                </h2>
+                <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
+                  <span>বিভাগীয় রিপোর্ট</span>
+                  <span className="font-latin font-black text-sm text-[var(--brand-primary)]">
+                    {toBnDigits(data.mostReportedCategory.count)}টি
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* 3. Top District */}
+            {data.mostReportedDistrict && (
+              <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">📍</span>
+                  <span className="font-body-bn text-xs font-bold uppercase text-[var(--fg-muted)]">
+                    {t("weekly.mostReportedDistrict")}
+                  </span>
+                </div>
+                <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
+                  {data.mostReportedDistrict.nameBn} জেলা
+                </h2>
+                <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
+                  <span>ঝামেলা স্কোর</span>
+                  <span className="font-latin font-black text-sm text-[var(--state-danger)]">
+                    {data.mostReportedDistrict.jhamelaScore != null
+                      ? `${toBnDigits(data.mostReportedDistrict.jhamelaScore)} / ১০`
+                      : "—"}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Fastest Growing Issue Spotlight */}
+          {data.fastestGrowingIssue && (
+            <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-bold font-body-bn text-[var(--state-danger)]">
+                    <Flame className="h-4 w-4" />
+                    <span>{t("weekly.fastestGrowing")}</span>
+                  </div>
+                  <h3 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
+                    {data.fastestGrowingIssue.titleBn}
+                  </h3>
+                  <p className="font-body-bn text-xs text-[var(--fg-muted)]">
+                    ক্যাটাগরি: {data.fastestGrowingIssue.categoryBn} • এই সপ্তাহে যুক্ত হয়েছেন {toBnDigits(data.fastestGrowingIssue.growthThisWeek)} জন ভুক্তভোগী
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => openCluster(data.fastestGrowingIssue!.clusterSlug)}
+                  className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold font-body-bn text-white flex items-center gap-1.5 shrink-0"
+                >
+                  <span>ক্লাস্টার বিস্তারিত দেখুন</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       {/* Social Share Card Section */}
       <div className="brutal-card p-6 bg-[var(--bg-muted-surface)] border-brutal shadow-hard space-y-4">

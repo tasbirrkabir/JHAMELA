@@ -138,41 +138,42 @@ export interface WeeklyReportDTO {
   totalNewReports: number;
   totalConfirmations: number;
   activeDistrictsCount: number;
+  hasEnoughData: boolean;
   mostReportedProblem: {
     problemType: string;
     titleBn: string;
     titleEn: string;
     count: number;
-    changePct: number;
-  };
+    changePct?: number | null;
+  } | null;
   mostReportedCategory: {
     categorySlug: string;
     nameBn: string;
     nameEn: string;
     count: number;
-  };
+  } | null;
   mostReportedDistrict: {
     districtId: string;
     districtSlug: string;
     nameBn: string;
     nameEn: string;
     count: number;
-    jhamelaScore: number;
-  };
+    jhamelaScore: number | null;
+  } | null;
   fastestGrowingIssue: {
     clusterSlug: string;
     titleBn: string;
     titleEn: string;
     growthThisWeek: number;
     categoryBn: string;
-  };
+  } | null;
   highestScoreService: {
     serviceSlug: string;
     nameBn: string;
     nameEn: string;
     score: number;
     reportCount: number;
-  };
+  } | null;
   mostImprovedDistrict?: {
     districtSlug: string;
     nameBn: string;
@@ -193,9 +194,9 @@ export interface MapLocationSummaryDTO {
   confirmationCount: number;
   jhamelaScore: number | null;
   hassleLevel: "low" | "medium" | "high" | "not_enough_data";
-  mostCommonIssueBn: string;
-  trendingIssueBn: string;
-  changeVsLastPeriodPct: number;
+  mostCommonIssueBn: string | null;
+  trendingIssueBn: string | null;
+  changeVsLastPeriodPct: number | null;
   activeClustersCount: number;
 }
 

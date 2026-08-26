@@ -1,15 +1,11 @@
-// GET /api/clusters — list active issue clusters
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { ensureSeedClusters } from "@/lib/clustering";
 import { json, errorResponse } from "@/lib/server-utils";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    await ensureSeedClusters();
-
     const url = new URL(req.url);
     const category = url.searchParams.get("category");
     const q = (url.searchParams.get("q") ?? "").trim().toLowerCase();

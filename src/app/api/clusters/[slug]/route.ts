@@ -1,7 +1,7 @@
 // GET /api/clusters/[slug] — detail of an issue cluster with timeline and reports
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { recalculateCluster, ensureSeedClusters } from "@/lib/clustering";
+import { recalculateCluster } from "@/lib/clustering";
 import { json, errorResponse } from "@/lib/server-utils";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +13,6 @@ export async function GET(
   const { slug } = await context.params;
 
   try {
-    await ensureSeedClusters();
-
     let cluster = await db.issueCluster.findUnique({
       where: { slug },
       include: {

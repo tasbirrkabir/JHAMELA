@@ -9,7 +9,7 @@ import {
 } from "@/lib/anti-abuse";
 import { getClientIp, errorResponse, json, toReportDTO } from "@/lib/server-utils";
 import { sendTelegramReportNotification } from "@/lib/telegram";
-import { ensureSeedClusters, matchClusterForReport, recalculateCluster } from "@/lib/clustering";
+import { matchClusterForReport, recalculateCluster } from "@/lib/clustering";
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -183,7 +183,6 @@ export async function POST(req: NextRequest) {
   }
 
   // Auto-match against active issue clusters
-  await ensureSeedClusters();
   const matchedClusterId = await matchClusterForReport(
     risk.redactedText || data.experienceText || "",
     service?.nameBn || data.serviceText || "",

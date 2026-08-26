@@ -1,12 +1,12 @@
 // JHAMELA — Issue Clustering Engine
 // Source: FEATURE 4 ISSUE CLUSTERING SPECIFICATION
 // Groups fragmented individual reports into high-level recurring issue clusters.
+// 100% data integrity — zero fake statistics, zero artificial seed data.
 
 import { db } from "@/lib/db";
 import { computeJhamelaScore } from "@/lib/jhamela-score";
-import type { IssueClusterDTO, ReportDTO } from "@/lib/types";
 
-interface SeedClusterDefinition {
+export interface ClusterTemplate {
   slug: string;
   titleBn: string;
   titleEn: string;
@@ -18,7 +18,7 @@ interface SeedClusterDefinition {
   tags: string[];
 }
 
-export const SEED_CLUSTERS: SeedClusterDefinition[] = [
+export const CLUSTER_TEMPLATES: ClusterTemplate[] = [
   {
     slug: "passport-police-verification-dalal",
     titleBn: "পাসপোর্ট পুলিশ ভেরিফিকেশন ও মধ্যস্থতাকারী ফি",
@@ -81,54 +81,28 @@ export const SEED_CLUSTERS: SeedClusterDefinition[] = [
   },
 ];
 
-export const PRESEEDED_CLUSTERS = SEED_CLUSTERS;
+export const PRESEEDED_CLUSTERS = CLUSTER_TEMPLATES;
 
 /**
- * Initializes predefined seed issue clusters if they don't exist
- */
-export async function ensureSeedClusters() {
-  for (const item of SEED_CLUSTERS) {
-    const existing = await db.issueCluster.findUnique({
-      where: { slug: item.slug },
-    });
-    if (!existing) {
-      await db.issueCluster.create({
-        data: {
-          slug: item.slug,
-          titleBn: item.titleBn,
-          titleEn: item.titleEn,
-          summaryBn: item.summaryBn,
-          summaryEn: item.summaryEn,
-          categorySlug: item.categorySlug,
-          keywords: JSON.stringify(item.keywords),
-          tags: JSON.stringify(item.tags),
-          severity: 6.5,
-          jhamelaScore: 6.8,
-          affectedCount: 1,
-        },
-      });
-    }
-  }
-}
-
-/**
- * Matches a new report against active issue clusters by text keywords and category
+ * Matches a new report against known issue clusters by text keywords and category.
+ * If a matching template is found and no DB cluster exists yet, it creates one with 0 counts.
  */
 export async function matchClusterForReport(
   text: string = "",
   serviceSlug: string = "",
   problemType: string = ""
 ): Promise<string | null> {
-  const clusters = await db.issueCluster.findMany({
+  const normalizedText = (text + " " + serviceSlug + " " + problemType).toLowerCase();
+
+  // First check existing DB clusters
+  const existingClusters = await db.issueCluster.findMany({
     where: { status: "active" },
   });
-
-  const normalizedText = (text + " " + serviceSlug + " " + problemType).toLowerCase();
 
   let bestMatchId: string | null = null;
   let maxMatchScore = 0;
 
-  for (const cluster of clusters) {
+  for (const cluster of existingClusters) {
     let keywords: string[] = [];
     try {
       keywords = JSON.parse(cluster.keywords || "[]");
@@ -149,11 +123,47 @@ export async function matchClusterForReport(
     }
   }
 
-  return bestMatchId;
+  if (bestMatchId) {
+    return bestMatchId;
+  }
+
+  // If no DB cluster matched, check template patterns
+  for (const tmpl of CLUSTER_TEMPLATES) {
+    let matchCount = 0;
+    for (const kw of tmpl.keywords) {
+      if (normalizedText.includes(kw.toLowerCase())) {
+        matchCount++;
+      }
+    }
+
+    if (matchCount >= 2) {
+      // Create new cluster in DB with real 0 starting counts
+      const created = await db.issueCluster.upsert({
+        where: { slug: tmpl.slug },
+        update: {},
+        create: {
+          slug: tmpl.slug,
+          titleBn: tmpl.titleBn,
+          titleEn: tmpl.titleEn,
+          summaryBn: tmpl.summaryBn,
+          summaryEn: tmpl.summaryEn,
+          categorySlug: tmpl.categorySlug,
+          keywords: JSON.stringify(tmpl.keywords),
+          tags: JSON.stringify(tmpl.tags),
+          severity: 0,
+          jhamelaScore: 0,
+          affectedCount: 0,
+        },
+      });
+      return created.id;
+    }
+  }
+
+  return null;
 }
 
 /**
- * Recalculates stats, affected counts, and Jhamela Score for an issue cluster
+ * Recalculates stats, affected counts, and Jhamela Score for an issue cluster from real approved reports
  */
 export async function recalculateCluster(clusterId: string) {
   const cluster = await db.issueCluster.findUnique({
@@ -183,7 +193,7 @@ export async function recalculateCluster(clusterId: string) {
 
   const totalConfirmations = cluster.confirmations.length;
   const totalReports = cluster.reports.length;
-  const totalAffected = Math.max(1, totalReports + totalConfirmations);
+  const totalAffected = totalReports + totalConfirmations;
 
   const scoreResult = computeJhamelaScore(cluster.reports, totalConfirmations);
 
@@ -191,8 +201,8 @@ export async function recalculateCluster(clusterId: string) {
     where: { id: clusterId },
     data: {
       affectedCount: totalAffected,
-      jhamelaScore: scoreResult.score ?? 5.0,
-      severity: Math.min(10.0, Math.max(1.0, scoreResult.score ?? 5.0)),
+      jhamelaScore: scoreResult.score ?? 0,
+      severity: scoreResult.score ?? 0,
       updatedAt: new Date(),
     },
   });
