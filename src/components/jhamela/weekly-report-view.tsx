@@ -6,7 +6,7 @@ import { useApp } from "@/lib/app-store";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { WeeklyReportDTO } from "@/lib/types";
-import { Flame, Share2, Copy, Check, Sparkles, ArrowRight, Loader2, PlusCircle } from "lucide-react";
+import { Flame, Share2, Copy, Check, Sparkles, ArrowRight, Loader2, PlusCircle, Trophy, Award, MapPin, Megaphone, Lock, FileText } from "lucide-react";
 import { toast } from "sonner";
 
 export function WeeklyReportView() {
@@ -62,7 +62,7 @@ export function WeeklyReportView() {
     trackGrowthEvent("share_clicked", { format: "whatsapp", type: "weekly" });
     const problemText = data?.mostReportedProblem?.titleBn || "বিভিন্ন নাগরিক সমস্যা";
     const districtText = data?.mostReportedDistrict?.nameBn ? `${data.mostReportedDistrict.nameBn} জেলা` : "সারা বাংলাদেশ";
-    const text = encodeURIComponent(`🇧🇩 এই সপ্তাহের বাংলাদেশ ঝামেলা রিপোর্ট:\n\n🥇 শীর্ষ সমস্যা: ${problemText}\n📍 শীর্ষ জেলা: ${districtText}\n\nবিস্তারিত দেখুন JHAMELA-তে: ${window.location.href}`);
+    const text = encodeURIComponent(`এই সপ্তাহের বাংলাদেশ ঝামেলা রিপোর্ট:\n\n* শীর্ষ সমস্যা: ${problemText}\n* শীর্ষ জেলা: ${districtText}\n\nবিস্তারিত দেখুন JHAMELA-তে: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
 
@@ -85,8 +85,9 @@ export function WeeklyReportView() {
           <span>{t("weekly.badge")} • {data.dateRangeBn}</span>
         </div>
 
-        <h1 className="font-display-bn text-3xl md:text-5xl font-black tracking-tight">
-          🇧🇩 {t("weekly.title")}
+        <h1 className="font-display-bn text-3xl md:text-5xl font-black tracking-tight flex items-center justify-center gap-2.5">
+          <FileText className="h-8 w-8 md:h-10 md:w-10 text-[var(--brand-accent)]" />
+          <span>{t("weekly.title")}</span>
         </h1>
         <p className="font-body-bn text-sm md:text-base text-white/80 max-w-xl mx-auto mt-2">
           {t("weekly.subtitle")}
@@ -133,8 +134,8 @@ export function WeeklyReportView() {
             onClick={() => startReport(null)}
             className="brutal-btn bg-[var(--brand-accent)] px-5 py-2.5 text-xs font-bold font-body-bn text-white inline-flex items-center gap-2 shadow-hard-sm"
           >
-            <PlusCircle className="h-4 w-4" />
-            <span>নিজের অভিজ্ঞতা যোগ করুন 🔒</span>
+            <Lock className="h-4 w-4" />
+            <span>নিজের অভিজ্ঞতা যোগ করুন</span>
           </button>
         </div>
       ) : (
@@ -145,7 +146,9 @@ export function WeeklyReportView() {
             {data.mostReportedProblem && (
               <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">🥇</span>
+                  <div className="h-7 w-7 rounded-full bg-[#FEF08A] text-[#854D0E] flex items-center justify-center font-bold">
+                    <Trophy className="h-4 w-4" />
+                  </div>
                   <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-accent)]">
                     {t("weekly.mostReportedProblem")}
                   </span>
@@ -166,7 +169,9 @@ export function WeeklyReportView() {
             {data.mostReportedCategory && (
               <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">🥈</span>
+                  <div className="h-7 w-7 rounded-full bg-[#E2E8F0] text-[#334155] flex items-center justify-center font-bold">
+                    <Award className="h-4 w-4" />
+                  </div>
                   <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-primary)]">
                     {t("weekly.mostReportedCategory")}
                   </span>
@@ -187,7 +192,9 @@ export function WeeklyReportView() {
             {data.mostReportedDistrict && (
               <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">📍</span>
+                  <div className="h-7 w-7 rounded-full bg-[var(--bg-muted-surface)] text-[var(--brand-accent)] flex items-center justify-center font-bold">
+                    <MapPin className="h-4 w-4" />
+                  </div>
                   <span className="font-body-bn text-xs font-bold uppercase text-[var(--fg-muted)]">
                     {t("weekly.mostReportedDistrict")}
                   </span>
@@ -241,10 +248,11 @@ export function WeeklyReportView() {
       <div className="brutal-card p-6 bg-[var(--bg-muted-surface)] border-brutal shadow-hard space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)]">
-              📢 {t("weekly.sharePrompt")}
+            <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] flex items-center gap-2">
+              <Megaphone className="h-5 w-5 text-[var(--brand-accent)]" />
+              <span>{t("weekly.sharePrompt")}</span>
             </h3>
-            <p className="font-body-bn text-xs text-[var(--fg-muted)]">
+            <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-0.5">
               জনস্বার্থে সাপ্তাহিক তথ্যগুলো ছড়িয়ে দিন যাতে অন্যরাও সচেতন হতে পারে।
             </p>
           </div>

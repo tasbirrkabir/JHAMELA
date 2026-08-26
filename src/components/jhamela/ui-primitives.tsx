@@ -4,6 +4,7 @@ import * as React from "react";
 import type { SufficiencyState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/locale-provider";
+import { Check, AlertTriangle, AlertCircle } from "lucide-react";
 
 // Format BDT amount for display
 export function formatBdt(amount: number | null, locale: "bn" | "en"): string {
@@ -119,12 +120,16 @@ export function HassleLevel({ level, sufficient }: { level: "low" | "medium" | "
     medium: "bg-[var(--state-warning)]/30 border-[var(--state-warning)] text-[var(--state-warning)]",
     high: "bg-[var(--state-danger)]/20 border-[var(--state-danger)] text-[var(--state-danger)]",
   };
-  // Color is never the only signal — always paired with a label icon/text
-  const icon = level === "low" ? "✓" : level === "medium" ? "▲" : "▲▲";
   return (
-    <span className={cn("brutal-pill border-2 font-bold", styles[level])}>
-      <span aria-hidden="true">{icon}</span>
-      {t(`hassle.${level}`)}
+    <span className={cn("brutal-pill border-2 font-bold inline-flex items-center gap-1", styles[level])}>
+      {level === "low" ? (
+        <Check className="h-3 w-3" />
+      ) : level === "medium" ? (
+        <AlertCircle className="h-3 w-3" />
+      ) : (
+        <AlertTriangle className="h-3 w-3" />
+      )}
+      <span>{t(`hassle.${level}`)}</span>
     </span>
   );
 }

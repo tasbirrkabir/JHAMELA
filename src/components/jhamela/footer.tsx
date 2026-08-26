@@ -3,7 +3,7 @@
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Heart } from "lucide-react";
 
 export function Footer() {
   const { t, locale } = useLocale();
@@ -19,7 +19,8 @@ export function Footer() {
               {/* Text & Primary Action */}
               <div className="flex-1 space-y-2 text-center md:text-left">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border-2 border-[var(--border-strong)] rounded-full bg-[var(--bg-muted-surface)] text-xs font-bold font-body-bn text-[var(--fg-muted)]">
-                  🌱 {t("support.badge")}
+                  <Heart className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+                  <span>{t("support.badge")}</span>
                 </div>
                 <h2 className="font-display-bn text-xl md:text-2xl font-bold leading-snug text-[var(--fg-primary)]">
                   {t("support.title")}

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
-import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info, MapPin, Sparkles, AlertTriangle, MessageSquare, Loader2 } from "lucide-react";
+import { Search, ArrowRight, Users, ShieldCheck, TrendingUp, Flame, ArrowUpRight, Info, MapPin, Sparkles, AlertTriangle, MessageSquare, Loader2, Lock, FileText } from "lucide-react";
 import type { SearchHitDTO, IssueClusterDTO, ReportDTO } from "@/lib/types";
 import { formatBdt, formatPercent, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { SkeletonCard } from "@/components/jhamela/skeletons";
@@ -251,8 +251,9 @@ export function HomeView() {
                     এক্সপ্লোর করুন →
                   </span>
                 </div>
-                <h3 className="font-display-bn text-xl sm:text-2xl font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
-                  🇧🇩 বাংলাদেশ ঝামেলা ম্যাপ
+                <h3 className="font-display-bn text-xl sm:text-2xl font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)] flex items-center gap-2">
+                  <MapPin className="h-5 w-5 text-[var(--brand-accent)] shrink-0" />
+                  <span>{locale === "bn" ? "বাংলাদেশ ঝামেলা ম্যাপ" : "Bangladesh Jhamela Map"}</span>
                 </h3>
                 <p className="font-body-bn text-xs sm:text-sm text-[var(--fg-muted)] mt-1.5 leading-relaxed">
                   সারা দেশের ৬৪ জেলা ও ৮ বিভাগের বাস্তব ভোগান্তি, শীর্ষ সমস্যা এবং জাতীয় ঝামেলা স্কোর এক নজরে দেখুন।
@@ -273,8 +274,9 @@ export function HomeView() {
                     রিপোর্ট দেখুন →
                   </span>
                 </div>
-                <h3 className="font-display-bn text-xl sm:text-2xl font-bold text-white">
-                  📊 এই সপ্তাহের বাংলাদেশ রিপোর্ট
+                <h3 className="font-display-bn text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                  <TrendingUp className="h-5 w-5 text-[var(--brand-accent)] shrink-0" />
+                  <span>{locale === "bn" ? "এই সপ্তাহের বাংলাদেশ রিপোর্ট" : "Weekly Bangladesh Report"}</span>
                 </h3>
                 <p className="font-body-bn text-xs sm:text-sm text-white/80 mt-1.5 leading-relaxed">
                   গত ৭ দিনের শীর্ষ ভোগান্তি, দ্রুত বর্ধনশীল সমস্যা এবং সর্বোচ্চ রিপোর্টকৃত এলাকার তালিকা।
@@ -309,8 +311,9 @@ export function HomeView() {
                           <span className="text-[11px] font-bold font-body-bn text-[var(--state-danger)] bg-[var(--state-danger)]/10 px-2 py-0.5 rounded">
                             স্কোর {toBnDigits(cl.jhamelaScore)}/১০
                           </span>
-                          <span className="font-latin text-[11px] text-[var(--fg-muted)]">
-                            👥 {toBnDigits(cl.affectedCount)} জন ভুক্তভোগী
+                          <span className="font-latin text-[11px] text-[var(--fg-muted)] flex items-center gap-1">
+                            <Users className="h-3 w-3" />
+                            {toBnDigits(cl.affectedCount)} জন ভুক্তভোগী
                           </span>
                         </div>
                         <h4 className="font-display-bn text-base font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)] line-clamp-2">
@@ -395,9 +398,10 @@ export function HomeView() {
                 </p>
                 <button
                   onClick={() => startReport(null)}
-                  className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold text-white"
+                  className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5 mx-auto"
                 >
-                  নিজের ঝামেলা জানান 🔒
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>নিজের ঝামেলা জানান</span>
                 </button>
               </div>
             ) : (

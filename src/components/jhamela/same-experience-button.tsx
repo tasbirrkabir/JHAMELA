@@ -4,7 +4,7 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
 import { trackGrowthEvent } from "@/lib/analytics";
-import { Users, Plus, Check, Loader2, Sparkles, X } from "lucide-react";
+import { Users, Plus, Check, Loader2, Sparkles, X, UserCheck, ThumbsUp, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 interface SameExperienceButtonProps {
@@ -149,7 +149,10 @@ export function SameExperienceButton({
           {loadingReaction === "same_as_reported" ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <span>😤 {t("reaction.same")}</span>
+            <>
+              <UserCheck className="h-3.5 w-3.5" />
+              <span>{t("reaction.same")}</span>
+            </>
           )}
         </button>
 
@@ -157,13 +160,16 @@ export function SameExperienceButton({
           type="button"
           onClick={() => handleQuickReaction("similar_experience")}
           disabled={loadingReaction !== null}
-          className="brutal-btn px-2.5 py-1.5 text-xs font-bold font-body-bn bg-[var(--bg-muted-surface)] text-[var(--fg-primary)] hover:bg-[var(--bg-surface)]"
+          className="brutal-btn px-2.5 py-1.5 text-xs font-bold font-body-bn bg-[var(--bg-muted-surface)] text-[var(--fg-primary)] hover:bg-[var(--bg-surface)] flex items-center gap-1"
           title="একই অভিজ্ঞতা"
         >
           {loadingReaction === "similar_experience" ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
           ) : (
-            <span>👍 {t("reaction.similar")}</span>
+            <>
+              <ThumbsUp className="h-3.5 w-3.5" />
+              <span>{t("reaction.similar")}</span>
+            </>
           )}
         </button>
 
@@ -262,8 +268,8 @@ export function SameExperienceButton({
                   disabled={submittingMini}
                   className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-xs font-bold text-white flex items-center gap-1.5"
                 >
-                  {submittingMini ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
-                  {t("reaction.modal.submit")}
+                  {submittingMini ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Lock className="h-3.5 w-3.5" />}
+                  <span>{t("reaction.modal.submit")}</span>
                 </button>
               </div>
             </form>

@@ -197,8 +197,9 @@ export function BangladeshMapView() {
                     <span className="text-xs font-bold font-body-bn text-[var(--brand-accent)] uppercase">
                       নির্বাচিত প্রশাসনিক বিভাগ
                     </span>
-                    <h2 className="font-display-bn text-2xl sm:text-3xl font-bold text-[var(--fg-primary)] mt-0.5">
-                      📍 {selectedDivision.nameBn} বিভাগ
+                    <h2 className="font-display-bn text-2xl sm:text-3xl font-bold text-[var(--fg-primary)] mt-0.5 flex items-center gap-1.5">
+                      <MapPin className="h-6 w-6 text-[var(--brand-accent)]" />
+                      <span>{selectedDivision.nameBn} বিভাগ</span>
                     </h2>
                   </div>
                   <div className="text-right">

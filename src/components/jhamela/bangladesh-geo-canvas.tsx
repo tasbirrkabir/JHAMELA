@@ -4,6 +4,7 @@ import * as React from "react";
 import { BANGLADESH_DIVISION_PATHS, BANGLADESH_MAP_VIEWBOX, type BangladeshDivisionPath } from "@/data/bangladesh-division-paths";
 import type { MapLocationSummaryDTO } from "@/lib/types";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
+import { MapPin } from "lucide-react";
 
 interface BangladeshGeoCanvasProps {
   divisions: MapLocationSummaryDTO[];
@@ -185,8 +186,9 @@ export function BangladeshGeoCanvas({
             }}
           >
             <div className="flex items-center gap-1.5 mb-1">
-              <span className="font-body-bn text-xs font-bold text-[var(--fg-primary)]">
-                📍 {hoveredPathMeta.nameBn} বিভাগ
+              <span className="font-body-bn text-xs font-bold text-[var(--fg-primary)] flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+                {hoveredPathMeta.nameBn} বিভাগ
               </span>
             </div>
             <div className="font-body-bn text-[11px] space-y-0.5 text-[var(--fg-muted)]">

@@ -8,7 +8,7 @@ import { JhamelaScoreBadge } from "@/components/jhamela/jhamela-score-badge";
 import { ReportCard } from "@/components/jhamela/report-card";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { IssueClusterDTO } from "@/lib/types";
-import { Users, TrendingUp, Sparkles, ArrowLeft, Loader2, Share2, Check, CheckCircle2 } from "lucide-react";
+import { Users, TrendingUp, Sparkles, ArrowLeft, Loader2, Share2, Check, CheckCircle2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 
 export function IssueClusterView() {
@@ -210,7 +210,10 @@ export function IssueClusterView() {
             ) : confirming ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <span>😤 আমার সাথেও হয়েছে</span>
+              <>
+                <UserCheck className="h-4 w-4" />
+                <span>{t("reaction.same")}</span>
+              </>
             )}
           </button>
         </div>

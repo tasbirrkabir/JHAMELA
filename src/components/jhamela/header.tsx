@@ -4,6 +4,7 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
+import { Menu, X } from "lucide-react";
 
 export function Header() {
   const { locale, toggleLocale, t } = useLocale();
@@ -49,11 +50,11 @@ export function Header() {
         {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen((v) => !v)}
-          className="brutal-btn bg-[var(--bg-surface)] p-2 md:hidden"
+          className="brutal-btn bg-[var(--bg-surface)] p-2 md:hidden flex items-center justify-center"
           aria-label="Menu"
           aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <span className="px-1 text-lg leading-none">✕</span> : <span className="px-1 text-lg leading-none">☰</span>}
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 

@@ -9,7 +9,7 @@ import { trackGrowthEvent } from "@/lib/analytics";
 import type { ProblemType, ApproxDate, IntermediaryStatus } from "@/lib/types";
 import {
   ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Sparkles, Share2, Copy, AlertTriangle,
-  DollarSign, MessageSquare, AlertCircle, PlusCircle, CheckCircle2,
+  DollarSign, MessageSquare, AlertCircle, PlusCircle, CheckCircle2, Lock, Banknote, ShieldAlert,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -204,8 +204,9 @@ export function ReportView() {
             {t("stepForm.success.anonymous")}
           </p>
 
-          <div className="p-4 bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded-lg text-xs font-body-bn text-[var(--brand-primary)] max-w-md mx-auto">
-            ✨ {t("stepForm.success.clusterCheck")}
+          <div className="p-4 bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded-lg text-xs font-body-bn text-[var(--brand-primary)] max-w-md mx-auto flex items-center justify-center gap-1.5">
+            <Sparkles className="h-4 w-4 text-[var(--brand-accent)] shrink-0" />
+            <span>{t("stepForm.success.clusterCheck")}</span>
           </div>
 
           {/* Social Sharing CTA */}
@@ -299,7 +300,7 @@ export function ReportView() {
                 <DollarSign className="h-5 w-5" />
               </div>
               <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
-                💰 {t("stepForm.type.money")}
+                {t("stepForm.type.money")}
               </h3>
               <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
                 {t("stepForm.type.moneyDesc")}
@@ -314,7 +315,7 @@ export function ReportView() {
                 <AlertCircle className="h-5 w-5" />
               </div>
               <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
-                😡 {t("stepForm.type.harassment")}
+                {t("stepForm.type.harassment")}
               </h3>
               <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
                 {t("stepForm.type.harassmentDesc")}
@@ -329,7 +330,7 @@ export function ReportView() {
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-accent)]">
-                🚫 {t("stepForm.type.fraud")}
+                {t("stepForm.type.fraud")}
               </h3>
               <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
                 {t("stepForm.type.fraudDesc")}
@@ -344,7 +345,7 @@ export function ReportView() {
                 <PlusCircle className="h-5 w-5" />
               </div>
               <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)] group-hover:text-[var(--brand-primary)]">
-                ➕ {t("stepForm.type.other")}
+                {t("stepForm.type.other")}
               </h3>
               <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
                 {t("stepForm.type.otherDesc")}
@@ -390,7 +391,7 @@ export function ReportView() {
                     {services.map((s) => (
                       <option key={s.id} value={s.id}>{s.nameBn}</option>
                     ))}
-                    <option value="other">➕ তালিকায় নেই (নিজে লিখুন)</option>
+                    <option value="other">+ তালিকায় নেই (নিজে লিখুন)</option>
                   </select>
                 </div>
               ) : (
@@ -600,8 +601,9 @@ export function ReportView() {
             <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">
               চূড়ান্ত পর্যালোচনা ও জমা দিন
             </h2>
-            <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1">
-              🔒 আপনার কোনো ব্যক্তিগত তথ্য বা পরিচয় সংরক্ষণ করা হবে না।
+            <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-1 flex items-center gap-1">
+              <Lock className="h-3.5 w-3.5 text-[var(--state-success)]" />
+              <span>আপনার কোনো ব্যক্তিগত তথ্য বা পরিচয় সংরক্ষণ করা হবে না।</span>
             </p>
           </div>
 
