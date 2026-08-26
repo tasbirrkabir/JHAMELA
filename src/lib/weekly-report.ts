@@ -1,83 +1,177 @@
 // JHAMELA — Weekly Bangladesh Jhamela Report Engine
-// Source: FEATURE 5 WEEKLY BANGLADESH JHAMELA REPORT SPECIFICATION
-// Automatically aggregates real approved community reports into weekly digests.
-// Zero fake data, zero placeholder rankings.
+// 100% data-driven from real approved reports over a rolling 7-day window.
+// Zero fake data, zero mock statistics, zero unlinked demo clusters.
 
 import { db } from "@/lib/db";
 import { computeJhamelaScore } from "@/lib/jhamela-score";
 import type { WeeklyReportDTO } from "@/lib/types";
 
-export async function getWeeklyReportData(): Promise<WeeklyReportDTO> {
-  const now = new Date();
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - 7);
+export async function getWeeklyReportData(referenceTime: Date = new Date()): Promise<WeeklyReportDTO> {
+  const currentEnd = referenceTime;
+  const currentStart = new Date(currentEnd.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const previousEnd = currentStart;
+  const previousStart = new Date(currentStart.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  // 1. Fetch reports created in the last 7 days (approved only)
-  const weeklyReports = await db.report.findMany({
+  // 1. Fetch real approved reports in the current rolling 7-day window
+  const currentReports = await db.report.findMany({
     where: {
       moderationStatus: "approved",
-      submittedAt: { gte: startOfWeek },
+      submittedAt: { gte: currentStart, lte: currentEnd },
     },
     include: {
-      service: { select: { slug: true, nameBn: true, nameEn: true, category: { select: { slug: true, nameBn: true, nameEn: true } } } },
-      upazila: { select: { district: { select: { id: true, slug: true, nameBn: true, nameEn: true } } } },
+      service: {
+        select: {
+          id: true,
+          slug: true,
+          nameBn: true,
+          nameEn: true,
+          category: {
+            select: {
+              id: true,
+              slug: true,
+              nameBn: true,
+              nameEn: true,
+            },
+          },
+        },
+      },
+      upazila: {
+        select: {
+          id: true,
+          nameBn: true,
+          nameEn: true,
+          districtId: true,
+          district: {
+            select: {
+              id: true,
+              slug: true,
+              nameBn: true,
+              nameEn: true,
+              divisionId: true,
+              division: {
+                select: {
+                  id: true,
+                  nameBn: true,
+                  nameEn: true,
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    orderBy: { submittedAt: "desc" },
+  });
+
+  // 2. Fetch real approved reports in the previous 7-day window (for comparative growth)
+  const previousReports = await db.report.findMany({
+    where: {
+      moderationStatus: "approved",
+      submittedAt: { gte: previousStart, lt: currentStart },
+    },
+    include: {
+      service: {
+        select: {
+          id: true,
+          slug: true,
+          nameBn: true,
+          nameEn: true,
+          category: { select: { slug: true } },
+        },
+      },
     },
   });
 
-  const weeklyConfirmations = await db.sameExperience.count({
-    where: { createdAt: { gte: startOfWeek } },
+  // 3. Confirmations within the rolling 7-day window
+  const confirmationsCount = await db.sameExperience.count({
+    where: { createdAt: { gte: currentStart, lte: currentEnd } },
   });
+  const sumReportConfirmations = currentReports.reduce((sum, r) => sum + (r.sameExperienceCount || 0), 0);
+  const totalConfirmations = Math.max(confirmationsCount, sumReportConfirmations);
 
-  // Calculate week number
-  const oneJan = new Date(now.getFullYear(), 0, 1);
-  const numberOfDays = Math.floor((now.getTime() - oneJan.getTime()) / (24 * 60 * 60 * 1000));
-  const weekNumber = Math.ceil((now.getDay() + 1 + numberOfDays) / 7);
-
-  // Format date range
+  // 4. Dynamic rolling date labels
   const dateOptions: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-  const dateRangeBn = `${startOfWeek.toLocaleDateString("bn-BD", dateOptions)} – ${now.toLocaleDateString("bn-BD", dateOptions)}, ${now.getFullYear()}`;
-  const dateRangeEn = `${startOfWeek.toLocaleDateString("en-US", dateOptions)} – ${now.toLocaleDateString("en-US", dateOptions)}, ${now.getFullYear()}`;
+  const dateRangeBn = `${currentStart.toLocaleDateString("bn-BD", dateOptions)} – ${currentEnd.toLocaleDateString("bn-BD", dateOptions)}, ${currentEnd.getFullYear()}`;
+  const dateRangeEn = `${currentStart.toLocaleDateString("en-US", dateOptions)} – ${currentEnd.toLocaleDateString("en-US", dateOptions)}, ${currentEnd.getFullYear()}`;
 
-  const hasEnoughData = weeklyReports.length > 0;
+  // Week number calculation
+  const oneJan = new Date(currentEnd.getFullYear(), 0, 1);
+  const numberOfDays = Math.floor((currentEnd.getTime() - oneJan.getTime()) / (24 * 60 * 60 * 1000));
+  const weekNumber = Math.ceil((currentEnd.getDay() + 1 + numberOfDays) / 7);
 
-  // 2. Aggregate problem types
+  const hasEnoughData = currentReports.length > 0;
+
+  // 5. Most Reported Problem / Topic (derived 100% from actual reports)
   let mostReportedProblem: WeeklyReportDTO["mostReportedProblem"] = null;
   if (hasEnoughData) {
-    const problemCounts: Record<string, number> = { money: 0, harassment: 0, fraud: 0, other: 0 };
-    for (const r of weeklyReports) {
-      const pt = r.problemType || "other";
-      problemCounts[pt] = (problemCounts[pt] || 0) + 1;
+    const problemCounts: Record<string, { count: number; titleBn: string; titleEn: string }> = {};
+
+    for (const r of currentReports) {
+      let key = r.problemType;
+      let titleBn = "সেবা বিলম্ব ও ভোগান্তি";
+      let titleEn = "Service Delay & Friction";
+
+      if (key === "money") {
+        titleBn = "অতিরিক্ত টাকা ও লুকানো খরচ";
+        titleEn = "Extra Payment & Hidden Costs";
+      } else if (key === "harassment") {
+        titleBn = "অপ্রয়োজনীয় ভোগান্তি ও হয়রানি";
+        titleEn = "Unnecessary Harassment & Delays";
+      } else if (key === "fraud") {
+        titleBn = "অনলাইন ও মধ্যস্থতাকারী প্রতারণা";
+        titleEn = "Online & Intermediary Fraud";
+      } else if (key === "other") {
+        titleBn = "সেবা বিলম্ব ও জটিলতা";
+        titleEn = "Service Delays & Complications";
+      } else {
+        // When problemType is not explicitly set, infer topic from actual report details
+        if (r.intermediaryStatus === "yes") {
+          key = "intermediary";
+          titleBn = "দালাল ও মধ্যস্থতাকারী নির্ভরতা";
+          titleEn = "Broker & Intermediary Dependency";
+        } else if (r.service) {
+          key = `service_${r.service.slug}`;
+          titleBn = `${r.service.nameBn} সংক্রান্ত অভিজ্ঞতা`;
+          titleEn = `${r.service.nameEn} Experience`;
+        } else {
+          key = "general";
+          titleBn = "নাগরিক সেবা ভোগান্তি";
+          titleEn = "Public Service Friction";
+        }
+      }
+
+      if (!problemCounts[key]) {
+        problemCounts[key] = { count: 0, titleBn, titleEn };
+      }
+      problemCounts[key].count++;
     }
-    let topProblem = "money";
-    let maxProblemCount = 0;
+
+    let topProblemKey = "";
+    let topProblemData = { count: 0, titleBn: "", titleEn: "" };
     for (const [k, v] of Object.entries(problemCounts)) {
-      if (v > maxProblemCount) {
-        maxProblemCount = v;
-        topProblem = k;
+      if (v.count > topProblemData.count) {
+        topProblemKey = k;
+        topProblemData = v;
       }
     }
-    const problemTitles: Record<string, { bn: string; en: string }> = {
-      money: { bn: "অতিরিক্ত টাকা ও লুকানো খরচ", en: "Extra Payment & Hidden Costs" },
-      harassment: { bn: "অপ্রয়োজনীয় ভোগান্তি ও হয়রানি", en: "Unnecessary Harassment & Delays" },
-      fraud: { bn: "অনলাইন ও মধ্যস্থতাকারী প্রতারণা", en: "Online & Intermediary Fraud" },
-      other: { bn: "সেবা বিলম্ব ও জটিলতা", en: "Service Delays & Complications" },
-    };
-    if (maxProblemCount > 0) {
+
+    if (topProblemData.count > 0) {
       mostReportedProblem = {
-        problemType: topProblem,
-        titleBn: problemTitles[topProblem]?.bn || "সেবা জটিলতা",
-        titleEn: problemTitles[topProblem]?.en || "Service Complications",
-        count: maxProblemCount,
+        problemType: topProblemKey,
+        titleBn: topProblemData.titleBn,
+        titleEn: topProblemData.titleEn,
+        count: topProblemData.count,
         changePct: null,
       };
     }
   }
 
-  // 3. Aggregate categories
+  // 6. Top Service Category (derived from actual reports)
   let mostReportedCategory: WeeklyReportDTO["mostReportedCategory"] = null;
   if (hasEnoughData) {
     const categoryCounts: Record<string, { count: number; nameBn: string; nameEn: string }> = {};
-    for (const r of weeklyReports) {
+
+    for (const r of currentReports) {
       const cat = r.service?.category;
       if (cat) {
         if (!categoryCounts[cat.slug]) {
@@ -86,36 +180,42 @@ export async function getWeeklyReportData(): Promise<WeeklyReportDTO> {
         categoryCounts[cat.slug].count++;
       }
     }
+
     let topCatSlug = "";
-    let topCatNameBn = "";
-    let topCatNameEn = "";
-    let maxCatCount = 0;
-    for (const [slug, d] of Object.entries(categoryCounts)) {
-      if (d.count > maxCatCount) {
-        maxCatCount = d.count;
+    let topCatData = { count: 0, nameBn: "", nameEn: "" };
+    for (const [slug, data] of Object.entries(categoryCounts)) {
+      if (data.count > topCatData.count) {
         topCatSlug = slug;
-        topCatNameBn = d.nameBn;
-        topCatNameEn = d.nameEn;
+        topCatData = data;
       }
     }
-    if (maxCatCount > 0) {
+
+    if (topCatData.count > 0) {
       mostReportedCategory = {
         categorySlug: topCatSlug,
-        nameBn: topCatNameBn,
-        nameEn: topCatNameEn,
-        count: maxCatCount,
+        nameBn: topCatData.nameBn,
+        nameEn: topCatData.nameEn,
+        count: topCatData.count,
       };
     }
   }
 
-  // 4. Aggregate districts
+  // 7. Most Reported District (derived from actual reports with location)
   let mostReportedDistrict: WeeklyReportDTO["mostReportedDistrict"] = null;
-  const districtCounts: Record<string, { id: string; slug: string; nameBn: string; nameEn: string; count: number; reports: any[] }> = {};
-  for (const r of weeklyReports) {
+  const districtCounts: Record<string, { id: string; slug: string; nameBn: string; nameEn: string; count: number; reports: typeof currentReports }> = {};
+
+  for (const r of currentReports) {
     const dst = r.upazila?.district;
     if (dst) {
       if (!districtCounts[dst.slug]) {
-        districtCounts[dst.slug] = { id: dst.id, slug: dst.slug, nameBn: dst.nameBn, nameEn: dst.nameEn, count: 0, reports: [] };
+        districtCounts[dst.slug] = {
+          id: dst.id,
+          slug: dst.slug,
+          nameBn: dst.nameBn,
+          nameEn: dst.nameEn,
+          count: 0,
+          reports: [],
+        };
       }
       districtCounts[dst.slug].count++;
       districtCounts[dst.slug].reports.push(r);
@@ -123,118 +223,133 @@ export async function getWeeklyReportData(): Promise<WeeklyReportDTO> {
   }
 
   let topDstSlug = "";
-  let topDstId = "";
-  let topDstNameBn = "";
-  let topDstNameEn = "";
-  let maxDstCount = 0;
-  let topDstScore: number | null = null;
-
-  for (const [slug, d] of Object.entries(districtCounts)) {
-    if (d.count > maxDstCount) {
-      maxDstCount = d.count;
+  let topDstData = { id: "", slug: "", nameBn: "", nameEn: "", count: 0, reports: [] as typeof currentReports };
+  for (const [slug, data] of Object.entries(districtCounts)) {
+    if (data.count > topDstData.count) {
       topDstSlug = slug;
-      topDstId = d.id;
-      topDstNameBn = d.nameBn;
-      topDstNameEn = d.nameEn;
-      const sc = computeJhamelaScore(d.reports);
-      topDstScore = sc.score;
+      topDstData = data;
     }
   }
-  if (maxDstCount > 0) {
+
+  if (topDstData.count > 0) {
+    const dstScore = computeJhamelaScore(topDstData.reports);
     mostReportedDistrict = {
-      districtId: topDstId,
+      districtId: topDstData.id,
       districtSlug: topDstSlug,
-      nameBn: topDstNameBn,
-      nameEn: topDstNameEn,
-      count: maxDstCount,
-      jhamelaScore: topDstScore,
+      nameBn: topDstData.nameBn,
+      nameEn: topDstData.nameEn,
+      count: topDstData.count,
+      jhamelaScore: dstScore.score,
     };
   }
 
-  // 5. Fetch real active issue clusters that have actual affected records
-  const clusters = await db.issueCluster.findMany({
-    where: { status: "active", affectedCount: { gt: 0 } },
-    orderBy: { affectedCount: "desc" },
-    take: 5,
-  });
+  // 8. Fastest Growing Issue — strictly data-driven with comparative volume & threshold
+  // Requires at least 3 reports in current period for an issue AND positive growth over previous period.
+  let fastestGrowingIssue: WeeklyReportDTO["fastestGrowingIssue"] = null;
 
-  const formattedClusters = clusters.map((c) => ({
-    id: c.id,
-    slug: c.slug,
-    titleBn: c.titleBn,
-    titleEn: c.titleEn,
-    summaryBn: c.summaryBn,
-    summaryEn: c.summaryEn,
-    categorySlug: c.categorySlug,
-    affectedCount: c.affectedCount,
-    severity: c.severity,
-    jhamelaScore: c.jhamelaScore,
-    status: c.status,
-    keywords: (() => { try { return JSON.parse(c.keywords || "[]"); } catch { return []; } })(),
-    tags: (() => { try { return JSON.parse(c.tags || "[]"); } catch { return []; } })(),
-    createdAt: c.createdAt.toISOString(),
-    updatedAt: c.updatedAt.toISOString(),
-  }));
-
-  const fastestCluster = formattedClusters.length > 0 ? formattedClusters[0] : null;
-
-  // 6. Real highest score service
-  let highestScoreService: WeeklyReportDTO["highestScoreService"] = null;
-  if (hasEnoughData) {
-    const serviceReports: Record<string, { slug: string; nameBn: string; nameEn: string; reports: any[] }> = {};
-    for (const r of weeklyReports) {
+  if (currentReports.length >= 3) {
+    const currentServiceCounts: Record<string, { count: number; nameBn: string; nameEn: string; categoryBn: string }> = {};
+    for (const r of currentReports) {
       if (r.service) {
-        if (!serviceReports[r.service.slug]) {
-          serviceReports[r.service.slug] = { slug: r.service.slug, nameBn: r.service.nameBn, nameEn: r.service.nameEn, reports: [] };
+        if (!currentServiceCounts[r.service.slug]) {
+          currentServiceCounts[r.service.slug] = {
+            count: 0,
+            nameBn: r.service.nameBn,
+            nameEn: r.service.nameEn,
+            categoryBn: r.service.category?.nameBn || "সরকারি সেবা",
+          };
         }
-        serviceReports[r.service.slug].reports.push(r);
+        currentServiceCounts[r.service.slug].count++;
       }
     }
-    let topSvc: { slug: string; nameBn: string; nameEn: string; score: number; count: number } | null = null;
-    for (const [slug, item] of Object.entries(serviceReports)) {
+
+    const prevServiceCounts: Record<string, number> = {};
+    for (const r of previousReports) {
+      if (r.service) {
+        prevServiceCounts[r.service.slug] = (prevServiceCounts[r.service.slug] || 0) + 1;
+      }
+    }
+
+    let topGrowthSlug = "";
+    let maxGrowth = 0;
+    let topGrowthDetails = { nameBn: "", nameEn: "", categoryBn: "" };
+
+    for (const [slug, data] of Object.entries(currentServiceCounts)) {
+      if (data.count >= 3) {
+        const prev = prevServiceCounts[slug] || 0;
+        const growth = data.count - prev;
+        if (growth > maxGrowth) {
+          maxGrowth = growth;
+          topGrowthSlug = slug;
+          topGrowthDetails = data;
+        }
+      }
+    }
+
+    if (maxGrowth > 0) {
+      fastestGrowingIssue = {
+        clusterSlug: topGrowthSlug,
+        titleBn: topGrowthDetails.nameBn,
+        titleEn: topGrowthDetails.nameEn,
+        growthThisWeek: maxGrowth,
+        categoryBn: topGrowthDetails.categoryBn,
+      };
+    }
+  }
+
+  // 9. Highest Score Service (derived from actual reports)
+  let highestScoreService: WeeklyReportDTO["highestScoreService"] = null;
+  if (hasEnoughData) {
+    const serviceMap: Record<string, { nameBn: string; nameEn: string; reports: typeof currentReports }> = {};
+    for (const r of currentReports) {
+      if (r.service) {
+        if (!serviceMap[r.service.slug]) {
+          serviceMap[r.service.slug] = { nameBn: r.service.nameBn, nameEn: r.service.nameEn, reports: [] };
+        }
+        serviceMap[r.service.slug].reports.push(r);
+      }
+    }
+
+    let topScoreSvc: { slug: string; nameBn: string; nameEn: string; score: number; count: number } | null = null;
+    for (const [slug, item] of Object.entries(serviceMap)) {
       const sc = computeJhamelaScore(item.reports);
-      const currentScore = sc.score ?? 5.0;
-      if (!topSvc || currentScore > topSvc.score) {
-        topSvc = {
+      const score = sc.score ?? 5.0;
+      if (!topScoreSvc || score > topScoreSvc.score) {
+        topScoreSvc = {
           slug,
           nameBn: item.nameBn,
           nameEn: item.nameEn,
-          score: currentScore,
+          score,
           count: item.reports.length,
         };
       }
     }
-    if (topSvc) {
+
+    if (topScoreSvc) {
       highestScoreService = {
-        serviceSlug: topSvc.slug,
-        nameBn: topSvc.nameBn,
-        nameEn: topSvc.nameEn,
-        score: topSvc.score,
-        reportCount: topSvc.count,
+        serviceSlug: topScoreSvc.slug,
+        nameBn: topScoreSvc.nameBn,
+        nameEn: topScoreSvc.nameEn,
+        score: topScoreSvc.score,
+        reportCount: topScoreSvc.count,
       };
     }
   }
 
   return {
     weekNumber,
-    year: now.getFullYear(),
+    year: currentEnd.getFullYear(),
     dateRangeBn,
     dateRangeEn,
-    totalNewReports: weeklyReports.length,
-    totalConfirmations: weeklyConfirmations,
+    totalNewReports: currentReports.length,
+    totalConfirmations,
     activeDistrictsCount: Object.keys(districtCounts).length,
     hasEnoughData,
     mostReportedProblem,
     mostReportedCategory,
     mostReportedDistrict,
-    fastestGrowingIssue: fastestCluster ? {
-      clusterSlug: fastestCluster.slug,
-      titleBn: fastestCluster.titleBn,
-      titleEn: fastestCluster.titleEn,
-      growthThisWeek: fastestCluster.affectedCount,
-      categoryBn: "সক্রিয় সমস্যা",
-    } : null,
+    fastestGrowingIssue,
     highestScoreService,
-    topIssueClusters: formattedClusters,
+    topIssueClusters: [],
   };
 }
