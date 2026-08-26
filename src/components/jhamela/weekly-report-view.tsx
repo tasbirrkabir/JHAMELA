@@ -62,7 +62,7 @@ export function WeeklyReportView() {
     trackGrowthEvent("share_clicked", { format: "whatsapp", type: "weekly" });
     const problemText = data?.mostReportedProblem?.titleBn || "বিভিন্ন নাগরিক সমস্যা";
     const districtText = data?.mostReportedDistrict?.nameBn ? `${data.mostReportedDistrict.nameBn} জেলা` : "সারা বাংলাদেশ";
-    const text = encodeURIComponent(`এই সপ্তাহের বাংলাদেশ ঝামেলা রিপোর্ট:\n\n* শীর্ষ সমস্যা: ${problemText}\n* শীর্ষ জেলা: ${districtText}\n\nবিস্তারিত দেখুন JHAMELA-তে: ${window.location.href}`);
+    const text = encodeURIComponent(`এই সপ্তাহের বাংলাদেশ ঝামেলা রিপোর্ট:\n\n* বিষয়: ${problemText}\n* এলাকা: ${districtText}\n\nবিস্তারিত দেখুন JHAMELA-তে: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, "_blank");
   };
 
@@ -77,6 +77,8 @@ export function WeeklyReportView() {
   if (!data) return null;
 
   const dateRange = locale === "bn" ? data.dateRangeBn : data.dateRangeEn;
+  const isPreliminary = data.isPreliminary || (data.totalNewReports > 0 && data.totalNewReports < 3);
+  const isEmpty = data.totalNewReports === 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-8">
@@ -84,7 +86,9 @@ export function WeeklyReportView() {
       <div className="brutal-card p-6 md:p-8 bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] border-brutal shadow-hard text-center relative overflow-hidden">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-white/40 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold font-body-bn mb-3 shadow-hard-sm">
           <Sparkles className="h-3.5 w-3.5" />
-          <span>{t("weekly.badge")} • {dateRange}</span>
+          <span>
+            {t("weekly.badge")} • {isPreliminary ? (locale === "bn" ? `প্রাথমিক তথ্য (${toBnDigits(data.totalNewReports)}টি রিপোর্ট)` : `Preliminary (${data.totalNewReports} report)`) : dateRange}
+          </span>
         </div>
 
         <h1 className="font-display-bn text-3xl md:text-5xl font-black tracking-tight flex items-center justify-center gap-2.5">
@@ -92,7 +96,11 @@ export function WeeklyReportView() {
           <span>{t("weekly.title")}</span>
         </h1>
         <p className="font-body-bn text-sm md:text-base text-white/80 max-w-xl mx-auto mt-2">
-          {t("weekly.subtitle")}
+          {isPreliminary
+            ? (locale === "bn"
+                ? "গত ৭ দিনে প্রাপ্ত প্রাথমিক গণঅভিজ্ঞতার সারসংক্ষেপ। পর্যাপ্ত তথ্য জমা হলে স্বয়ংক্রিয়ভাবে পূর্ণাঙ্গ ট্রেন্ড ও র‍্যাংকিং তৈরি হবে।"
+                : "Preliminary summary of public experiences over the last 7 days. Full ranking activates with larger sample sizes.")
+            : t("weekly.subtitle")}
         </p>
 
         {/* Highlight Stats Row */}
@@ -124,7 +132,7 @@ export function WeeklyReportView() {
         </div>
       </div>
 
-      {!data.hasEnoughData ? (
+      {isEmpty ? (
         /* Honest Empty State for Weekly Digest */
         <div className="brutal-card p-8 bg-[var(--bg-surface)] border-brutal shadow-hard text-center space-y-4">
           <div className="inline-flex p-3 rounded-full bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)]">
@@ -150,9 +158,9 @@ export function WeeklyReportView() {
         </div>
       ) : (
         <>
-          {/* Podium Rankings Grid */}
+          {/* Podium / Preliminary Highlights Grid */}
           <div className="grid md:grid-cols-3 gap-5">
-            {/* 1. Most Reported Problem */}
+            {/* 1. Problem Card */}
             <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -160,7 +168,9 @@ export function WeeklyReportView() {
                     <Trophy className="h-4 w-4" />
                   </div>
                   <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-accent)]">
-                    {t("weekly.mostReportedProblem")}
+                    {isPreliminary
+                      ? (locale === "bn" ? "এই সপ্তাহে পাওয়া অভিজ্ঞতা (প্রাথমিক তথ্য)" : "Reported Experience (Preliminary)")
+                      : t("weekly.mostReportedProblem")}
                   </span>
                 </div>
                 {data.mostReportedProblem ? (
@@ -181,7 +191,7 @@ export function WeeklyReportView() {
               </div>
             </div>
 
-            {/* 2. Top Category */}
+            {/* 2. Category Card */}
             <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -189,7 +199,9 @@ export function WeeklyReportView() {
                     <Award className="h-4 w-4" />
                   </div>
                   <span className="font-body-bn text-xs font-bold uppercase text-[var(--brand-primary)]">
-                    {t("weekly.mostReportedCategory")}
+                    {isPreliminary
+                      ? (locale === "bn" ? "রিপোর্টকৃত সেবা বিভাগ (প্রাথমিক তথ্য)" : "Reported Category (Preliminary)")
+                      : t("weekly.mostReportedCategory")}
                   </span>
                 </div>
                 {data.mostReportedCategory ? (
@@ -210,7 +222,7 @@ export function WeeklyReportView() {
               </div>
             </div>
 
-            {/* 3. Top District */}
+            {/* 3. District Card */}
             <div className="brutal-card p-5 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-3 flex flex-col justify-between">
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -218,7 +230,9 @@ export function WeeklyReportView() {
                     <MapPin className="h-4 w-4" />
                   </div>
                   <span className="font-body-bn text-xs font-bold uppercase text-[var(--fg-muted)]">
-                    {t("weekly.mostReportedDistrict")}
+                    {isPreliminary
+                      ? (locale === "bn" ? "রিপোর্টকৃত জেলা (প্রাথমিক তথ্য)" : "Reported District (Preliminary)")
+                      : t("weekly.mostReportedDistrict")}
                   </span>
                 </div>
                 {data.mostReportedDistrict ? (
@@ -231,18 +245,25 @@ export function WeeklyReportView() {
                   </p>
                 )}
               </div>
-              <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
-                <span>{locale === "bn" ? "ঝামেলা স্কোর" : "Jhamela Score"}</span>
-                <span className="font-latin font-black text-sm text-[var(--state-danger)]">
-                  {data.mostReportedDistrict?.jhamelaScore != null
-                    ? `${toBnDigits(data.mostReportedDistrict.jhamelaScore)} / ১০`
-                    : "—"}
-                </span>
+              <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn space-y-1">
+                <div className="flex justify-between items-center">
+                  <span>{locale === "bn" ? "ঝামেলা স্কোর" : "Jhamela Score"}</span>
+                  <span className="font-latin font-black text-sm text-[var(--state-danger)]">
+                    {data.mostReportedDistrict?.jhamelaScore != null
+                      ? `${toBnDigits(data.mostReportedDistrict.jhamelaScore)} / ১০`
+                      : "—"}
+                  </span>
+                </div>
+                {data.mostReportedDistrict?.confidenceNoteBn && (
+                  <span className="text-[10px] text-[var(--fg-muted)] font-semibold block border-t border-[var(--border-strong)]/30 pt-1">
+                    {locale === "bn" ? data.mostReportedDistrict.confidenceNoteBn : data.mostReportedDistrict.confidenceNoteEn}
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Fastest Growing Issue Spotlight / Honest Threshold Notice */}
+          {/* Fastest Growing Issue Spotlight / Honest Notice */}
           {data.fastestGrowingIssue ? (
             <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">

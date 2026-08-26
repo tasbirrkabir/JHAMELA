@@ -6,6 +6,11 @@ import { db } from "@/lib/db";
 import { computeJhamelaScore } from "@/lib/jhamela-score";
 import type { WeeklyReportDTO } from "@/lib/types";
 
+function toBnDigits(num: number | string): string {
+  const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+  return String(num).replace(/[0-9]/g, (d) => bnDigits[parseInt(d, 10)] ?? d);
+}
+
 export async function getWeeklyReportData(referenceTime: Date = new Date()): Promise<WeeklyReportDTO> {
   const currentEnd = referenceTime;
   const currentStart = new Date(currentEnd.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -99,11 +104,15 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
   const numberOfDays = Math.floor((currentEnd.getTime() - oneJan.getTime()) / (24 * 60 * 60 * 1000));
   const weekNumber = Math.ceil((currentEnd.getDay() + 1 + numberOfDays) / 7);
 
-  const hasEnoughData = currentReports.length > 0;
+  const reportCount = currentReports.length;
+  const hasEnoughData = reportCount >= 3;
+  const isPreliminary = reportCount >= 1 && reportCount < 3;
+  const dataSufficiency: WeeklyReportDTO["dataSufficiency"] =
+    reportCount === 0 ? "insufficient" : reportCount < 3 ? "preliminary" : "sufficient";
 
   // 5. Most Reported Problem / Topic (derived 100% from actual reports)
   let mostReportedProblem: WeeklyReportDTO["mostReportedProblem"] = null;
-  if (hasEnoughData) {
+  if (reportCount > 0) {
     const problemCounts: Record<string, { count: number; titleBn: string; titleEn: string }> = {};
 
     for (const r of currentReports) {
@@ -168,7 +177,7 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
 
   // 6. Top Service Category (derived from actual reports)
   let mostReportedCategory: WeeklyReportDTO["mostReportedCategory"] = null;
-  if (hasEnoughData) {
+  if (reportCount > 0) {
     const categoryCounts: Record<string, { count: number; nameBn: string; nameEn: string }> = {};
 
     for (const r of currentReports) {
@@ -233,6 +242,7 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
 
   if (topDstData.count > 0) {
     const dstScore = computeJhamelaScore(topDstData.reports);
+    const isLowConfidence = topDstData.count < 3;
     mostReportedDistrict = {
       districtId: topDstData.id,
       districtSlug: topDstSlug,
@@ -240,6 +250,13 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
       nameEn: topDstData.nameEn,
       count: topDstData.count,
       jhamelaScore: dstScore.score,
+      isLowConfidence,
+      confidenceNoteBn: isLowConfidence
+        ? `প্রাথমিক স্কোর — ${toBnDigits(topDstData.count)}টি অভিজ্ঞতার ভিত্তিতে`
+        : undefined,
+      confidenceNoteEn: isLowConfidence
+        ? `Preliminary score — based on ${topDstData.count} experience${topDstData.count > 1 ? "s" : ""}`
+        : undefined,
     };
   }
 
@@ -247,7 +264,7 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
   // Requires at least 3 reports in current period for an issue AND positive growth over previous period.
   let fastestGrowingIssue: WeeklyReportDTO["fastestGrowingIssue"] = null;
 
-  if (currentReports.length >= 3) {
+  if (reportCount >= 3) {
     const currentServiceCounts: Record<string, { count: number; nameBn: string; nameEn: string; categoryBn: string }> = {};
     for (const r of currentReports) {
       if (r.service) {
@@ -299,7 +316,7 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
 
   // 9. Highest Score Service (derived from actual reports)
   let highestScoreService: WeeklyReportDTO["highestScoreService"] = null;
-  if (hasEnoughData) {
+  if (reportCount > 0) {
     const serviceMap: Record<string, { nameBn: string; nameEn: string; reports: typeof currentReports }> = {};
     for (const r of currentReports) {
       if (r.service) {
@@ -326,12 +343,20 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
     }
 
     if (topScoreSvc) {
+      const isLowConfidence = topScoreSvc.count < 3;
       highestScoreService = {
         serviceSlug: topScoreSvc.slug,
         nameBn: topScoreSvc.nameBn,
         nameEn: topScoreSvc.nameEn,
         score: topScoreSvc.score,
         reportCount: topScoreSvc.count,
+        isLowConfidence,
+        confidenceNoteBn: isLowConfidence
+          ? `প্রাথমিক স্কোর — ${toBnDigits(topScoreSvc.count)}টি অভিজ্ঞতার ভিত্তিতে`
+          : undefined,
+        confidenceNoteEn: isLowConfidence
+          ? `Preliminary score — based on ${topScoreSvc.count} experience${topScoreSvc.count > 1 ? "s" : ""}`
+          : undefined,
       };
     }
   }
@@ -341,10 +366,12 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
     year: currentEnd.getFullYear(),
     dateRangeBn,
     dateRangeEn,
-    totalNewReports: currentReports.length,
+    totalNewReports: reportCount,
     totalConfirmations,
     activeDistrictsCount: Object.keys(districtCounts).length,
     hasEnoughData,
+    isPreliminary,
+    dataSufficiency,
     mostReportedProblem,
     mostReportedCategory,
     mostReportedDistrict,

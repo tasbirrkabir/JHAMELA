@@ -138,7 +138,9 @@ export interface WeeklyReportDTO {
   totalNewReports: number;
   totalConfirmations: number;
   activeDistrictsCount: number;
-  hasEnoughData: boolean;
+  hasEnoughData: boolean; // true when totalNewReports >= 3
+  isPreliminary: boolean; // true when 1 <= totalNewReports < 3
+  dataSufficiency: "insufficient" | "preliminary" | "sufficient";
   mostReportedProblem: {
     problemType: string;
     titleBn: string;
@@ -159,6 +161,9 @@ export interface WeeklyReportDTO {
     nameEn: string;
     count: number;
     jhamelaScore: number | null;
+    isLowConfidence?: boolean;
+    confidenceNoteBn?: string;
+    confidenceNoteEn?: string;
   } | null;
   fastestGrowingIssue: {
     clusterSlug: string;
@@ -173,6 +178,9 @@ export interface WeeklyReportDTO {
     nameEn: string;
     score: number;
     reportCount: number;
+    isLowConfidence?: boolean;
+    confidenceNoteBn?: string;
+    confidenceNoteEn?: string;
   } | null;
   mostImprovedDistrict?: {
     districtSlug: string;
