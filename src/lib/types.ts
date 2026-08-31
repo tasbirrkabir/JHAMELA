@@ -70,6 +70,7 @@ export interface ReportDTO {
   experienceText: string | null;
   userLink?: string | null;
   evidenceAttached: boolean;
+  evidenceObjectKey?: string | null;
   sameExperienceCount: number;
   reactions?: {
     sameAsReported: number;

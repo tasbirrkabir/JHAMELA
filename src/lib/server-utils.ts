@@ -152,6 +152,7 @@ export function toReportDTO(
     // user-submitted link
     userLink: r.userLink,
     evidenceAttached: r.evidenceAttached,
+    evidenceObjectKey: r.evidenceObjectKey ?? null,
     sameExperienceCount: r.sameExperienceCount ?? 0,
     problemType: r.problemType ?? null,
     clusterId: r.clusterId ?? null,

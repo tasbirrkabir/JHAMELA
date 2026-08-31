@@ -10,6 +10,7 @@ import type { ProblemType, ApproxDate, IntermediaryStatus } from "@/lib/types";
 import {
   ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Sparkles, Share2, Copy, AlertTriangle,
   DollarSign, MessageSquare, AlertCircle, PlusCircle, CheckCircle2, Lock, Banknote, ShieldAlert,
+  Paperclip, Upload, X,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -52,6 +53,53 @@ export function ReportView() {
   const [intermediary, setIntermediary] = React.useState<IntermediaryStatus>("no");
   const [hassle, setHassle] = React.useState<number>(4);
   const [honeypot, setHoneypot] = React.useState<string>("");
+
+  // Telegram Media Vault Evidence Storage
+  const [evidenceFileId, setEvidenceFileId] = React.useState<string | null>(null);
+  const [evidenceFileName, setEvidenceFileName] = React.useState<string | null>(null);
+  const [isUploadingEvidence, setIsUploadingEvidence] = React.useState<boolean>(false);
+  const [evidenceUploadError, setEvidenceUploadError] = React.useState<string | null>(null);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setEvidenceUploadError("ফাইলের আকার ৫ MB এর কম হতে হবে");
+      return;
+    }
+
+    setIsUploadingEvidence(true);
+    setEvidenceUploadError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "আপলোড ব্যর্থ হয়েছে");
+      }
+
+      setEvidenceFileId(data.fileId);
+      setEvidenceFileName(file.name);
+    } catch (err: any) {
+      setEvidenceUploadError(err.message || "ছবি আপলোড করতে সমস্যা হয়েছে");
+    } finally {
+      setIsUploadingEvidence(false);
+    }
+  };
+
+  const removeEvidence = () => {
+    setEvidenceFileId(null);
+    setEvidenceFileName(null);
+    setEvidenceUploadError(null);
+  };
 
   // Track start of report funnel
   React.useEffect(() => {
@@ -152,6 +200,8 @@ export function ReportView() {
         intermediaryStatus: intermediary,
         hassleRating: hassle,
         experienceText: experienceText.trim() || undefined,
+        evidenceObjectKey: evidenceFileId || undefined,
+        evidenceAttached: !!evidenceFileId,
         botToken,
         honeypot,
         idempotencyKey: `jh_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
@@ -516,6 +566,63 @@ export function ReportView() {
                   className="w-full p-2 text-xs bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded"
                 />
               </div>
+            </div>
+            {/* Evidence / Receipt Upload (Telegram Vault) */}
+            <div className="pt-2 border-t border-[var(--border-strong)]/20">
+              <label className="block text-xs font-bold mb-1 flex items-center justify-between">
+                <span className="flex items-center gap-1">
+                  <Paperclip className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+                  <span>রসিদ / ছবি / প্রমাণপত্র যুক্ত করুন (ঐচ্ছিক)</span>
+                </span>
+                <span className="text-[10px] font-normal text-[var(--fg-muted)]">সর্বোচ্চ ৫ MB</span>
+              </label>
+
+              {!evidenceFileId ? (
+                <div>
+                  <label className="brutal-card-sm p-3 bg-[var(--bg-canvas)] border-dashed border-2 border-[var(--border-strong)] hover:bg-[var(--bg-muted-surface)] cursor-pointer flex items-center justify-center gap-2 text-xs font-bold text-[var(--fg-primary)] transition-colors">
+                    {isUploadingEvidence ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-[var(--brand-accent)]" />
+                        <span>আপলোড হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-4 w-4 text-[var(--brand-accent)]" />
+                        <span>ফাইল সিলেক্ট করুন (JPG, PNG, PDF)</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      onChange={handleFileUpload}
+                      disabled={isUploadingEvidence}
+                      className="hidden"
+                    />
+                  </label>
+                  {evidenceUploadError && (
+                    <p className="text-[11px] text-[var(--state-danger)] mt-1 font-bold">
+                      {evidenceUploadError}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center justify-between p-2.5 bg-[var(--state-success)]/10 border-2 border-[var(--state-success)] rounded text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <CheckCircle2 className="h-4 w-4 text-[var(--state-success)] shrink-0" />
+                    <span className="font-bold truncate text-[var(--state-success)]">
+                      {evidenceFileName || "প্রমাণপত্র সংযুক্ত হয়েছে"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removeEvidence}
+                    className="p-1 hover:bg-[var(--state-success)]/20 rounded text-[var(--fg-muted)] hover:text-[var(--state-danger)] transition-colors shrink-0"
+                    title="মুছে ফেলুন"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

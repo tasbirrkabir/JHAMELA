@@ -78,10 +78,22 @@ export function ReportCard({ report }: { report: ReportDTO }) {
       {/* Badges */}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {report.evidenceAttached && (
-          <span className="brutal-pill border-2 border-[var(--state-success)] bg-[var(--state-success)]/10 text-[var(--state-success)]">
-            <Paperclip className="h-3 w-3" />
-            {t("card.evidence")}
-          </span>
+          report.evidenceObjectKey ? (
+            <a
+              href={`/api/media/${report.evidenceObjectKey}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="brutal-pill border-2 border-[var(--state-success)] bg-[var(--state-success)]/10 text-[var(--state-success)] hover:bg-[var(--state-success)]/20 transition-colors inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Paperclip className="h-3 w-3" />
+              <span>{t("card.evidence")} (প্রমাণপত্র দেখুন)</span>
+            </a>
+          ) : (
+            <span className="brutal-pill border-2 border-[var(--state-success)] bg-[var(--state-success)]/10 text-[var(--state-success)]">
+              <Paperclip className="h-3 w-3" />
+              {t("card.evidence")}
+            </span>
+          )
         )}
         <span className="brutal-pill border-2 border-[var(--border-strong)] bg-[var(--bg-muted-surface)] text-[var(--fg-muted)]">
           <ShieldCheck className="h-3 w-3" />

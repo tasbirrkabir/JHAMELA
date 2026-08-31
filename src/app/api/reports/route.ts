@@ -216,7 +216,8 @@ export async function POST(req: NextRequest) {
       // Optional user-submitted link — only stored if user explicitly entered one.
       // NEVER inherited from service metadata. Run through risk pipeline for PII.
       userLink: data.userLink ?? null,
-      evidenceAttached: false, // evidence handled separately (API_CONTRACT.md §4)
+      evidenceAttached: !!data.evidenceObjectKey || !!data.evidenceAttached,
+      evidenceObjectKey: data.evidenceObjectKey ?? null,
       moderationStatus: initialStatus,
       riskScore: risk.riskScore,
       riskFlags: JSON.stringify(risk.flags),

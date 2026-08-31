@@ -76,6 +76,10 @@ export const reportSubmissionSchema = z.object({
       { message: "Only http/https URLs are allowed" }
     ),
 
+  // Evidence file ID (from Telegram Media Vault)
+  evidenceObjectKey: z.string().trim().max(255).nullable().optional(),
+  evidenceAttached: z.boolean().optional().default(false),
+
   // anti-abuse
   botToken: z.string().min(1, "Bot verification missing"),
   honeypot: z.string().max(0, "Spam detected").optional().default(""),
