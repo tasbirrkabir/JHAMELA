@@ -1,33 +1,32 @@
 "use client";
 
+import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
-import { useApp } from "@/lib/app-store";
 import { BRAND } from "@/lib/i18n";
 import type { LegalDoc } from "@/lib/legal-content";
 import { ArrowLeft } from "lucide-react";
 
 export function LegalView({ doc }: { doc: LegalDoc }) {
   const { t, locale } = useLocale();
-  const { goHome, openPrivacy, openTerms, openGuidelines, openModerationPolicy } = useApp();
 
   const title = locale === "bn"
     ? t(`legal.${doc.key === "moderation" ? "moderation" : doc.key}.title`)
     : t(`legal.${doc.key === "moderation" ? "moderation" : doc.key}.title`);
   const intro = locale === "bn" ? doc.introBn : doc.introEn;
 
-  const siblingLinks: { key: LegalDoc["key"]; label: string; open: () => void }[] = [
-    { key: "privacy", label: t("footer.privacy"), open: openPrivacy },
-    { key: "terms", label: t("footer.terms"), open: openTerms },
-    { key: "guidelines", label: t("footer.guidelines"), open: openGuidelines },
-    { key: "moderation", label: t("footer.moderation"), open: openModerationPolicy },
+  const siblingLinks: { key: LegalDoc["key"]; label: string; href: string }[] = [
+    { key: "privacy", label: t("footer.privacy"), href: "/privacy" },
+    { key: "terms", label: t("footer.terms"), href: "/terms" },
+    { key: "guidelines", label: t("footer.guidelines"), href: "/guidelines" },
+    { key: "moderation", label: t("footer.moderation"), href: "/moderation-policy" },
   ];
 
   return (
     <div className="mx-auto max-w-3xl flex-1 px-4 py-6">
-      <button onClick={goHome} className="brutal-btn mb-6 bg-[var(--bg-surface)] px-3 py-2 font-body-bn text-sm">
+      <Link href="/" className="brutal-btn mb-6 inline-flex items-center gap-2 bg-[var(--bg-surface)] px-3 py-2 font-body-bn text-sm">
         <ArrowLeft className="h-4 w-4" />
         {t("legal.back")}
-      </button>
+      </Link>
 
       <article className="brutal-card-sm overflow-hidden">
         {/* Header band */}
@@ -84,21 +83,19 @@ export function LegalView({ doc }: { doc: LegalDoc }) {
       {/* Sibling links */}
       <nav className="mt-6 flex flex-wrap gap-2" aria-label="Legal navigation">
         {siblingLinks.filter((l) => l.key !== doc.key).map((l) => (
-          <button
+          <Link
             key={l.key}
-            onClick={l.open}
+            href={l.href}
             className="brutal-pill border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] font-body-bn text-xs hover:bg-[var(--bg-muted-surface)]"
           >
             {l.label}
-          </button>
+          </Link>
         ))}
       </nav>
     </div>
   );
 }
 
-// Bengali numerals helper (kept local to avoid extra import surface)
-const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
 function toBn(n: number): string {
-  return String(n).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+  return String(n).replace(/[0-9]/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 }

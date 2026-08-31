@@ -69,7 +69,7 @@ export default async function IssuesIndexPage() {
                     <span>সক্রিয় সমস্যা</span>
                   </span>
                   <span className="font-latin text-xs font-bold px-2 py-0.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded">
-                    স্কোর: {cluster.jhamelaScore.toFixed(1)}/১০
+                    স্কোর: {cluster.jhamelaScore != null ? `${cluster.jhamelaScore.toFixed(1)}/১০` : "—"}
                   </span>
                 </div>
 

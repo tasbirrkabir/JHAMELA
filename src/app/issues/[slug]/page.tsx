@@ -102,7 +102,7 @@ export default async function IssueDetailPage({
           <div className="p-3 bg-white/10 border border-white/20 rounded">
             <span className="font-body-bn text-xs text-white/70 block">ঝামেলা স্কোর</span>
             <span className="font-latin text-xl font-bold text-[var(--brand-accent)]">
-              {cluster.jhamelaScore.toFixed(1)} / ১০
+              {cluster.jhamelaScore != null ? `${cluster.jhamelaScore.toFixed(1)} / ১০` : "—"}
             </span>
           </div>
           <div className="p-3 bg-white/10 border border-white/20 rounded col-span-2 sm:col-span-1">

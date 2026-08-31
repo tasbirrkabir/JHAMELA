@@ -15,8 +15,10 @@ export default function HomePage() {
     const slug = params.get("slug");
     const reportId = params.get("reportId");
 
-    if (view === "admin" || reportId) {
+    if (view === "admin") {
       router.replace(reportId ? `/admin?reportId=${reportId}` : "/admin");
+    } else if (reportId && !view) {
+      router.replace(`/reports/${reportId}`);
     } else if (view === "report") {
       router.replace(params.get("service") ? `/share?service=${params.get("service")}` : "/share");
     } else if (view === "service" && slug) {
