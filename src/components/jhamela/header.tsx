@@ -11,7 +11,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b-[3px] border-brutal bg-[var(--bg-canvas)]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 bg-[var(--bg-canvas)] border-b-[3px] border-brutal">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         {/* Brand */}
         <Link
@@ -25,54 +25,30 @@ export function Header() {
           </span>
         </Link>
 
-        {/* Desktop nav — PUBLIC ONLY */}
-        <nav className="hidden items-center gap-1.5 md:flex" aria-label="Primary">
+        {/* Desktop nav — Clean original navigation matching brand design */}
+        <nav className="hidden items-center gap-3 sm:flex" aria-label="Primary">
           <Link
             href="/"
-            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+            className="font-body-bn rounded px-2 py-1 text-sm font-semibold transition-colors hover:text-[var(--brand-primary)]"
           >
             {t("nav.home")}
           </Link>
           <Link
-            href="/map"
-            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
-          >
-            {t("nav.map")}
-          </Link>
-          <Link
-            href="/weekly-report"
-            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
-          >
-            {t("nav.weekly")}
-          </Link>
-          <Link
-            href="/reports"
-            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
-          >
-            {locale === "bn" ? "অভিজ্ঞতা" : "Reports"}
-          </Link>
-          <Link
-            href="/services"
-            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
-          >
-            {locale === "bn" ? "সেবা সমূহ" : "Services"}
-          </Link>
-          <Link
             href="/about"
-            className="font-body-bn rounded px-3 py-2 text-sm font-semibold transition-colors hover:bg-[var(--bg-muted-surface)]"
+            className="font-body-bn rounded px-2 py-1 text-sm font-semibold transition-colors hover:text-[var(--brand-primary)]"
           >
             {t("nav.about")}
           </Link>
           <button
             onClick={toggleLocale}
-            className="brutal-btn bg-[var(--bg-surface)] px-3 py-1.5 font-latin text-sm text-[var(--fg-primary)] ml-1"
+            className="brutal-btn bg-[var(--bg-surface)] px-3 py-1 font-latin text-sm font-bold text-[var(--fg-primary)]"
             aria-label={locale === "bn" ? "Switch to English" : "বাংলায় পরিবর্তন করুন"}
           >
-            <span className="font-latin">{locale === "bn" ? "EN" : "বাংলা"}</span>
+            {locale === "bn" ? "EN" : "বাংলা"}
           </button>
           <Link
             href="/share"
-            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white shadow-hard-sm ml-1"
+            className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 font-body-bn text-sm font-bold text-white shadow-hard-sm"
           >
             {t("nav.report")}
           </Link>
@@ -81,7 +57,7 @@ export function Header() {
         {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen((v) => !v)}
-          className="brutal-btn bg-[var(--bg-surface)] p-2 md:hidden flex items-center justify-center"
+          className="brutal-btn bg-[var(--bg-surface)] p-2 sm:hidden flex items-center justify-center"
           aria-label="Menu"
           aria-expanded={mobileOpen}
         >
@@ -89,63 +65,69 @@ export function Header() {
         </button>
       </div>
 
+      {/* Red diagonal brutalist stripe banner under header */}
+      <div className="brutal-stripes h-1.5 w-full" aria-hidden="true" />
+
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="border-t-[3px] border-brutal bg-[var(--bg-surface)] md:hidden">
-          <div className="flex flex-col gap-1 p-4">
+        <div className="border-t-2 border-brutal bg-[var(--bg-surface)] sm:hidden">
+          <div className="flex flex-col gap-2 p-4">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
-              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {t("nav.home")}
             </Link>
             <Link
               href="/map"
               onClick={() => setMobileOpen(false)}
-              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {t("nav.map")}
             </Link>
             <Link
               href="/weekly-report"
               onClick={() => setMobileOpen(false)}
-              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {t("nav.weekly")}
             </Link>
             <Link
               href="/reports"
               onClick={() => setMobileOpen(false)}
-              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {locale === "bn" ? "সকল অভিজ্ঞতা" : "All Reports"}
             </Link>
             <Link
               href="/services"
               onClick={() => setMobileOpen(false)}
-              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {locale === "bn" ? "সেবা সমূহ" : "Services"}
             </Link>
             <Link
               href="/about"
               onClick={() => setMobileOpen(false)}
-              className="font-body-bn border-b border-[var(--border-strong)]/20 px-2 py-2.5 text-left text-base font-semibold"
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {t("nav.about")}
             </Link>
-            <div className="flex gap-2 pt-2">
+            <div className="flex items-center justify-between pt-2">
               <button
-                onClick={toggleLocale}
-                className="brutal-btn flex-1 bg-[var(--bg-canvas)] px-3 py-2 text-sm font-latin"
+                onClick={() => {
+                  toggleLocale();
+                  setMobileOpen(false);
+                }}
+                className="brutal-btn bg-[var(--bg-canvas)] px-3 py-1.5 font-latin text-sm font-bold text-[var(--fg-primary)]"
               >
-                {locale === "bn" ? "English" : "বাংলা"}
+                {locale === "bn" ? "English Version" : "বাংলা সংস্করণ"}
               </button>
               <Link
                 href="/share"
                 onClick={() => setMobileOpen(false)}
-                className="brutal-btn flex-1 bg-[var(--brand-accent)] px-4 py-2 text-sm font-bold text-white text-center"
+                className="brutal-btn bg-[var(--brand-accent)] px-4 py-2 font-body-bn text-sm font-bold text-white shadow-hard-sm"
               >
                 {t("nav.report")}
               </Link>
