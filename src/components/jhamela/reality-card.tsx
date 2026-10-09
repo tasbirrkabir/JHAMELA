@@ -5,7 +5,8 @@ import type { ReportDTO } from "@/lib/types";
 import { formatBdt, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { ShareButton } from "@/components/jhamela/share-modal";
 import { BookmarkButton } from "@/components/jhamela/bookmark-button";
-import { ShieldCheck, MapPin, Calendar, Clock, Banknote, Users, Sparkles, Copy, Check } from "lucide-react";
+import { downloadElementAsPng, copyElementAsImage } from "@/lib/export-image";
+import { ShieldCheck, MapPin, Calendar, Clock, Banknote, Users, Sparkles, Copy, Check, Download, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 interface RealityCardProps {
@@ -15,6 +16,10 @@ interface RealityCardProps {
 
 export function RealityCard({ report, showActions = true }: RealityCardProps) {
   const [copied, setCopied] = React.useState(false);
+  const [downloading, setDownloading] = React.useState(false);
+  const [copyingImage, setCopyingImage] = React.useState(false);
+
+  const cardId = `reality-card-${report.id}`;
 
   const intermediaryLabel: Record<string, string> = {
     yes: "দালাল প্রয়োজন হয়েছিল",
@@ -26,6 +31,25 @@ export function RealityCard({ report, showActions = true }: RealityCardProps) {
   const serviceName = report.serviceNameBn || report.serviceText || "নাগরিক সেবা";
   const locationLabel = report.locationLabelBn || "বাংলাদেশ";
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/reports/${report.id}` : `https://jhamela-gules.vercel.app/reports/${report.id}`;
+
+  const handleDownloadPng = async () => {
+    setDownloading(true);
+    await downloadElementAsPng(cardId, {
+      fileName: `jhamela-report-${report.id.slice(-6)}.png`,
+      pixelRatio: 2.5,
+      backgroundColor: "#FAF8F5",
+    });
+    setDownloading(false);
+  };
+
+  const handleCopyImage = async () => {
+    setCopyingImage(true);
+    await copyElementAsImage(cardId, {
+      pixelRatio: 2.5,
+      backgroundColor: "#FAF8F5",
+    });
+    setCopyingImage(false);
+  };
 
   const handleCopyText = () => {
     const text = `【বাস্তব অভিজ্ঞতা — ${serviceName}】\n📍 এলাকা: ${locationLabel}\n💰 খরচ: ${report.totalCost ? `৳${toBnDigits(report.totalCost)}` : "অপ্রকাশিত"}\n⏱ সময়: ${report.timeTakenDays ? `${toBnDigits(report.timeTakenDays)} দিন` : "অপ্রকাশিত"}\n👤 দালাল: ${intermediaryLabel[report.intermediaryStatus] || report.intermediaryStatus}\n\n"${report.experienceText || ""}"\n\n🔍 বিস্তারিত ও অন্যান্য রিপোর্ট দেখুন: ${shareUrl}`;
@@ -39,8 +63,8 @@ export function RealityCard({ report, showActions = true }: RealityCardProps) {
     <div className="space-y-3">
       {/* Visual Reality Card container for screenshot & sharing */}
       <div
-        id={`reality-card-${report.id}`}
-        className="relative overflow-hidden rounded-xl border-[3px] border-[var(--border-strong)] bg-[var(--bg-canvas)] p-5 sm:p-7 shadow-[6px_6px_0px_0px_rgba(13,56,42,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.9)]"
+        id={cardId}
+        className="relative overflow-hidden rounded-xl border-[3px] border-[var(--border-strong)] bg-[#FAF8F5] dark:bg-[#151D19] p-5 sm:p-7 shadow-[6px_6px_0px_0px_rgba(13,56,42,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.9)] text-[var(--fg-primary)]"
       >
         {/* Top Header Badge & Logo */}
         <div className="flex items-center justify-between border-b-2 border-[var(--border-strong)]/30 pb-3">
@@ -49,7 +73,7 @@ export function RealityCard({ report, showActions = true }: RealityCardProps) {
               ঝ
             </span>
             <div>
-              <span className="font-display-bn text-sm font-black tracking-wide text-[var(--brand-primary)]">
+              <span className="font-display-bn text-sm font-black tracking-wide text-[var(--brand-primary)] dark:text-emerald-400">
                 ঝামেলা • JHAMELA
               </span>
               <span className="block font-latin text-[10px] font-bold uppercase tracking-wider text-[var(--fg-muted)]">
@@ -140,10 +164,10 @@ export function RealityCard({ report, showActions = true }: RealityCardProps) {
         </div>
       </div>
 
-      {/* Share / Copy / Actions Bar */}
+      {/* Share / Copy / Download Actions Bar */}
       {showActions && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
             <BookmarkButton
               item={{
                 id: report.id,
@@ -155,6 +179,24 @@ export function RealityCard({ report, showActions = true }: RealityCardProps) {
                 locationLabel: locationLabel,
               }}
             />
+
+            <button
+              onClick={handleDownloadPng}
+              disabled={downloading}
+              className="brutal-btn px-3 py-1.5 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center gap-1.5 shadow-hard-sm disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>{downloading ? "প্রস্তুত..." : "PNG ডাউনলোড"}</span>
+            </button>
+
+            <button
+              onClick={handleCopyImage}
+              disabled={copyingImage}
+              className="brutal-btn px-3 py-1.5 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <ImageIcon className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+              <span>{copyingImage ? "কপি..." : "ছবি কপি"}</span>
+            </button>
 
             <button
               onClick={handleCopyText}

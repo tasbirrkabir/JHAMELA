@@ -8,9 +8,10 @@ import { toBnDigits } from "@/components/jhamela/ui-primitives";
 import { BangladeshGeoCanvas } from "@/components/jhamela/bangladesh-geo-canvas";
 import { JhamelaScoreBadge } from "@/components/jhamela/jhamela-score-badge";
 import { ReportCard } from "@/components/jhamela/report-card";
+import { MapExportModal } from "@/components/jhamela/map-export-modal";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { MapSummaryDTO, ReportDTO } from "@/lib/types";
-import { MapPin, TrendingUp, AlertTriangle, Loader2, ArrowRight, Search, PlusCircle } from "lucide-react";
+import { MapPin, TrendingUp, AlertTriangle, Loader2, ArrowRight, Search, PlusCircle, Sparkles, Download } from "lucide-react";
 
 export function BangladeshMapView() {
   const { t, locale } = useLocale();
@@ -23,6 +24,7 @@ export function BangladeshMapView() {
   const [districtSearch, setDistrictSearch] = React.useState("");
   const [divisionReports, setDivisionReports] = React.useState<ReportDTO[]>([]);
   const [reportsLoading, setReportsLoading] = React.useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = React.useState(false);
 
   React.useEffect(() => {
     trackGrowthEvent("map_location_viewed", { period });
@@ -103,37 +105,47 @@ export function BangladeshMapView() {
           </p>
         </div>
 
-        {/* Time period filter tabs */}
-        <div className="flex items-center gap-1 bg-[var(--bg-surface)] p-1 border-2 border-[var(--border-strong)] rounded-lg shadow-hard-sm">
+        {/* Time period filter tabs & Export button */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1 bg-[var(--bg-surface)] p-1 border-2 border-[var(--border-strong)] rounded-lg shadow-hard-sm">
+            <button
+              onClick={() => setPeriod("all")}
+              className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded transition-all ${
+                period === "all"
+                  ? "bg-[var(--brand-primary)] text-white shadow-hard-sm"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+              }`}
+            >
+              {t("map.filter.all")}
+            </button>
+            <button
+              onClick={() => setPeriod("30d")}
+              className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded transition-all ${
+                period === "30d"
+                  ? "bg-[var(--brand-primary)] text-white shadow-hard-sm"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+              }`}
+            >
+              {t("map.filter.30d")}
+            </button>
+            <button
+              onClick={() => setPeriod("7d")}
+              className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded transition-all ${
+                period === "7d"
+                  ? "bg-[var(--brand-primary)] text-white shadow-hard-sm"
+                  : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+              }`}
+            >
+              {t("map.filter.7d")}
+            </button>
+          </div>
+
           <button
-            onClick={() => setPeriod("all")}
-            className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded transition-all ${
-              period === "all"
-                ? "bg-[var(--brand-primary)] text-white shadow-hard-sm"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            }`}
+            onClick={() => setIsExportModalOpen(true)}
+            className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center gap-1.5 shadow-hard-sm hover:bg-[var(--brand-accent)] transition-colors"
           >
-            {t("map.filter.all")}
-          </button>
-          <button
-            onClick={() => setPeriod("30d")}
-            className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded transition-all ${
-              period === "30d"
-                ? "bg-[var(--brand-primary)] text-white shadow-hard-sm"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            }`}
-          >
-            {t("map.filter.30d")}
-          </button>
-          <button
-            onClick={() => setPeriod("7d")}
-            className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded transition-all ${
-              period === "7d"
-                ? "bg-[var(--brand-primary)] text-white shadow-hard-sm"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            }`}
-          >
-            {t("map.filter.7d")}
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>ম্যাপ কার্ড এক্সপোর্ট</span>
           </button>
         </div>
       </div>
@@ -309,6 +321,13 @@ export function BangladeshMapView() {
                     <span>{selectedDivision.nameBn} বিভাগীয় পেজ</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
+                  <button
+                    onClick={() => setIsExportModalOpen(true)}
+                    className="flex-1 brutal-btn bg-[var(--bg-muted-surface)] px-4 py-2.5 text-xs font-bold font-body-bn text-[var(--brand-primary)] flex items-center justify-center gap-2 border-2 border-[var(--border-strong)]"
+                  >
+                    <Sparkles className="h-4 w-4 text-[var(--brand-accent)]" />
+                    <span>কার্ড এক্সপোর্ট</span>
+                  </button>
                   <Link
                     href="/share"
                     className="flex-1 brutal-btn bg-[var(--brand-accent)] px-4 py-2.5 text-xs font-bold font-body-bn text-white flex items-center justify-center gap-2 shadow-hard-sm"
@@ -345,6 +364,16 @@ export function BangladeshMapView() {
           </div>
         </div>
       )}
+
+      {/* Map Card Export & Share Modal */}
+      <MapExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        selectedDivision={selectedDivision}
+        allDivisions={data?.divisions || []}
+        districts={matchingDistricts}
+        period={period}
+      />
     </div>
   );
 }

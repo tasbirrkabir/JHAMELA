@@ -4,7 +4,8 @@ import * as React from "react";
 import type { ReportDTO } from "@/lib/types";
 import { formatBdt, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { ShareButton } from "@/components/jhamela/share-modal";
-import { Receipt, Check, Copy, Printer, ShieldCheck } from "lucide-react";
+import { downloadElementAsPng, copyElementAsImage } from "@/lib/export-image";
+import { Receipt, Check, Copy, Printer, ShieldCheck, Download, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 interface GroundRealityReceiptProps {
@@ -15,7 +16,10 @@ interface GroundRealityReceiptProps {
 
 export function GroundRealityReceipt({ report, officialCost, officialDays }: GroundRealityReceiptProps) {
   const [copied, setCopied] = React.useState(false);
+  const [downloading, setDownloading] = React.useState(false);
+  const [copyingImage, setCopyingImage] = React.useState(false);
 
+  const receiptId = `receipt-${report.id}`;
   const serviceName = report.serviceNameBn || report.serviceText || "নাগরিক সেবা";
   const locationLabel = report.locationLabelBn || "বাংলাদেশ";
   const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/reports/${report.id}` : `https://jhamela-gules.vercel.app/reports/${report.id}`;
@@ -25,6 +29,25 @@ export function GroundRealityReceipt({ report, officialCost, officialDays }: Gro
     no: "দালাল ছাড়া সম্পন্ন (NO)",
     assisted_by_known_person: "পরিচিত কারও সহায়তা (ASSISTED)",
     prefer_not_to_say: "অপ্রকাশিত (N/A)",
+  };
+
+  const handleDownloadPng = async () => {
+    setDownloading(true);
+    await downloadElementAsPng(receiptId, {
+      fileName: `jhamela-receipt-${report.id.slice(-6)}.png`,
+      pixelRatio: 2.5,
+      backgroundColor: "#FAF8F5",
+    });
+    setDownloading(false);
+  };
+
+  const handleCopyImage = async () => {
+    setCopyingImage(true);
+    await copyElementAsImage(receiptId, {
+      pixelRatio: 2.5,
+      backgroundColor: "#FAF8F5",
+    });
+    setCopyingImage(false);
   };
 
   const handleCopyReceipt = () => {
@@ -45,7 +68,7 @@ export function GroundRealityReceipt({ report, officialCost, officialDays }: Gro
     <div className="space-y-4">
       {/* Receipt Card */}
       <div
-        id={`receipt-${report.id}`}
+        id={receiptId}
         className="relative mx-auto max-w-md overflow-hidden rounded-md border-[2px] border-[var(--border-strong)] bg-[#FAF8F5] dark:bg-[#1A231F] p-6 shadow-hard text-[var(--fg-primary)] font-mono text-xs"
       >
         {/* Top jagged / dashed border representation */}
@@ -146,13 +169,31 @@ export function GroundRealityReceipt({ report, officialCost, officialDays }: Gro
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+        <button
+          onClick={handleDownloadPng}
+          disabled={downloading}
+          className="brutal-btn px-3 py-1.5 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center gap-1.5 shadow-hard-sm disabled:opacity-50"
+        >
+          <Download className="h-3.5 w-3.5" />
+          <span>{downloading ? "প্রস্তুত..." : "PNG ডাউনলোড"}</span>
+        </button>
+
+        <button
+          onClick={handleCopyImage}
+          disabled={copyingImage}
+          className="brutal-btn px-3 py-1.5 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center gap-1.5 disabled:opacity-50"
+        >
+          <ImageIcon className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+          <span>{copyingImage ? "কপি..." : "ছবি কপি"}</span>
+        </button>
+
         <button
           onClick={handleCopyReceipt}
           className="brutal-btn px-3 py-1.5 text-xs font-bold font-body-bn bg-[var(--bg-surface)] flex items-center gap-1.5"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-[var(--state-success)]" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? "কপি হয়েছে" : "রসিদ কপি করুন"}</span>
+          <span>{copied ? "কপি হয়েছে" : "রসিদ টেক্সট কপি"}</span>
         </button>
 
         <ShareButton
