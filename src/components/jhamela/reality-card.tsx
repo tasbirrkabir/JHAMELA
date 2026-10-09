@@ -12,13 +12,14 @@ import {
   Clock, 
   Banknote, 
   Users, 
-  Sparkles, 
+  Activity, 
   Copy, 
   Check, 
   Download, 
   Image as ImageIcon,
   Square,
-  RectangleVertical
+  RectangleVertical,
+  Compass
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -87,6 +88,7 @@ export function RealityCard({
       {/* Aspect Ratio / Size Selector Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-hard-sm">
         <div className="flex items-center gap-1.5 text-xs font-bold font-body-bn text-[var(--fg-muted)]">
+          <Compass className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
           <span>কার্ড সাইজ:</span>
         </div>
 
@@ -122,14 +124,14 @@ export function RealityCard({
       </div>
 
       {/* Visual Reality Card container for screenshot & sharing */}
-      <div className="flex justify-center w-full overflow-hidden">
+      <div className="flex justify-center w-full">
         <div
           id={cardId}
           className={`relative w-full ${
             aspectRatio === "1:1"
-              ? "max-w-[540px] aspect-square flex flex-col justify-between p-5 sm:p-6"
-              : "max-w-[500px] aspect-[4/5] flex flex-col justify-between p-6 sm:p-7"
-          } overflow-hidden rounded-xl border-[3px] border-[var(--border-strong)] bg-[#FAF8F5] dark:bg-[#151D19] shadow-[6px_6px_0px_0px_rgba(13,56,42,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.9)] text-[var(--fg-primary)]`}
+              ? "max-w-[540px] p-4 sm:p-5"
+              : "max-w-[480px] p-5 sm:p-6"
+          } rounded-xl border-[3px] border-[var(--border-strong)] bg-[#FAF8F5] dark:bg-[#151D19] shadow-[6px_6px_0px_0px_rgba(13,56,42,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.9)] text-[var(--fg-primary)] space-y-3`}
         >
           {/* Top Header Badge & Logo */}
           <div className="flex items-center justify-between border-b-2 border-[var(--border-strong)]/30 pb-2.5">
@@ -138,26 +140,26 @@ export function RealityCard({
                 ঝ
               </span>
               <div>
-                <span className="font-display-bn text-sm font-black tracking-wide text-[var(--brand-primary)] dark:text-emerald-400">
+                <span className="font-display-bn text-sm font-black tracking-wide text-[var(--brand-primary)] dark:text-emerald-400 leading-none">
                   ঝামেলা • JHAMELA
                 </span>
-                <span className="block font-latin text-[9px] font-bold uppercase tracking-wider text-[var(--fg-muted)]">
+                <span className="block font-latin text-[9px] font-bold uppercase tracking-wider text-[var(--fg-muted)] mt-0.5">
                   Ground Reality Card • {aspectRatio === "1:1" ? "1080×1080 (1:1)" : "1080×1350 (4:5)"}
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 rounded-full border border-[var(--state-success)] bg-[var(--state-success)]/10 px-2.5 py-0.5 text-[10px] font-bold font-body-bn text-[var(--state-success)]">
+            <div className="flex items-center gap-1 rounded-full border border-[var(--state-success)] bg-[var(--state-success)]/10 px-2 py-0.5 text-[10px] font-bold font-body-bn text-[var(--state-success)]">
               <ShieldCheck className="h-3 w-3" />
-              <span>যাচাইকৃত বেনামি রিপোর্ট</span>
+              <span>যাচাইকৃত রিপোর্ট</span>
             </div>
           </div>
 
           {/* Service & Location Highlight */}
-          <div className="mt-2 space-y-0.5">
+          <div className="space-y-1">
             <div className="inline-flex items-center gap-1.5 rounded bg-[var(--brand-primary)] px-2.5 py-1 text-xs font-bold font-body-bn text-white">
               <span>{serviceName}</span>
             </div>
-            <div className="flex items-center gap-1 text-xs font-body-bn text-[var(--fg-muted)] pt-0.5">
+            <div className="flex items-center gap-1 text-xs font-body-bn text-[var(--fg-muted)]">
               <MapPin className="h-3.5 w-3.5 text-[var(--state-danger)] shrink-0" />
               <span>{locationLabel}</span>
             </div>
@@ -165,16 +167,16 @@ export function RealityCard({
 
           {/* Key Real Quote / Narrative */}
           {report.experienceText ? (
-            <div className="relative my-2.5 rounded-lg border-2 border-[var(--border-strong)]/40 bg-[var(--bg-surface)] p-3.5 flex-1 flex flex-col justify-center">
+            <div className="relative rounded-lg border-2 border-[var(--border-strong)]/40 bg-[var(--bg-surface)] p-3.5">
               <span className="absolute -top-2.5 left-4 bg-[var(--brand-accent)] px-2 py-0.5 font-display-bn text-[9px] font-bold text-white rounded">
                 নাগরিকের বাস্তব অভিজ্ঞতা
               </span>
-              <p className="font-body-bn text-xs sm:text-sm leading-relaxed text-[var(--fg-primary)] pt-1 italic line-clamp-4">
+              <p className="font-body-bn text-xs sm:text-sm leading-relaxed text-[var(--fg-primary)] pt-1 italic">
                 “{report.experienceText}”
               </p>
             </div>
           ) : (
-            <div className="my-2.5 rounded-lg border-2 border-dashed border-[var(--border-strong)]/40 bg-[var(--bg-surface)] p-3 text-center text-xs font-body-bn text-[var(--fg-muted)] flex-1 flex items-center justify-center">
+            <div className="rounded-lg border-2 border-dashed border-[var(--border-strong)]/40 bg-[var(--bg-surface)] p-3 text-center text-xs font-body-bn text-[var(--fg-muted)]">
               কোনো লিখিত বিবরণ নেই (শুধুমাত্র সাংখ্যিক উপাত্ত সরবরাহ করা হয়েছে)
             </div>
           )}
@@ -213,7 +215,7 @@ export function RealityCard({
 
             <div className="space-y-0.5">
               <span className="font-body-bn text-[9px] font-bold uppercase text-[var(--fg-muted)] flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-[var(--brand-accent)]" />
+                <Activity className="h-3 w-3 text-[var(--brand-accent)]" />
                 ভোগান্তির মাত্রা
               </span>
               <span className="font-latin text-sm font-black text-[var(--brand-accent)] block">
@@ -223,7 +225,7 @@ export function RealityCard({
           </div>
 
           {/* Card Footer */}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--border-strong)]/20 pt-2 text-[10px] font-body-bn text-[var(--fg-muted)]">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[var(--border-strong)]/20 pt-2 text-[10px] font-body-bn text-[var(--fg-muted)]">
             <span>তথ্যসূত্র: jhamela-gules.vercel.app</span>
             <span className="font-latin">{new Date(report.submittedAt).toLocaleDateString("bn-BD")}</span>
           </div>
@@ -232,50 +234,40 @@ export function RealityCard({
 
       {/* Share / Copy / Download Actions Bar */}
       {showActions && (
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <BookmarkButton
-              item={{
-                id: report.id,
-                type: "report",
-                title: `${serviceName} — ${locationLabel}`,
-                subtitle: report.experienceText ? report.experienceText.slice(0, 70) + "..." : undefined,
-                url: `/reports/${report.id}`,
-                serviceSlug: report.serviceSlug,
-                locationLabel: locationLabel,
-              }}
-            />
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <BookmarkButton
+            item={{
+              id: report.id,
+              type: "report",
+              title: `${serviceName} — ${locationLabel}`,
+              subtitle: report.experienceText ? report.experienceText.slice(0, 70) + "..." : undefined,
+              url: `/reports/${report.id}`,
+              serviceSlug: report.serviceSlug,
+              locationLabel: locationLabel,
+            }}
+          />
 
-            <button
-              onClick={handleDownloadPng}
-              disabled={downloading}
-              className="brutal-btn px-3.5 py-2 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center gap-1.5 shadow-hard-sm disabled:opacity-50"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>
-                {downloading 
-                  ? "প্রস্তুত..." 
-                  : `PNG ডাউনলোড (${aspectRatio === "1:1" ? "1080×1080" : "1080×1350"})`}
-              </span>
-            </button>
+          <button
+            onClick={handleDownloadPng}
+            disabled={downloading}
+            className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center justify-center gap-1.5 shadow-hard-sm disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>
+              {downloading 
+                ? "প্রস্তুত..." 
+                : `PNG ডাউনলোড (${aspectRatio === "1:1" ? "1080×1080" : "1080×1350"})`}
+            </span>
+          </button>
 
-            <button
-              onClick={handleCopyImage}
-              disabled={copyingImage}
-              className="brutal-btn px-3.5 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center gap-1.5 disabled:opacity-50"
-            >
-              <ImageIcon className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
-              <span>{copyingImage ? "কপি..." : "ছবি কপি"}</span>
-            </button>
-
-            <button
-              onClick={handleCopyText}
-              className="brutal-btn px-3.5 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] flex items-center gap-1.5"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-[var(--state-success)]" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "কপি হয়েছে" : "টেক্সট কপি"}</span>
-            </button>
-          </div>
+          <button
+            onClick={handleCopyImage}
+            disabled={copyingImage}
+            className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center justify-center gap-1.5 disabled:opacity-50"
+          >
+            <ImageIcon className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+            <span>{copyingImage ? "কপি হচ্ছে..." : "ছবি কপি"}</span>
+          </button>
 
           <ShareButton
             title={`${serviceName} — বাস্তব অভিজ্ঞতা`}

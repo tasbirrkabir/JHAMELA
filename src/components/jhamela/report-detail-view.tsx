@@ -11,7 +11,7 @@ import { HelpfulVote } from "@/components/jhamela/helpful-vote";
 import { AddUpdateModal } from "@/components/jhamela/add-update-modal";
 import {
   ShieldCheck, MapPin, Tag, Briefcase, Lock, ArrowRight, Layout,
-  Receipt, Sparkles, Clock, CheckCircle2, History
+  Receipt, Activity, Clock, CheckCircle2, History
 } from "lucide-react";
 import Link from "next/link";
 
@@ -128,7 +128,7 @@ export function ReportDetailView({
               : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
           }`}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Activity className="h-3.5 w-3.5" />
           <span>বাস্তবতা কার্ড (শেয়ারযোগ্য)</span>
         </button>
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Flame, ArrowRight, ShieldAlert, Sparkles, Users } from "lucide-react";
+import { Flame, ArrowRight, ShieldAlert, Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ export default async function IssuesIndexPage() {
       {/* Clusters List */}
       {clusters.length === 0 ? (
         <div className="brutal-card p-8 bg-[var(--bg-surface)] border-brutal text-center space-y-3">
-          <Sparkles className="h-8 w-8 text-[var(--brand-accent)] mx-auto" />
+          <ShieldAlert className="h-8 w-8 text-[var(--brand-accent)] mx-auto" />
           <h2 className="font-display-bn text-xl font-bold">এখনও কোনো সক্রিয় সমস্যা ক্লাস্টার নেই</h2>
           <p className="font-body-bn text-xs text-[var(--fg-muted)]">
             নাগরিকদের রিপোর্ট জমা পড়ার সাথে সাথে স্বয়ংক্রিয়ভাবে নতুন সমস্যা ক্লাস্টার তৈরি হবে।

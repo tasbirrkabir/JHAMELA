@@ -11,7 +11,7 @@ import { ReportCard } from "@/components/jhamela/report-card";
 import { MapExportModal } from "@/components/jhamela/map-export-modal";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { MapSummaryDTO, ReportDTO } from "@/lib/types";
-import { MapPin, TrendingUp, AlertTriangle, Loader2, ArrowRight, Search, PlusCircle, Sparkles, Download } from "lucide-react";
+import { MapPin, TrendingUp, AlertTriangle, Loader2, ArrowRight, Search, PlusCircle, Compass, Download } from "lucide-react";
 
 export function BangladeshMapView() {
   const { t, locale } = useLocale();
@@ -144,7 +144,7 @@ export function BangladeshMapView() {
             onClick={() => setIsExportModalOpen(true)}
             className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center gap-1.5 shadow-hard-sm hover:bg-[var(--brand-accent)] transition-colors"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Compass className="h-3.5 w-3.5" />
             <span>ম্যাপ কার্ড এক্সপোর্ট</span>
           </button>
         </div>
@@ -325,7 +325,7 @@ export function BangladeshMapView() {
                     onClick={() => setIsExportModalOpen(true)}
                     className="flex-1 brutal-btn bg-[var(--bg-muted-surface)] px-4 py-2.5 text-xs font-bold font-body-bn text-[var(--brand-primary)] flex items-center justify-center gap-2 border-2 border-[var(--border-strong)]"
                   >
-                    <Sparkles className="h-4 w-4 text-[var(--brand-accent)]" />
+                    <Compass className="h-4 w-4 text-[var(--brand-accent)]" />
                     <span>কার্ড এক্সপোর্ট</span>
                   </button>
                   <Link

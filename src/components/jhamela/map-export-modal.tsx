@@ -4,7 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { MapRealityCard } from "@/components/jhamela/map-reality-card";
 import type { MapLocationSummaryDTO } from "@/lib/types";
-import { X, Sparkles, MapPin, Globe } from "lucide-react";
+import { X, Compass, MapPin, Globe } from "lucide-react";
 
 interface MapExportModalProps {
   isOpen: boolean;
@@ -43,7 +43,7 @@ export function MapExportModal({
           <div className="flex items-center justify-between border-b-2 border-[var(--border-strong)]/20 pb-3 mb-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold font-body-bn text-[var(--brand-accent)] uppercase">
-                <Sparkles className="h-3.5 w-3.5" />
+                <Compass className="h-3.5 w-3.5" />
                 <span>ম্যাপ কার্ড এক্সপোর্ট ও শেয়ার</span>
               </div>
               <DialogPrimitive.Title className="font-display-bn text-xl sm:text-2xl font-bold text-[var(--fg-primary)]">

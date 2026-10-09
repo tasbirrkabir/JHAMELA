@@ -3,7 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { toReportDTO } from "@/lib/server-utils";
 import { ReportCard } from "@/components/jhamela/report-card";
-import { FileText, ShieldAlert, Sparkles, Filter, MapPin } from "lucide-react";
+import { FileText, ShieldAlert, Filter, MapPin } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 

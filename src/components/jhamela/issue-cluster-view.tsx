@@ -8,7 +8,7 @@ import { JhamelaScoreBadge } from "@/components/jhamela/jhamela-score-badge";
 import { ReportCard } from "@/components/jhamela/report-card";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { IssueClusterDTO } from "@/lib/types";
-import { Users, TrendingUp, Sparkles, ArrowLeft, Loader2, Share2, Check, CheckCircle2, UserCheck } from "lucide-react";
+import { Users, TrendingUp, Flame, ArrowLeft, Loader2, Share2, Check, CheckCircle2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 
 export function IssueClusterView() {
@@ -119,7 +119,7 @@ export function IssueClusterView() {
       <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-[var(--border-strong)] rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold font-body-bn shadow-hard-sm">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Flame className="h-3.5 w-3.5" />
             <span>সমস্যা ক্লাস্টার #{cluster.slug.slice(0, 8)}</span>
           </div>
 

@@ -7,7 +7,7 @@ import { useApp } from "@/lib/app-store";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { WeeklyReportDTO } from "@/lib/types";
-import { Flame, Share2, Copy, Check, Sparkles, ArrowRight, Loader2, Trophy, Award, MapPin, Megaphone, Lock, FileText, Info } from "lucide-react";
+import { Flame, Share2, Copy, Check, Activity, ArrowRight, Loader2, Trophy, Award, MapPin, Megaphone, Lock, FileText, Info, BarChart3 } from "lucide-react";
 import { toast } from "sonner";
 
 export function WeeklyReportView() {
@@ -86,7 +86,7 @@ export function WeeklyReportView() {
       {/* Header Banner */}
       <div className="brutal-card p-6 md:p-8 bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] border-brutal shadow-hard text-center relative overflow-hidden">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-white/40 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold font-body-bn mb-3 shadow-hard-sm">
-          <Sparkles className="h-3.5 w-3.5" />
+          <Activity className="h-3.5 w-3.5" />
           <span>
             {t("weekly.badge")} • {isPreliminary ? (locale === "bn" ? `প্রাথমিক তথ্য (${toBnDigits(data.totalNewReports)}টি রিপোর্ট)` : `Preliminary (${data.totalNewReports} report)`) : dateRange}
           </span>
@@ -137,7 +137,7 @@ export function WeeklyReportView() {
         /* Honest Empty State for Weekly Digest */
         <div className="brutal-card p-8 bg-[var(--bg-surface)] border-brutal shadow-hard text-center space-y-4">
           <div className="inline-flex p-3 rounded-full bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)]">
-            <Sparkles className="h-6 w-6 text-[var(--brand-accent)]" />
+            <BarChart3 className="h-6 w-6 text-[var(--brand-accent)]" />
           </div>
           <div className="max-w-md mx-auto space-y-2">
             <h2 className="font-display-bn text-2xl font-bold text-[var(--fg-primary)]">

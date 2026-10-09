@@ -4,7 +4,7 @@ import * as React from "react";
 import { useLocale } from "@/components/locale-provider";
 import { toBnDigits } from "@/components/jhamela/ui-primitives";
 import { trackGrowthEvent } from "@/lib/analytics";
-import { Users, Plus, Check, Loader2, Sparkles, X, UserCheck, ThumbsUp, Lock } from "lucide-react";
+import { Users, Plus, Check, Loader2, X, UserCheck, ThumbsUp, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 interface SameExperienceButtonProps {
@@ -198,7 +198,7 @@ export function SameExperienceButton({
 
             <div className="flex items-center gap-2 mb-1">
               <span className="h-7 w-7 rounded-full bg-[var(--brand-accent)] text-white flex items-center justify-center text-xs shadow-hard-sm">
-                <Sparkles className="h-4 w-4" />
+                <Users className="h-4 w-4" />
               </span>
               <h3 className="font-display-bn text-lg font-bold text-[var(--fg-primary)]">
                 {t("reaction.modal.title")}

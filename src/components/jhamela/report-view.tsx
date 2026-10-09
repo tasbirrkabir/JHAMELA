@@ -8,7 +8,7 @@ import { fetchBotToken } from "@/lib/pow-client";
 import { trackGrowthEvent } from "@/lib/analytics";
 import type { ProblemType, ApproxDate, IntermediaryStatus, ReportType, ExtortionCategory } from "@/lib/types";
 import {
-  ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Sparkles, Share2, Copy, AlertTriangle,
+  ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Activity, Share2, Copy, AlertTriangle,
   DollarSign, MessageSquare, AlertCircle, PlusCircle, CheckCircle2, Lock, Banknote, ShieldAlert,
   Paperclip, Upload, X, Shield, Info, HelpCircle
 } from "lucide-react";
@@ -309,7 +309,7 @@ function ReportFormContent() {
           </p>
 
           <div className="p-4 bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] rounded-lg text-xs font-body-bn text-[var(--brand-primary)] max-w-md mx-auto flex items-center justify-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-[var(--brand-accent)] shrink-0" />
+            <Activity className="h-4 w-4 text-[var(--brand-accent)] shrink-0" />
             <span>{t("stepForm.success.clusterCheck")}</span>
           </div>
 

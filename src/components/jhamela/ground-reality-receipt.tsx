@@ -9,12 +9,12 @@ import {
   Receipt, 
   Check, 
   Copy, 
-  Printer, 
   ShieldCheck, 
   Download, 
   Image as ImageIcon,
   Square,
-  RectangleVertical 
+  RectangleVertical,
+  Compass
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -84,6 +84,7 @@ export function GroundRealityReceipt({
       {/* Aspect Ratio / Size Selector Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-hard-sm">
         <div className="flex items-center gap-1.5 text-xs font-bold font-body-bn text-[var(--fg-muted)]">
+          <Compass className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
           <span>রসিদের সাইজ:</span>
         </div>
 
@@ -118,18 +119,18 @@ export function GroundRealityReceipt({
         </div>
       </div>
 
-      {/* Receipt Card */}
-      <div className="flex justify-center w-full overflow-hidden">
+      {/* Receipt Card Container (Never Clipping on mobile) */}
+      <div className="flex justify-center w-full">
         <div
           id={receiptId}
           className={`relative w-full ${
             aspectRatio === "1:1"
-              ? "max-w-[480px] aspect-square flex flex-col justify-between p-5 sm:p-6"
-              : "max-w-[460px] aspect-[4/5] flex flex-col justify-between p-6 sm:p-7"
-          } overflow-hidden rounded-md border-[2px] border-[var(--border-strong)] bg-[#FAF8F5] dark:bg-[#1A231F] shadow-hard text-[var(--fg-primary)] font-mono text-xs`}
+              ? "max-w-[480px] p-4 sm:p-5"
+              : "max-w-[440px] p-5 sm:p-6"
+          } rounded-md border-[2px] border-[var(--border-strong)] bg-[#FAF8F5] dark:bg-[#1A231F] shadow-hard text-[var(--fg-primary)] font-mono text-xs space-y-2.5`}
         >
           {/* Top jagged / dashed border representation */}
-          <div className="border-b-2 border-dashed border-[var(--border-strong)] pb-3 text-center space-y-0.5">
+          <div className="border-b-2 border-dashed border-[var(--border-strong)] pb-2.5 text-center space-y-0.5">
             <div className="flex items-center justify-center gap-1 text-[var(--brand-accent)]">
               <Receipt className="h-4 w-4" />
               <span className="font-display-bn text-base font-black tracking-wide">
@@ -145,7 +146,7 @@ export function GroundRealityReceipt({
           </div>
 
           {/* Target Entity */}
-          <div className="py-2.5 border-b border-dashed border-[var(--border-strong)]/40 space-y-1 text-[11px]">
+          <div className="py-2 border-b border-dashed border-[var(--border-strong)]/40 space-y-1 text-[11px]">
             <div className="flex justify-between">
               <span className="text-[var(--fg-muted)]">সেবা / প্রতিষ্ঠান:</span>
               <span className="font-bold text-right font-body-bn text-[var(--fg-primary)]">{serviceName}</span>
@@ -157,7 +158,7 @@ export function GroundRealityReceipt({
           </div>
 
           {/* Itemized Reality Breakdown */}
-          <div className="py-2.5 border-b-2 border-dashed border-[var(--border-strong)] space-y-1.5 flex-1 flex flex-col justify-center">
+          <div className="py-2 border-b-2 border-dashed border-[var(--border-strong)] space-y-1.5">
             <div className="flex justify-between items-center">
               <span>প্রকৃত পরিশোধিত খরচ</span>
               <span className="font-bold text-sm text-[var(--brand-accent)]">
@@ -206,13 +207,13 @@ export function GroundRealityReceipt({
 
           {/* Narrative if present */}
           {report.experienceText && (
-            <div className="py-2 border-b border-dashed border-[var(--border-strong)]/40 text-[10px] leading-relaxed italic text-[var(--fg-muted)] line-clamp-2">
+            <div className="py-2 border-b border-dashed border-[var(--border-strong)]/40 text-[10px] leading-relaxed italic text-[var(--fg-muted)]">
               “{report.experienceText}”
             </div>
           )}
 
           {/* Barcode Mock & Verification Seal */}
-          <div className="pt-2.5 text-center space-y-1.5">
+          <div className="pt-2 text-center space-y-1">
             <div className="flex items-center justify-center gap-1 text-[9px] text-[var(--state-success)] font-bold font-body-bn">
               <ShieldCheck className="h-3 w-3" />
               <span>যাচাইকৃত বেনামি নাগরিক ভাউচার</span>
@@ -227,11 +228,11 @@ export function GroundRealityReceipt({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+      <div className="grid grid-cols-2 gap-2 pt-1">
         <button
           onClick={handleDownloadPng}
           disabled={downloading}
-          className="brutal-btn px-3.5 py-2 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center gap-1.5 shadow-hard-sm disabled:opacity-50"
+          className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--brand-primary)] text-white flex items-center justify-center gap-1.5 shadow-hard-sm disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" />
           <span>
@@ -244,7 +245,7 @@ export function GroundRealityReceipt({
         <button
           onClick={handleCopyImage}
           disabled={copyingImage}
-          className="brutal-btn px-3.5 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center gap-1.5 disabled:opacity-50"
+          className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center justify-center gap-1.5 disabled:opacity-50"
         >
           <ImageIcon className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
           <span>{copyingImage ? "কপি..." : "ছবি কপি"}</span>
@@ -252,7 +253,7 @@ export function GroundRealityReceipt({
 
         <button
           onClick={handleCopyReceipt}
-          className="brutal-btn px-3.5 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] flex items-center gap-1.5"
+          className="brutal-btn px-3 py-2 text-xs font-bold font-body-bn bg-[var(--bg-surface)] text-[var(--fg-primary)] flex items-center justify-center gap-1.5"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-[var(--state-success)]" /> : <Copy className="h-3.5 w-3.5" />}
           <span>{copied ? "কপি হয়েছে" : "রসিদ টেক্সট কপি"}</span>
