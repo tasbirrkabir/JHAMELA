@@ -457,3 +457,44 @@ export async function processTelegramModerationAction(params: {
 
   return { success: true, action: actionName, reportId };
 }
+
+/**
+ * Sends a generic HTML message / alert to the Admin Telegram channel
+ */
+export async function sendTelegramAlert(
+  message: string,
+  fetchFn: typeof fetch = fetch
+): Promise<TelegramSendResult> {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID?.trim();
+
+  if (!botToken || !chatId) {
+    return { success: false, reason: "not_configured" };
+  }
+
+  const endpoint = `https://api.telegram.org/bot${botToken}/sendMessage`;
+  try {
+    const res = await fetchFn(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: message,
+        parse_mode: "HTML",
+        disable_web_page_preview: true,
+      }),
+    });
+
+    if (!res.ok) {
+      return { success: false, reason: `http_${res.status}` };
+    }
+
+    const data = (await res.json()) as { ok: boolean; result?: { message_id?: number } };
+    return {
+      success: Boolean(data.ok),
+      messageId: data.result?.message_id,
+    };
+  } catch (err) {
+    return { success: false, reason: "exception" };
+  }
+}

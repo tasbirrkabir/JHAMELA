@@ -29,7 +29,7 @@ export function json(data: unknown, status = 200, headers?: HeadersInit): Respon
 export function errorResponse(
   code: string,
   message: string,
-  fields?: Record<string, string>,
+  fields?: Record<string, string | string[] | undefined> | any,
   status = 400
 ): Response {
   return json({ error: { code, message, fields } }, status);
@@ -91,11 +91,26 @@ export function toReportDTO(
         division?: { nameBn: string; nameEn: string };
       };
     } | null;
+    updates?: Array<{
+      id: string;
+      reportId: string;
+      updateType: string;
+      updateText: string;
+      additionalCost: number | null;
+      additionalDays: number | null;
+      moderationStatus: string;
+      createdAt: Date;
+    }>;
   }
 ): ReportDTO {
-  const serviceNameBn = r.service?.nameBn ?? r.serviceText ?? "অন্যান্য সেবা";
-  const serviceNameEn = r.service?.nameEn ?? r.serviceText ?? "Other Service";
-  const serviceSlug = r.service?.slug ?? "other";
+  const isExtortion = r.reportType === "extortion";
+  const serviceNameBn = isExtortion
+    ? "চাঁদাবাজি / জোরপূর্বক অর্থ দাবি"
+    : (r.service?.nameBn ?? r.serviceText ?? "অন্যান্য সেবা");
+  const serviceNameEn = isExtortion
+    ? "Extortion / Coerced Payment Demand"
+    : (r.service?.nameEn ?? r.serviceText ?? "Other Service");
+  const serviceSlug = isExtortion ? "extortion" : (r.service?.slug ?? "other");
 
   let locationLabelBn = "অনুল্লেখিত এলাকা";
   let locationLabelEn = "Unspecified Area";
@@ -130,14 +145,34 @@ export function toReportDTO(
     locationLabelEn = r.locationText;
   }
 
+  const approvedUpdates = r.updates
+    ?.filter((u: any) => u.moderationStatus === "approved")
+    .map((u: any) => ({
+      id: u.id,
+      reportId: u.reportId,
+      updateType: u.updateType,
+      updateText: u.updateText,
+      additionalCost: u.additionalCost,
+      additionalDays: u.additionalDays,
+      submittedAt: (u.submittedAt || u.createdAt) instanceof Date ? (u.submittedAt || u.createdAt).toISOString() : String(u.submittedAt || u.createdAt || new Date().toISOString()),
+      createdAt: (u.createdAt || u.submittedAt) instanceof Date ? (u.createdAt || u.submittedAt).toISOString() : String(u.createdAt || u.submittedAt || new Date().toISOString()),
+    }));
+
   return {
     id: r.id,
+    reportType: r.reportType || "service",
+    extortionCategory: r.extortionCategory ?? null,
+    amountDemanded: r.amountDemanded ?? null,
+    amountPaid: r.amountPaid ?? null,
+    incidentDate: r.incidentDate ?? null,
     serviceId: r.serviceId,
     serviceSlug,
+    serviceText: r.serviceText ?? null,
     serviceNameBn,
     serviceNameEn,
     categorySlug: r.service?.category?.slug ?? null,
     locationId: r.locationId,
+    locationText: r.locationText ?? null,
     locationLabelBn,
     locationLabelEn,
     totalCost: r.totalCost,
@@ -156,6 +191,7 @@ export function toReportDTO(
     sameExperienceCount: r.sameExperienceCount ?? 0,
     problemType: r.problemType ?? null,
     clusterId: r.clusterId ?? null,
+    updates: approvedUpdates,
     submittedAt: r.submittedAt.toISOString(),
   };
 }

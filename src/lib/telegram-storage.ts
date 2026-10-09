@@ -2,9 +2,6 @@
 // Stores uploaded images/evidence directly in a private Telegram Storage Channel
 // Returns permanent file_id, keeping database storage footprint to ~40 bytes per file.
 
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const TELEGRAM_STORAGE_CHAT_ID = process.env.TELEGRAM_STORAGE_CHAT_ID || "-1005557631933";
-
 export interface TelegramUploadResult {
   success: boolean;
   fileId?: string;
@@ -22,16 +19,16 @@ export async function uploadMediaToTelegram(
   contentType: string,
   caption?: string
 ): Promise<TelegramUploadResult> {
-  if (!TELEGRAM_BOT_TOKEN) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const storageChatId = process.env.TELEGRAM_STORAGE_CHAT_ID || "-1005557631933";
+
+  if (!token) {
     return { success: false, error: "TELEGRAM_BOT_TOKEN is not configured" };
   }
 
-  // Try configured chat ID, with fallback without -100 if needed
-  const targetChatId = TELEGRAM_STORAGE_CHAT_ID;
-
   try {
     const formData = new FormData();
-    formData.append("chat_id", targetChatId);
+    formData.append("chat_id", storageChatId);
     
     // Create a Blob from the buffer
     const blob = new Blob([fileBuffer as any], { type: contentType });
@@ -42,7 +39,7 @@ export async function uploadMediaToTelegram(
       formData.append("parse_mode", "HTML");
     }
 
-    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
       method: "POST",
       body: formData,
     });
@@ -78,11 +75,12 @@ export async function uploadMediaToTelegram(
  * Resolves a Telegram file_id to a downloadable direct stream/buffer
  */
 export async function fetchTelegramFileBuffer(fileId: string): Promise<{ buffer: Buffer; contentType: string } | null> {
-  if (!TELEGRAM_BOT_TOKEN) return null;
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return null;
 
   try {
     // 1. Get file path from Telegram
-    const infoRes = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getFile?file_id=${fileId}`);
+    const infoRes = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${fileId}`);
     const infoData = await infoRes.json();
 
     if (!infoRes.ok || !infoData.ok || !infoData.result?.file_path) {
@@ -91,7 +89,7 @@ export async function fetchTelegramFileBuffer(fileId: string): Promise<{ buffer:
     }
 
     const filePath = infoData.result.file_path;
-    const downloadUrl = `https://api.telegram.org/file/bot${TELEGRAM_BOT_TOKEN}/${filePath}`;
+    const downloadUrl = `https://api.telegram.org/file/bot${token}/${filePath}`;
 
     // 2. Fetch the raw file content from Telegram CDN
     const fileRes = await fetch(downloadUrl);

@@ -123,9 +123,19 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       {/* Hero Service Card */}
       <div className="brutal-card p-6 md:p-8 bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)] border-brutal shadow-hard space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-white/40 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold font-body-bn">
-          <Briefcase className="h-3.5 w-3.5" />
-          <span>নাগরিক সেবা ইনটেলিজেন্স</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-white/40 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold font-body-bn">
+            <Briefcase className="h-3.5 w-3.5" />
+            <span>নাগরিক সেবা ইনটেলিজেন্স</span>
+          </div>
+
+          <Link
+            href={`/services/${slug}/guide`}
+            className="brutal-btn bg-[var(--bg-canvas)] text-[var(--fg-primary)] px-3.5 py-1.5 text-xs font-bold font-body-bn flex items-center gap-1.5 shadow-hard-sm"
+          >
+            <FileText className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+            <span>প্রস্তুতি গাইড ও চেকলিস্ট →</span>
+          </Link>
         </div>
 
         <h1 className="font-display-bn text-3xl md:text-5xl font-black">

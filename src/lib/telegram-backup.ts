@@ -3,9 +3,6 @@
 
 import { db } from "@/lib/db";
 
-const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const TELEGRAM_BACKUP_CHAT_ID = process.env.TELEGRAM_BACKUP_CHAT_ID || "-1005270948256";
-
 export interface BackupResult {
   success: boolean;
   message?: string;
@@ -17,7 +14,10 @@ export interface BackupResult {
 }
 
 export async function createAndSendDatabaseBackup(): Promise<BackupResult> {
-  if (!TELEGRAM_BOT_TOKEN) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const backupChatId = process.env.TELEGRAM_BACKUP_CHAT_ID || "-1005270948256";
+
+  if (!token) {
     return { success: false, error: "TELEGRAM_BOT_TOKEN is not configured" };
   }
 
@@ -68,7 +68,7 @@ export async function createAndSendDatabaseBackup(): Promise<BackupResult> {
 
     // 2. Prepare Telegram multipart upload
     const formData = new FormData();
-    formData.append("chat_id", TELEGRAM_BACKUP_CHAT_ID);
+    formData.append("chat_id", backupChatId);
 
     const blob = new Blob([jsonBuffer], { type: "application/json" });
     formData.append("document", blob, filename);
@@ -87,7 +87,7 @@ export async function createAndSendDatabaseBackup(): Promise<BackupResult> {
     formData.append("parse_mode", "HTML");
 
     // 3. Post to Telegram Backup Channel
-    const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
       method: "POST",
       body: formData,
     });

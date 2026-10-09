@@ -4,11 +4,13 @@ import * as React from "react";
 import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { BRAND } from "@/lib/i18n";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Bookmark } from "lucide-react";
+import { useSavedItems } from "@/lib/use-saved-items";
 
 export function Header() {
   const { locale, toggleLocale, t } = useLocale();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const { savedItems } = useSavedItems();
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--bg-canvas)] border-b-[3px] border-brutal">
@@ -32,6 +34,23 @@ export function Header() {
             className="font-body-bn rounded px-2 py-1 text-sm font-semibold transition-colors hover:text-[var(--brand-primary)]"
           >
             {t("nav.home")}
+          </Link>
+          <Link
+            href="/services"
+            className="font-body-bn rounded px-2 py-1 text-sm font-semibold transition-colors hover:text-[var(--brand-primary)]"
+          >
+            {locale === "bn" ? "সেবা সমূহ" : "Services"}
+          </Link>
+          <Link
+            href="/saved"
+            className="font-body-bn rounded px-2 py-1 text-sm font-semibold transition-colors hover:text-[var(--brand-primary)] flex items-center gap-1 relative"
+            title="সংরক্ষিত আইটেম"
+          >
+            <Bookmark className="h-4 w-4 text-[var(--brand-accent)]" />
+            <span>{locale === "bn" ? "সংরক্ষিত" : "Saved"}</span>
+            {savedItems.length > 0 && (
+              <span className="h-2 w-2 rounded-full bg-[var(--brand-accent)]" />
+            )}
           </Link>
           <Link
             href="/about"
@@ -106,6 +125,21 @@ export function Header() {
               className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold"
             >
               {locale === "bn" ? "সেবা সমূহ" : "Services"}
+            </Link>
+            <Link
+              href="/saved"
+              onClick={() => setMobileOpen(false)}
+              className="font-body-bn border-b border-[var(--border-strong)]/20 pb-2 text-base font-semibold flex items-center justify-between"
+            >
+              <div className="flex items-center gap-1.5">
+                <Bookmark className="h-4 w-4 text-[var(--brand-accent)]" />
+                <span>{locale === "bn" ? "সংরক্ষিত অভিজ্ঞতা ও গাইড" : "Saved Items"}</span>
+              </div>
+              {savedItems.length > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold">
+                  {savedItems.length}
+                </span>
+              )}
             </Link>
             <Link
               href="/about"

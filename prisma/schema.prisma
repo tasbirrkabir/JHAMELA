@@ -63,6 +63,13 @@ model Report {
   clientIpHash      String?  // hashed, short-retention; not exposed publicly
   idempotencyKey    String?
 
+  // Report Type & Dedicated Extortion Pathway (Feature 2)
+  reportType        String   @default("service") // service | extortion
+  extortionCategory String?  // coercive_demand | threat_demand | recurring_extortion | other_extortion
+  amountDemanded    Int?
+  amountPaid        Int?
+  incidentDate      String?
+
   submittedAt       DateTime @default(now())
   moderatedAt       DateTime?
   createdAt         DateTime @default(now())
@@ -74,6 +81,7 @@ model Report {
   cluster           IssueCluster? @relation(fields: [clusterId], references: [id], onDelete: SetNull)
   moderationEvents  ModerationEvent[]
   sameExperiences   SameExperience[]
+  updates           ReportUpdate[]
 
   @@index([serviceId, locationId])
   @@index([moderationStatus])
@@ -84,6 +92,7 @@ model Report {
   @@index([upazilaId])
   @@index([clusterId])
   @@index([problemType])
+  @@index([reportType])
 }
 
 // ---------------------------------------------------------------------------
@@ -190,6 +199,7 @@ model Service {
   aliases       ServiceAlias[]
   reports       Report[]
   aggregates    AggregateSnapshot[]
+  guide         ServiceGuide?
 
   @@index([categoryId])
 }
@@ -309,3 +319,75 @@ model AggregateSnapshot {
   @@unique([serviceId, locationId])
   @@index([serviceId])
 }
+
+// ---------------------------------------------------------------------------
+// Report Update (Feature 8: Add an Update)
+// Allows people to report resolution, subsequent outcomes, or additional visits
+// without silently overwriting the original experience. Moderated before display.
+// ---------------------------------------------------------------------------
+model ReportUpdate {
+  id                String   @id @default(cuid())
+  reportId          String
+  updateType        String   @default("new_info") // resolved | additional_visit | new_info | status_change
+  updateText        String
+  additionalCost    Int?
+  additionalDays    Int?
+  moderationStatus  String   @default("pending") // pending | approved | rejected
+  riskScore         Int      @default(0)
+  riskFlags         String   @default("[]")
+  clientIpHash      String?
+  createdAt         DateTime @default(now())
+  moderatedAt       DateTime?
+
+  report            Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([moderationStatus])
+}
+
+// ---------------------------------------------------------------------------
+// Before You Go Guide (Feature 3: Official vs Reality Checklist)
+// Clear separation between verified official rules vs community ground reality.
+// ---------------------------------------------------------------------------
+model ServiceGuide {
+  id                  String   @id @default(cuid())
+  serviceId           String   @unique
+  summaryBn           String?
+  summaryEn           String?
+  requiredDocsBn      String   @default("[]") // JSON string array
+  requiredDocsEn      String   @default("[]")
+  officialFeeBdt      Int?
+  officialFeeNotesBn  String?
+  officialFeeNotesEn  String?
+  officialProcessBn   String   @default("[]") // JSON string array of steps
+  officialProcessEn   String   @default("[]")
+  officeLocationsBn   String?
+  officeLocationsEn   String?
+  officialUrl         String?
+  sourceCitationBn    String?
+  sourceCitationEn    String?
+  lastCheckedAt       DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  service             Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId])
+}
+
+// ---------------------------------------------------------------------------
+// Was This Helpful? (Feature 7: Helpfulness Feedback)
+// Simple Yes/No feedback on reports and guides with IP-hash deduplication.
+// ---------------------------------------------------------------------------
+model HelpfulnessVote {
+  id          String   @id @default(cuid())
+  targetType  String   // "report" | "guide"
+  targetId    String   // reportId or serviceId/slug
+  isHelpful   Boolean  // true = Yes, false = No
+  clientIpHash String
+  createdAt   DateTime @default(now())
+
+  @@unique([targetType, targetId, clientIpHash])
+  @@index([targetType, targetId])
+}
+

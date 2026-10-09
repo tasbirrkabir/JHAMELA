@@ -38,14 +38,50 @@ export const selfServiceSchema = z.enum(SELF_SERVICE_OPTIONS);
 export const moderationStatusSchema = z.enum(MODERATION_STATUSES);
 export const sufficiencySchema = z.enum(SUFFICIENCY_STATES);
 
+export const EXTORTION_CATEGORIES = [
+  "bribe_demand",
+  "transport_extortion",
+  "tender_syndicate",
+  "political_coercion",
+  "local_muscle_threat",
+  "police_harassment",
+  "coercive_demand",
+  "threat_demand",
+  "recurring_extortion",
+  "other_extortion",
+  "other",
+] as const;
+
+export const UPDATE_TYPES = [
+  "resolved",
+  "cost_increase",
+  "harassment",
+  "additional_visit",
+  "new_info",
+  "status_change",
+  "note",
+] as const;
+
+export const extortionCategorySchema = z.enum(EXTORTION_CATEGORIES);
+export const updateTypeSchema = z.enum(UPDATE_TYPES);
+
 export const reportSubmissionSchema = z.object({
+  // Report Type (Feature 2: Dedicated Extortion Pathway vs Regular Service Report)
+  reportType: z.enum(["service", "extortion"]).default("service"),
+  extortionCategory: extortionCategorySchema.nullable().optional(),
+  amountDemanded: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
+  amountPaid: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
+  incidentDate: z.string().trim().max(100).nullable().optional(),
+
   // Service selection — either canonical (serviceId) OR manual "other" (serviceText)
   serviceId: z.string().min(1).nullable().optional(),
   serviceType: z.enum(["canonical", "other"]).default("canonical"),
   serviceText: z.string().trim().min(2).max(120).nullable().optional(),
 
-  // Location selection — either canonical (upazilaId via hierarchy) OR manual "other" (locationText)
+  // Location selection — either canonical (upazilaId/districtId/divisionId) OR manual "other" (locationText)
   locationId: z.string().min(1).nullable().optional(), // legacy flat
+  divisionId: z.string().min(1).nullable().optional(),
+  districtId: z.string().min(1).nullable().optional(),
   upazilaId: z.string().min(1).nullable().optional(),
   locationType: z.enum(["canonical", "other"]).default("canonical"),
   locationText: z.string().trim().min(2).max(120).nullable().optional(),
@@ -55,7 +91,7 @@ export const reportSubmissionSchema = z.object({
   timeTakenDays: z.number().int().nonnegative().max(MAX_TIME_DAYS).nullable().optional(),
   visitCount: z.number().int().nonnegative().max(MAX_VISITS).nullable().optional(),
 
-  intermediaryStatus: intermediaryStatusSchema,
+  intermediaryStatus: intermediaryStatusSchema.optional().default("no"),
   intermediaryFee: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
   intermediaryReason: z.string().trim().max(MAX_REASON_LEN).nullable().optional(),
   selfServicePossible: selfServiceSchema.nullable().optional(),
@@ -83,17 +119,17 @@ export const reportSubmissionSchema = z.object({
   // anti-abuse
   botToken: z.string().min(1, "Bot verification missing"),
   honeypot: z.string().max(0, "Spam detected").optional().default(""),
-  idempotencyKey: z.string().min(8).max(64),
+  idempotencyKey: z.string().min(8).max(64).optional().default(() => `jh_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`),
 })
-// A canonical service requires serviceId; an "other" service requires serviceText
+// A canonical service report requires serviceId or serviceText, but extortion reports don't require service
 .refine(
-  (d) => (d.serviceType === "canonical" && d.serviceId) || (d.serviceType === "other" && d.serviceText && d.serviceText.trim().length >= 2),
+  (d) => d.reportType === "extortion" || (d.serviceType === "canonical" && d.serviceId) || (d.serviceType === "other" && d.serviceText && d.serviceText.trim().length >= 2),
   { message: "Select a service or enter one manually.", path: ["serviceId"] }
 )
-// Same for location — accepts either legacy locationId or new upazilaId
+// Location is required for both service and extortion reports
 .refine(
-  (d) => (d.locationType === "canonical" && (d.upazilaId || d.locationId)) || (d.locationType === "other" && d.locationText && d.locationText.trim().length >= 2),
-  { message: "Select a location or enter one manually.", path: ["upazilaId"] }
+  (d) => (d.locationType === "canonical" && (d.upazilaId || d.districtId || d.divisionId || d.locationId)) || (d.locationType === "other" && d.locationText && d.locationText.trim().length >= 2),
+  { message: "Select a location or enter one manually.", path: ["locationId"] }
 )
 // Intermediary fee only meaningful when intermediary used
 .refine(
@@ -110,6 +146,21 @@ export const reportSubmissionSchema = z.object({
   (d) => !d.intermediaryReason || d.intermediaryStatus === "yes",
   { message: "intermediaryReason requires intermediaryStatus = yes", path: ["intermediaryReason"] }
 );
+
+export const reportUpdateSubmissionSchema = z.object({
+  updateType: updateTypeSchema.default("new_info"),
+  updateText: z.string().trim().min(5, "আপডেটের বিবরণ কমপক্ষে ৫ অক্ষর হতে হবে").max(1000, "আপডেটের বিবরণ ১০০০ অক্ষরের কম হতে হবে"),
+  additionalCost: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
+  additionalDays: z.number().int().nonnegative().max(MAX_TIME_DAYS).nullable().optional(),
+  botToken: z.string().min(1, "Bot verification missing"),
+  honeypot: z.string().max(0, "Spam detected").optional().default(""),
+});
+
+export const helpfulnessVoteSchema = z.object({
+  targetType: z.enum(["report", "guide"]),
+  targetId: z.string().trim().min(1),
+  isHelpful: z.boolean(),
+});
 
 export type ReportSubmissionInput = z.infer<typeof reportSubmissionSchema>;
 

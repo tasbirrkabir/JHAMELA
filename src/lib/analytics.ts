@@ -4,12 +4,15 @@
 export type GrowthEventType =
   | "report_started"
   | "category_selected"
+  | "extortion_category_selected"
   | "report_submitted"
   | "same_experience_clicked"
   | "same_experience_submitted"
   | "issue_cluster_viewed"
   | "map_location_viewed"
   | "weekly_report_viewed"
+  | "guide_viewed"
+  | "saved_item_clicked"
   | "share_clicked";
 
 interface EventPayload {

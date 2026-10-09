@@ -10,6 +10,10 @@ export type ProblemType = "money" | "harassment" | "fraud" | "other";
 export type ApproxDate = "today" | "this_week" | "this_month" | "earlier";
 export type SameExperienceReaction = "same_as_reported" | "similar_experience" | "different_experience";
 
+export type ReportType = "service" | "extortion";
+export type ExtortionCategory = "coercive_demand" | "threat_demand" | "recurring_extortion" | "other_extortion";
+export type UpdateType = "resolved" | "additional_visit" | "new_info" | "status_change";
+
 export interface CategoryDTO {
   id: string;
   slug: string;
@@ -30,6 +34,7 @@ export interface ServiceDTO {
   officialInfoUrl?: string | null;
   reportCount?: number;
   jhamelaScore?: number | null;
+  guide?: ServiceGuideDTO | null;
 }
 
 export interface LocationDTO {
@@ -44,14 +49,71 @@ export interface LocationDTO {
   labelEn: string;
 }
 
+export interface ReportUpdateDTO {
+  id: string;
+  reportId: string;
+  updateType: UpdateType | string;
+  updateText: string;
+  additionalCost?: number | null;
+  additionalDays?: number | null;
+  submittedAt?: string; // ISO
+  createdAt: string; // ISO
+}
+
+export interface ServiceGuideDTO {
+  id: string;
+  serviceId: string;
+  titleBn?: string | null;
+  titleEn?: string | null;
+  summaryBn?: string | null;
+  summaryEn?: string | null;
+  requiredDocs?: string[];
+  requiredDocsBn?: string[];
+  requiredDocsEn?: string[];
+  steps?: string[];
+  officialProcessBn?: string[];
+  officialProcessEn?: string[];
+  pitfalls?: string[];
+  proTips?: string[];
+  officialFee?: number | null;
+  officialFeeBdt?: number | null;
+  officialDays?: number | null;
+  officialFeeNotesBn?: string | null;
+  officialFeeNotesEn?: string | null;
+  officeLocationsBn?: string | null;
+  officeLocationsEn?: string | null;
+  officialUrl?: string | null;
+  sourceCitationBn?: string | null;
+  sourceCitationEn?: string | null;
+  lastCheckedAt?: string; // ISO
+  lastVerifiedAt?: string;
+  isVerified?: boolean;
+}
+
+export interface HelpfulnessStatsDTO {
+  targetType: string;
+  targetId: string;
+  helpfulCount: number;
+  notHelpfulCount: number;
+  totalVotes: number;
+  userVoted?: "helpful" | "not_helpful" | null;
+}
+
 export interface ReportDTO {
   id: string;
+  reportType?: ReportType | string;
+  extortionCategory?: ExtortionCategory | string | null;
+  amountDemanded?: number | null;
+  amountPaid?: number | null;
+  incidentDate?: string | null;
   serviceId?: string | null;
   serviceSlug?: string | null;
+  serviceText?: string | null;
   serviceNameBn: string;
   serviceNameEn: string;
   categorySlug?: string | null;
   locationId?: string | null;
+  locationText?: string | null;
   locationLabelBn: string;
   locationLabelEn: string;
   problemType?: ProblemType | string | null;
@@ -72,6 +134,7 @@ export interface ReportDTO {
   evidenceAttached: boolean;
   evidenceObjectKey?: string | null;
   sameExperienceCount: number;
+  updates?: ReportUpdateDTO[];
   reactions?: {
     sameAsReported: number;
     similarExperience: number;
