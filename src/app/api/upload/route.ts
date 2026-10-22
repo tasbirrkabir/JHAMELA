@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { uploadToR2, getR2Client } from "@/lib/r2-storage";
 import { uploadMediaToTelegram } from "@/lib/telegram-storage";
 
 export const dynamic = "force-dynamic";
@@ -27,12 +28,31 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
     const sanitizedName = (file.name || "evidence.jpg").replace(/[^a-zA-Z0-9.-]/g, "_");
 
-    const caption = `📎 <b>নতুন নাগরিক প্রমাণপত্র (Evidence Upload)</b>\n📁 <code>${sanitizedName}</code> (${Math.round(file.size / 1024)} KB)`;
+    // 1. Try Cloudflare R2 (Primary S3 Storage)
+    if (getR2Client()) {
+      const r2Result = await uploadToR2(buffer, sanitizedName, file.type, "evidence");
+      if (r2Result.success && r2Result.key) {
+        // Also fire Telegram notification asynchronously if configured
+        const caption = `📎 <b>নতুন নাগরিক প্রমাণপত্র (R2 Upload)</b>\n📁 <code>${sanitizedName}</code> (${Math.round(file.size / 1024)} KB)`;
+        uploadMediaToTelegram(buffer, sanitizedName, file.type, caption).catch(() => {});
 
+        return NextResponse.json({
+          success: true,
+          fileId: r2Result.key,
+          previewUrl: `/api/media/${encodeURIComponent(r2Result.key)}`,
+          fileSize: r2Result.size,
+          mimeType: r2Result.mimeType,
+          storage: "r2",
+        });
+      }
+    }
+
+    // 2. Fallback to Telegram Media Storage
+    const caption = `📎 <b>নতুন নাগরিক প্রমাণপত্র (Evidence Upload)</b>\n📁 <code>${sanitizedName}</code> (${Math.round(file.size / 1024)} KB)`;
     const result = await uploadMediaToTelegram(buffer, sanitizedName, file.type, caption);
 
     if (!result.success || !result.fileId) {
-      return NextResponse.json({ error: result.error || "টেলিগ্রাম স্টোরেজে আপলোড ব্যর্থ হয়েছে" }, { status: 500 });
+      return NextResponse.json({ error: result.error || "স্টোরেজে আপলোড ব্যর্থ হয়েছে" }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -41,6 +61,7 @@ export async function POST(req: NextRequest) {
       previewUrl: `/api/media/${result.fileId}`,
       fileSize: result.fileSize,
       mimeType: result.mimeType,
+      storage: "telegram",
     });
   } catch (err: any) {
     console.error("[Upload API] Error:", err);
