@@ -5,6 +5,7 @@
 import { PrismaClient } from "@prisma/client";
 import { seedCategories, seedServices, seedLocations } from "../src/lib/seed-data";
 import { seedDivisions, seedDistricts, seedUpazilas } from "../src/lib/admin-geography";
+import { CLUSTER_TEMPLATES } from "../src/lib/clustering";
 
 const prisma = new PrismaClient();
 
@@ -193,6 +194,40 @@ async function main() {
     upazilaCount++;
   }
   console.log(`  ✓ ${upazilaCount} upazilas`);
+
+  // Issue Clusters (Canonical templates with zero artificial reports)
+  let clusterCount = 0;
+  for (const tmpl of CLUSTER_TEMPLATES) {
+    await prisma.issueCluster.upsert({
+      where: { slug: tmpl.slug },
+      update: {
+        titleBn: tmpl.titleBn,
+        titleEn: tmpl.titleEn,
+        summaryBn: tmpl.summaryBn,
+        summaryEn: tmpl.summaryEn,
+        categorySlug: tmpl.categorySlug,
+        keywords: JSON.stringify(tmpl.keywords),
+        tags: JSON.stringify(tmpl.tags),
+        status: "active",
+      },
+      create: {
+        slug: tmpl.slug,
+        titleBn: tmpl.titleBn,
+        titleEn: tmpl.titleEn,
+        summaryBn: tmpl.summaryBn,
+        summaryEn: tmpl.summaryEn,
+        categorySlug: tmpl.categorySlug,
+        keywords: JSON.stringify(tmpl.keywords),
+        tags: JSON.stringify(tmpl.tags),
+        severity: 0,
+        jhamelaScore: 0,
+        affectedCount: 0,
+        status: "active",
+      },
+    });
+    clusterCount++;
+  }
+  console.log(`  ✓ ${clusterCount} issue clusters`);
 
   console.log("✅ Canonical seed complete. No fake reports added.");
 }
