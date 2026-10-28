@@ -14,6 +14,7 @@ import {
   FileText, 
   BarChart3, 
   Briefcase, 
+  Building2,
   Info, 
   PlusCircle, 
   Home,
@@ -259,7 +260,23 @@ export function Header() {
             )}
           </div>
 
-          {/* 3. Saved Items Link */}
+          {/* 3. Workplace Link */}
+          <Link
+            href="/workplace"
+            className={`font-body-bn text-xs lg:text-sm font-bold px-2.5 py-1.5 rounded transition-all flex items-center gap-1.5 ${
+              pathname.startsWith("/workplace")
+                ? "bg-[var(--brand-primary)] text-white shadow-hard-xs"
+                : "text-[var(--fg-primary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-muted-surface)]"
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
+            <span>{locale === "bn" ? "কর্মক্ষেত্র" : "Workplace"}</span>
+            <span className="px-1.5 py-0.2 rounded bg-black text-white text-[9px] font-bold font-mono">
+              NEW
+            </span>
+          </Link>
+
+          {/* 4. Saved Items Link */}
           <Link
             href="/saved"
             className={`font-body-bn text-xs lg:text-sm font-bold px-2.5 py-1.5 rounded transition-all flex items-center gap-1.5 relative ${
@@ -414,6 +431,23 @@ export function Header() {
                 })}
               </div>
             </div>
+
+            {/* Workplace Link */}
+            <Link
+              href="/workplace"
+              onClick={() => setMobileOpen(false)}
+              className={`flex items-center justify-between p-2.5 rounded font-bold text-sm border-b border-[var(--border-strong)]/15 ${
+                pathname.startsWith("/workplace") ? "bg-[var(--brand-primary)] text-white" : "text-[var(--fg-primary)]"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-[var(--brand-accent)]" />
+                <span>{locale === "bn" ? "কর্মক্ষেত্র ও অফিসের আসল খবর" : "Workplace Experiences"}</span>
+              </div>
+              <span className="px-1.5 py-0.2 rounded bg-black text-white text-[9px] font-bold font-mono">
+                NEW
+              </span>
+            </Link>
 
             {/* Saved */}
             <Link

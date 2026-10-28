@@ -391,3 +391,80 @@ model HelpfulnessVote {
   @@index([targetType, targetId])
 }
 
+// ---------------------------------------------------------------------------
+// Workplace Experiences (Feature: Workplace Friction & Exit Stories)
+// Source: docs/workplace-experiences/workplace-experiences-prd.md
+// ---------------------------------------------------------------------------
+model Company {
+  id              String            @id @default(cuid())
+  slug            String            @unique
+  nameBn          String
+  nameEn          String
+  industry        String            // "tech" | "agency" | "bank" | "ecommerce" | "ngo" | "other"
+  city            String            @default("Dhaka")
+  websiteUrl      String?
+  active          Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  workplaceReports WorkplaceReport[]
+  officialResponse CompanyResponse?
+
+  @@index([industry])
+  @@index([city])
+}
+
+model WorkplaceReport {
+  id                      String           @id @default(cuid())
+  companyId               String
+  employmentStatus        String           // "former" | "current"
+  department              String           // "engineering" | "design" | "marketing" | "sales" | "operations" | "support" | "finance_hr" | "other"
+  tenureRange             String           // "under_3m" | "3_to_6m" | "6_to_12m" | "1_to_2y" | "over_2y"
+  primaryReason           String           // "salary_delay" | "toxic_leadership" | "excessive_workload" | "bond_trap" | "stagnation" | "relocation" | "other"
+
+  // Structured compliance & friction indicators
+  salaryDelayed           Boolean          @default(false)
+  salaryDelayDays         Int?             // approximate delay in days
+  forcedUnpaidOvertime    Boolean          @default(false)
+  bondOrCheckRequired     Boolean          @default(false)
+  releaseLetterDisputed   Boolean          @default(false)
+  verbalAbuseOrHarassment Boolean          @default(false)
+
+  // Constructive narrative & advice
+  whatHappened            String           // First-person experience (PII scrubbed, 100-1500 chars)
+  wishIKnew               String?          // Advice for future candidates (max 300 chars)
+
+  // Trust, safety, & moderation fields
+  moderationStatus        String           @default("pending") // "pending" | "approved" | "rejected" | "hidden"
+  riskScore               Int              @default(0)
+  riskFlags               String?          // JSON array string of risk flags
+  clientIpHash            String
+  sameExperienceCount     Int              @default(0) // "This happened to me too" affirmations
+  moderatedAt             DateTime?
+  submittedAt             DateTime         @default(now())
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  company                 Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([moderationStatus])
+  @@index([primaryReason])
+  @@index([submittedAt])
+}
+
+model CompanyResponse {
+  id              String   @id @default(cuid())
+  companyId       String   @unique
+  statementText   String   // Official employer response / reform statement
+  verifiedByEmail String?  // corporate hr email used for verification (private)
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
+

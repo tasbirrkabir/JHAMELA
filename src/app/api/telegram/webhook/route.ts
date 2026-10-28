@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { processTelegramModerationAction } from "@/lib/telegram";
+import { processWorkplaceCallback } from "@/lib/telegram-workplace";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,20 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true, ignored: "incomplete_callback" });
       }
 
-      // Process moderation action securely
+      // Workplace report callbacks
+      if (data.startsWith("wp_app_") || data.startsWith("wp_rej_")) {
+        const result = await processWorkplaceCallback({
+          callbackQueryId,
+          chatId,
+          messageId,
+          originalText,
+          data,
+          fromUser,
+        });
+        return NextResponse.json({ ok: true, result });
+      }
+
+      // Process public service report moderation action securely
       const result = await processTelegramModerationAction({
         callbackQueryId,
         chatId,
