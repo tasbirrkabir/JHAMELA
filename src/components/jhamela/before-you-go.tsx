@@ -3,7 +3,6 @@
 import * as React from "react";
 import type { ServiceGuideDTO } from "@/lib/types";
 import { formatBdt, toBnDigits } from "@/components/jhamela/ui-primitives";
-import { BookmarkButton } from "@/components/jhamela/bookmark-button";
 import { ShareButton } from "@/components/jhamela/share-modal";
 import { HelpfulVote } from "@/components/jhamela/helpful-vote";
 import {
@@ -58,16 +57,6 @@ export function BeforeYouGo({
           </div>
 
           <div className="flex items-center gap-2">
-            <BookmarkButton
-              item={{
-                id: guide.id,
-                type: "guide",
-                title: `${serviceNameBn} — প্রস্তুতি ও নিয়ম গাইড`,
-                subtitle: `অফিসিয়াল নিয়ম ও বাস্তব অভিজ্ঞতার তুলনা`,
-                url: `/services/${serviceSlug}/guide`,
-                serviceSlug: serviceSlug,
-              }}
-            />
             <ShareButton
               title={`${serviceNameBn} — যাওয়ার আগে প্রস্তুতি গাইড`}
               text={`কাজ করতে যাওয়ার আগে জেনে নিন ${serviceNameBn}-এর প্রয়োজনীয় কাগজপত্র, অফিসিয়াল ফি ও বাস্তব খরচের চিত্র।`}

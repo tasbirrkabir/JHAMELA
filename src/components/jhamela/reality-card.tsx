@@ -4,7 +4,6 @@ import * as React from "react";
 import type { ReportDTO } from "@/lib/types";
 import { formatBdt, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { ShareButton } from "@/components/jhamela/share-modal";
-import { BookmarkButton } from "@/components/jhamela/bookmark-button";
 import { downloadElementAsPng, copyElementAsImage } from "@/lib/export-image";
 import { 
   ShieldCheck, 
@@ -234,19 +233,7 @@ export function RealityCard({
 
       {/* Share / Copy / Download Actions Bar */}
       {showActions && (
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          <BookmarkButton
-            item={{
-              id: report.id,
-              type: "report",
-              title: `${serviceName} — ${locationLabel}`,
-              subtitle: report.experienceText ? report.experienceText.slice(0, 70) + "..." : undefined,
-              url: `/reports/${report.id}`,
-              serviceSlug: report.serviceSlug,
-              locationLabel: locationLabel,
-            }}
-          />
-
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
           <button
             onClick={handleDownloadPng}
             disabled={downloading}

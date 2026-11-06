@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { formatBdt, formatNumber, relativeTime, toBnDigits } from "@/components/jhamela/ui-primitives";
 import { SameExperienceButton } from "@/components/jhamela/same-experience-button";
-import { BookmarkButton } from "@/components/jhamela/bookmark-button";
 import { ShareButton } from "@/components/jhamela/share-modal";
 import type { ReportDTO } from "@/lib/types";
 import { Paperclip, ShieldCheck, ArrowUpRight, PlusCircle, AlertCircle } from "lucide-react";
@@ -142,18 +141,6 @@ export function ReportCard({ report }: { report: ReportDTO }) {
             <PlusCircle className="h-3 w-3 text-[var(--brand-accent)]" />
             <span className="hidden sm:inline">অনুরূপ অভিজ্ঞতা</span>
           </Link>
-
-          <BookmarkButton
-            item={{
-              id: report.id,
-              type: "report",
-              title: `${name} — ${loc}`,
-              subtitle: report.experienceText ? report.experienceText.slice(0, 70) + "..." : undefined,
-              url: `/reports/${report.id}`,
-              serviceSlug: report.serviceSlug,
-              locationLabel: loc,
-            }}
-          />
 
           <ShareButton
             title={`${name} — বাস্তব অভিজ্ঞতা`}

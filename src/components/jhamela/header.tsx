@@ -8,7 +8,6 @@ import { BRAND } from "@/lib/i18n";
 import { 
   Menu, 
   X, 
-  Bookmark, 
   Compass, 
   Flame, 
   FileText, 
@@ -24,7 +23,6 @@ import {
   Tag,
   BookOpen
 } from "lucide-react";
-import { useSavedItems } from "@/lib/use-saved-items";
 
 export function Header() {
   const { locale, toggleLocale, t } = useLocale();
@@ -32,7 +30,6 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [openDropdown, setOpenDropdown] = React.useState<string | null>(null);
   const [mobileExpandedSection, setMobileExpandedSection] = React.useState<string | null>("intel");
-  const { savedItems } = useSavedItems();
 
   const navRef = React.useRef<HTMLDivElement>(null);
 
@@ -276,24 +273,6 @@ export function Header() {
             </span>
           </Link>
 
-          {/* 4. Saved Items Link */}
-          <Link
-            href="/saved"
-            className={`font-body-bn text-xs lg:text-sm font-bold px-2.5 py-1.5 rounded transition-all flex items-center gap-1.5 relative ${
-              pathname.startsWith("/saved")
-                ? "bg-[var(--brand-primary)] text-white shadow-hard-xs"
-                : "text-[var(--fg-primary)] hover:text-[var(--brand-primary)] hover:bg-[var(--bg-muted-surface)]"
-            }`}
-            title="সংরক্ষিত অভিজ্ঞতা ও গাইড"
-          >
-            <Bookmark className="h-3.5 w-3.5 text-[var(--brand-accent)]" />
-            <span>{t("nav.saved")}</span>
-            {savedItems.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-[var(--brand-accent)] text-white text-[10px] font-latin font-bold leading-tight">
-                {savedItems.length}
-              </span>
-            )}
-          </Link>
 
           {/* 4. About Link */}
           <Link
@@ -449,24 +428,6 @@ export function Header() {
               </span>
             </Link>
 
-            {/* Saved */}
-            <Link
-              href="/saved"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center justify-between p-2.5 rounded font-bold text-sm border-b border-[var(--border-strong)]/15 ${
-                pathname.startsWith("/saved") ? "bg-[var(--brand-primary)] text-white" : "text-[var(--fg-primary)]"
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Bookmark className="h-4 w-4 text-[var(--brand-accent)]" />
-                <span>{t("nav.saved")}</span>
-              </div>
-              {savedItems.length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[var(--brand-accent)] text-white text-xs font-bold">
-                  {savedItems.length}
-                </span>
-              )}
-            </Link>
 
             {/* About */}
             <Link

@@ -5,7 +5,6 @@ import type { ReportDTO } from "@/lib/types";
 import { ReportCard } from "@/components/jhamela/report-card";
 import { RealityCard } from "@/components/jhamela/reality-card";
 import { GroundRealityReceipt } from "@/components/jhamela/ground-reality-receipt";
-import { BookmarkButton } from "@/components/jhamela/bookmark-button";
 import { ShareButton } from "@/components/jhamela/share-modal";
 import { HelpfulVote } from "@/components/jhamela/helpful-vote";
 import { AddUpdateModal } from "@/components/jhamela/add-update-modal";
@@ -85,19 +84,8 @@ export function ReportDetailView({
           )}
         </div>
 
-        {/* Bookmark & Share header actions */}
+        {/* Share header action */}
         <div className="flex items-center gap-2">
-          <BookmarkButton
-            item={{
-              id: report.id,
-              type: "report",
-              title: `${serviceName} — ${locationLabel}`,
-              subtitle: report.experienceText ? report.experienceText.slice(0, 70) + "..." : undefined,
-              url: `/reports/${report.id}`,
-              serviceSlug: report.serviceSlug,
-              locationLabel: locationLabel,
-            }}
-          />
           <ShareButton
             title={`${serviceName} — নাগরিক অভিজ্ঞতা`}
             text={`JHAMELA-তে দেখুন ${serviceName} নিয়ে ${locationLabel}-এর বাস্তব অভিজ্ঞতা।`}
