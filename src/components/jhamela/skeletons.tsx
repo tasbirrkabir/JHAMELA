@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — Skeleton primitives
+// JHAMELA - Skeleton primitives
 // Neo-brutalist loading states. Subtle pulse (not flashy shimmer).
 // Respects prefers-reduced-motion (static fade instead of animation).
 
@@ -8,7 +8,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/components/jhamela/hero-data-provider";
 
-// Base skeleton block — subtle pulsing background
+// Base skeleton block - subtle pulsing background
 function SkeletonBlock({ className, style }: { className?: string; style?: React.CSSProperties }) {
   const reduced = usePrefersReducedMotion();
   return (

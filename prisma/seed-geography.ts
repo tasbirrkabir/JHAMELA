@@ -1,4 +1,4 @@
-// JHAMELA — seed administrative geography (divisions, districts, upazilas)
+// JHAMELA - seed administrative geography (divisions, districts, upazilas)
 // Canonical Bangladesh administrative hierarchy. Real geography, no fabrication.
 // Run: bunx tsx prisma/seed-geography.ts
 

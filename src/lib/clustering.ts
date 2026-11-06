@@ -1,7 +1,7 @@
-// JHAMELA — Issue Clustering Engine
+// JHAMELA - Issue Clustering Engine
 // Source: FEATURE 4 ISSUE CLUSTERING SPECIFICATION
 // Groups fragmented individual reports into high-level recurring issue clusters.
-// 100% data integrity — zero fake statistics, zero artificial seed data.
+// 100% data integrity - zero fake statistics, zero artificial seed data.
 
 import { db } from "@/lib/db";
 import { computeJhamelaScore } from "@/lib/jhamela-score";

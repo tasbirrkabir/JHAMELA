@@ -1,4 +1,4 @@
-// JHAMELA — Telegram Admin Notification & Moderation Service
+// JHAMELA - Telegram Admin Notification & Moderation Service
 // Server-only notification and moderation channel for persisted reports.
 // Telegram is ONLY an admin notification/moderation surface.
 // Supabase / PostgreSQL remains the sole source of truth.
@@ -200,7 +200,7 @@ export function buildTelegramMessage(payload: TelegramReportPayload): string {
   const status = formatBnStatus(payload.moderationStatus);
 
   const lines: string[] = [
-    "🆕 <b>JHAMELA — New Report</b>",
+    "🆕 <b>JHAMELA - New Report</b>",
     "",
     `<b>সেবা:</b>\n${service}`,
     "",

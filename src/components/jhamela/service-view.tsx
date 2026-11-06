@@ -139,7 +139,7 @@ export function ServiceView() {
     const url = typeof window !== "undefined" ? window.location.href : "";
     if (navigator.share) {
       try {
-        await navigator.share({ title: `ঝামেলা — ${name}`, text: `${name}: ${agg.reportCount} ${t("search.reports")}`, url });
+        await navigator.share({ title: `ঝামেলা - ${name}`, text: `${name}: ${agg.reportCount} ${t("search.reports")}`, url });
         return;
       } catch {
         /* fall through to copy */
@@ -271,7 +271,7 @@ export function ServiceView() {
           />
           <StatCard
             label={t("service.medianTime")}
-            value={agg.medianTimeDays != null ? `${toBnDigits(agg.medianTimeDays)}` : "—"}
+            value={agg.medianTimeDays != null ? `${toBnDigits(agg.medianTimeDays)}` : "-"}
             sublabel={agg.medianTimeDays != null ? (locale === "bn" ? "দিন" : "days") : undefined}
           />
           <StatCard
@@ -281,7 +281,7 @@ export function ServiceView() {
           />
           <StatCard
             label={t("service.hassleLevel")}
-            value={hassle.sufficient && agg.medianHassleRating != null ? toBnDigits(agg.medianHassleRating) : "—"}
+            value={hassle.sufficient && agg.medianHassleRating != null ? toBnDigits(agg.medianHassleRating) : "-"}
             sublabel={<HassleLevel level={hassle.level} sufficient={hassle.sufficient} />}
           />
         </div>
@@ -295,7 +295,7 @@ export function ServiceView() {
         </div>
       </section>
 
-      {/* ===== Dalal / intermediary signal — signature feature ===== */}
+      {/* ===== Dalal / intermediary signal - signature feature ===== */}
       <section className="mt-6">
         <div className="brutal-card overflow-hidden bg-[var(--brand-primary)] text-[var(--brand-primary-foreground)]">
           <div className="brutal-stripes h-2 w-full opacity-80" aria-hidden="true" />
@@ -419,7 +419,7 @@ export function ServiceView() {
         </div>
 
         {data.reports.length === 0 ? (
-          /* Empty state — data sufficiency: not enough data (PRD §17, SEO.md §4) */
+          /* Empty state - data sufficiency: not enough data (PRD §17, SEO.md §4) */
           <div className="brutal-card-sm p-6 text-center sm:p-8">
             <div className="font-display-bn mx-auto mb-3 flex h-12 w-12 items-center justify-center border-2 border-[var(--brand-accent)] bg-[var(--brand-accent)]/10 text-2xl text-[var(--brand-accent)]">
               ?
@@ -456,7 +456,7 @@ export function ServiceView() {
         )}
       </section>
 
-      {/* Secondary CTA — report */}
+      {/* Secondary CTA - report */}
       <section className="mt-8">
         <div className="brutal-card-sm flex flex-col items-center gap-3 p-6 text-center sm:p-8">
           <Wallet className="h-8 w-8 text-[var(--brand-accent)]" />
@@ -491,8 +491,8 @@ function CompareRow({
   return (
     <tr className="border-b border-[var(--border-strong)]/30">
       <td className="font-body-bn p-3 text-sm font-semibold text-[var(--fg-muted)]">{label}</td>
-      <td className="font-latin p-3 text-sm font-bold">{hasSelf ? format(self as number) : (locale === "bn" ? "—" : "—")}</td>
-      <td className="font-latin p-3 text-sm font-bold">{hasInter ? format(inter as number) : (locale === "bn" ? "—" : "—")}</td>
+      <td className="font-latin p-3 text-sm font-bold">{hasSelf ? format(self as number) : (locale === "bn" ? "-" : "-")}</td>
+      <td className="font-latin p-3 text-sm font-bold">{hasInter ? format(inter as number) : (locale === "bn" ? "-" : "-")}</td>
     </tr>
   );
 }

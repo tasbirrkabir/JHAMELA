@@ -1,4 +1,4 @@
-// GET /api/health — health endpoint (ARCHITECTURE.md §13)
+// GET /api/health - health endpoint (ARCHITECTURE.md §13)
 import { db } from "@/lib/db";
 import { json } from "@/lib/server-utils";
 

@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences Documentation Suite
+# JHAMELA - Workplace Experiences Documentation Suite
 
 **Vertical Module:** Workplace Experiences (কর্মক্ষেত্র অভিজ্ঞতা) / "Why I Quit" (কেন চাকরি ছেড়েছি)  
 **Parent Platform:** [JHAMELA (ঝামেলা)](file:///E:/JHAMELA/upload/jhamela_docs/jhamela-docs/README.md)  
@@ -12,7 +12,7 @@
 
 This directory contains the comprehensive, evidence-based product research, requirements, validation architecture, and trust-and-safety frameworks for introducing **Workplace Experiences** into JHAMELA.
 
-The feature extends JHAMELA's core public-service intelligence mission (**"ঝামেলা জেনে নিন — Know the hassle before you go"**) into the private employment sector in Bangladesh, allowing former employees to safely and constructively document why they resigned, and helping prospective job seekers recognize organizational red flags before signing contracts.
+The feature extends JHAMELA's core public-service intelligence mission (**"ঝামেলা জেনে নিন - Know the hassle before you go"**) into the private employment sector in Bangladesh, allowing former employees to safely and constructively document why they resigned, and helping prospective job seekers recognize organizational red flags before signing contracts.
 
 ---
 

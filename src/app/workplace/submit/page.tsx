@@ -90,6 +90,13 @@ export default function WorkplaceSubmitPage() {
     e.preventDefault();
     setError(null);
 
+    const targetCompanyName = formData.companyName.trim() || companySearch.trim();
+    if (!targetCompanyName) {
+      setError("প্রতিষ্ঠানের নাম লিখুন");
+      setStep(1);
+      return;
+    }
+
     if (piiCheck.hasPII) {
       setError(
         "আপনার বর্ণনায় কারো ব্যক্তিগত নাম বা ফোন নম্বর রয়েছে। অনুগ্রহ করে কারো নাম উল্লেখ না করে বিবরণটি সংশোধন করুন।"
@@ -104,7 +111,8 @@ export default function WorkplaceSubmitPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          companyId: formData.companyId,
+          companyId: formData.companyId || null,
+          companyName: targetCompanyName,
           employmentStatus: formData.employmentStatus,
           department: formData.department,
           tenureRange: formData.tenureRange,
@@ -260,10 +268,10 @@ export default function WorkplaceSubmitPage() {
                 <span>ধাপ ১: প্রতিষ্ঠান ও কাজের বিভাগ নির্বাচন করুন</span>
               </h2>
 
-              {/* Company Picker */}
+              {/* Company Input */}
               <div className="space-y-1.5 relative">
                 <label className="text-xs font-bold font-body-bn">
-                  কোম্পানির নাম <span className="text-red-600">*</span>
+                  প্রতিষ্ঠানের নাম <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="text"
@@ -271,13 +279,18 @@ export default function WorkplaceSubmitPage() {
                   onFocus={() => setShowCompanyList(true)}
                   onChange={(e) => {
                     setCompanySearch(e.target.value);
+                    setFormData((prev) => ({
+                      ...prev,
+                      companyName: e.target.value,
+                      companyId: "",
+                    }));
                     setShowCompanyList(true);
                   }}
-                  placeholder="কোম্পানির নাম সার্চ করুন..."
+                  placeholder="যেকোনো প্রতিষ্ঠানের নাম লিখুন (যেমন: পাঠাও, রবি, ব্রেন স্টেশন ২৩, ইত্যাদি)..."
                   className="w-full bg-[var(--bg-canvas)] border-2 border-black p-3 rounded font-bold font-body-bn text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]"
                 />
 
-                {showCompanyList && (
+                {showCompanyList && filteredCompanies.length > 0 && (
                   <div className="absolute left-0 right-0 top-full mt-1 bg-white border-2 border-black rounded shadow-[4px_4px_0px_#000] max-h-56 overflow-y-auto z-20 divide-y divide-black/10">
                     {filteredCompanies.map((c) => (
                       <button
@@ -285,7 +298,7 @@ export default function WorkplaceSubmitPage() {
                         type="button"
                         onClick={() => {
                           setFormData({ ...formData, companyId: c.id, companyName: c.nameBn });
-                          setCompanySearch(`${c.nameBn} (${c.nameEn})`);
+                          setCompanySearch(c.nameBn);
                           setShowCompanyList(false);
                         }}
                         className="w-full text-left p-2.5 hover:bg-zinc-100 flex items-center justify-between text-xs font-bold font-body-bn"

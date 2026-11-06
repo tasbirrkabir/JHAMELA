@@ -1,4 +1,4 @@
-// JHAMELA — Telegram Automated Disaster Recovery & Backup Engine
+// JHAMELA - Telegram Automated Disaster Recovery & Backup Engine
 // Exports sanitized database snapshots and sends them to the private Telegram Backup Channel
 
 import { db } from "@/lib/db";
@@ -74,7 +74,7 @@ export async function createAndSendDatabaseBackup(): Promise<BackupResult> {
     formData.append("document", blob, filename);
 
     const caption = [
-      `📦 <b>JHAMELA — ডাটাবেজ ব্যাকআপ (Database Snapshot)</b>`,
+      `📦 <b>JHAMELA - ডাটাবেজ ব্যাকআপ (Database Snapshot)</b>`,
       `📅 তারিখ: <code>${dateStr}</code>`,
       `📊 অনুমোদিত/মোট রিপোর্ট: <b>${reports.length}</b>টি`,
       `🏛 সেবাসমূহ: <b>${services.length}</b>টি | ক্যাটাগরি: <b>${categories.length}</b>টি`,

@@ -1,4 +1,4 @@
-// GET /api/admin/reports?status=pending — moderation queue
+// GET /api/admin/reports?status=pending - moderation queue
 // POST actions handled in [id]/route.ts
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";

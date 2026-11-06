@@ -1,4 +1,4 @@
-// JHAMELA — legal/info page content (bilingual).
+// JHAMELA - legal/info page content (bilingual).
 // Real, substantive content per SECURITY_PRIVACY.md, MODERATION.md, PRD §27.
 // Designed so the content blocks can later be moved to path-based routes unchanged.
 
@@ -34,12 +34,12 @@ export const PRIVACY_DOC: LegalDoc = {
       bodyBn: [
         "ঝামেলায় অভিজ্ঞতা জমা দিতে কোনো অ্যাকাউন্ট, নাম, ফোন নম্বর বা ইমেইল লাগে না।",
         "প্রকাশ্য পণ্যে রিপোর্টারের পরিচয় কখনো দৃশ্যমান হয় না।",
-        "বেনামি মানেই অপরিমেয় নয় — সিস্টেমের প্রতারণা প্রতিরোধের জন্য সীমিত প্রযুক্তিগত সংকেত প্রক্রিয়া করা হয়, কিন্তু সেগুলো প্রকাশ্যে আসে না এবং নির্দিষ্ট সময় পরে মুছে ফেলা হয়।",
+        "বেনামি মানেই অপরিমেয় নয় - সিস্টেমের প্রতারণা প্রতিরোধের জন্য সীমিত প্রযুক্তিগত সংকেত প্রক্রিয়া করা হয়, কিন্তু সেগুলো প্রকাশ্যে আসে না এবং নির্দিষ্ট সময় পরে মুছে ফেলা হয়।",
       ],
       bodyEn: [
         "Submitting an experience on JHAMELA requires no account, name, phone number, or email.",
         "Reporter identity is never visible in the public product.",
-        "Anonymous does not mean unaccountable — limited technical signals are processed for abuse prevention, but they are never displayed publicly and are deleted after a defined retention window.",
+        "Anonymous does not mean unaccountable - limited technical signals are processed for abuse prevention, but they are never displayed publicly and are deleted after a defined retention window.",
       ],
     },
     {
@@ -48,13 +48,13 @@ export const PRIVACY_DOC: LegalDoc = {
       titleEn: "What we collect",
       bodyBn: [
         "আপনার দেওয়া সেবা, এলাকা, খরচ, সময়, ভিজিট সংখ্যা, মধ্যস্থতাকারী অবস্থা, ঝামেলার মাত্রা এবং ঐচ্ছিক অভিজ্ঞতা টেক্সট।",
-        "সমষ্টিগত পরিসংখ্যান (মধ্যম খরচ, সময়, মধ্যস্থতাকারী হার ইত্যাদি) — যা অনুমোদিত অভিজ্ঞতা থেকে গণনা করা হয়।",
-        "প্রতারণা প্রতিরোধের জন্য হ্যাশকৃত প্রযুক্তিগত সংকেত (যেমন আইপি অ্যাড্রেসের হ্যাশ) — রেট লিমিট ও ডুপ্লিকেট শনাক্তকরণে ব্যবহৃত।",
+        "সমষ্টিগত পরিসংখ্যান (মধ্যম খরচ, সময়, মধ্যস্থতাকারী হার ইত্যাদি) - যা অনুমোদিত অভিজ্ঞতা থেকে গণনা করা হয়।",
+        "প্রতারণা প্রতিরোধের জন্য হ্যাশকৃত প্রযুক্তিগত সংকেত (যেমন আইপি অ্যাড্রেসের হ্যাশ) - রেট লিমিট ও ডুপ্লিকেট শনাক্তকরণে ব্যবহৃত।",
       ],
       bodyEn: [
         "The structured data you provide: service, location, cost, time, visit count, intermediary status, hassle rating, and optional experience text.",
         "Aggregate statistics (median cost, time, intermediary rate, etc.) computed from approved reports.",
-        "Hashed technical signals for abuse prevention (e.g. a one-way hash of your IP address) — used for rate limiting and duplicate detection.",
+        "Hashed technical signals for abuse prevention (e.g. a one-way hash of your IP address) - used for rate limiting and duplicate detection.",
       ],
     },
     {
@@ -94,12 +94,12 @@ export const PRIVACY_DOC: LegalDoc = {
       titleBn: "রিপোর্ট মডারেশন",
       titleEn: "Report moderation",
       bodyBn: [
-        "প্রতিটি অভিজ্ঞতা জমা পড়ার পর স্বয়ংক্রিয় বিশ্বস্ততা যাচাই হয় — বট সুরক্ষা, রেট লিমিট, ডুপ্লিকেট শনাক্তকরণ ও ঝুঁকি মূল্যায়ন।",
+        "প্রতিটি অভিজ্ঞতা জমা পড়ার পর স্বয়ংক্রিয় বিশ্বস্ততা যাচাই হয় - বট সুরক্ষা, রেট লিমিট, ডুপ্লিকেট শনাক্তকরণ ও ঝুঁকি মূল্যায়ন।",
         "ব্যক্তিগত তথ্য (ফোন, ইমেইল, ঠিকানা, নাম) থাকলে সেগুলো স্বয়ংক্রিয়ভাবে মুছে ফেলা হয়।",
         "মডারেটর অনুমোদনের পর অভিজ্ঞতা প্রকাশ্য হয়। প্রত্যাখ্যাত বা লুকানো অভিজ্ঞতা আভ্যন্তরীণ রেখে দেওয়া হয় অডিটের জন্য।",
       ],
       bodyEn: [
-        "Every submitted report passes automated trust checks — bot protection, rate limiting, duplicate detection, and risk assessment.",
+        "Every submitted report passes automated trust checks - bot protection, rate limiting, duplicate detection, and risk assessment.",
         "Personal information (phone, email, address, names) is automatically redacted server-side.",
         "Reports become public only after moderator approval. Rejected or hidden reports are retained internally for audit.",
       ],
@@ -111,12 +111,12 @@ export const PRIVACY_DOC: LegalDoc = {
       bodyBn: [
         "প্রকাশ্য পৃষ্ঠায় শুধু অনুমোদিত অভিজ্ঞতা থেকে গণনা করা সমষ্টিগত পরিসংখ্যান দেখানো হয়।",
         "একটি অভিজ্ঞতা কখনো চূড়ান্ত সিদ্ধান্ত হিসেবে উপস্থাপন করা হয় না।",
-        "অপর্যাপ্ত নমুনা থাকলে তা স্পষ্টভাবে জানানো হয় — 'তথ্য অপ্রতুল', 'তথ্য জমছে', বা 'যথেষ্ট তথ্য'।",
+        "অপর্যাপ্ত নমুনা থাকলে তা স্পষ্টভাবে জানানো হয় - 'তথ্য অপ্রতুল', 'তথ্য জমছে', বা 'যথেষ্ট তথ্য'।",
       ],
       bodyEn: [
         "Public pages show only aggregate statistics computed from approved reports.",
         "A single report is never presented as a definitive verdict.",
-        "When sample sizes are insufficient, this is shown explicitly — 'Insufficient data', 'Emerging data', or 'Meaningful data'.",
+        "When sample sizes are insufficient, this is shown explicitly - 'Insufficient data', 'Emerging data', or 'Meaningful data'.",
       ],
     },
     {
@@ -125,15 +125,15 @@ export const PRIVACY_DOC: LegalDoc = {
       titleEn: "Evidence handling",
       bodyBn: [
         "প্রমাণ আপলোড সম্পূর্ণ ঐচ্ছিক। বর্তমানে প্রমাণ আপলোড UI সক্রিয় নয়।",
-        "ভবিষ্যতে প্রমাণ থাকলে তা ব্যক্তিগত স্টোরেজে থাকবে — প্রকাশ্যে শুধু 'প্রমাণ যুক্ত' লেবেল দেখানো হবে।",
+        "ভবিষ্যতে প্রমাণ থাকলে তা ব্যক্তিগত স্টোরেজে থাকবে - প্রকাশ্যে শুধু 'প্রমাণ যুক্ত' লেবেল দেখানো হবে।",
         "সংবেদনশীল ব্যক্তিগত কাগজপত্র আপলোড করতে নিষেধ করা হয়।",
-        "'ভেরিফায়েড' লেবেল শুধু তখনই ব্যবহৃত হবে যখন স্বাধীন যাচাই সত্যিই ঘটবে — যা MVP-তে নেই।",
+        "'ভেরিফায়েড' লেবেল শুধু তখনই ব্যবহৃত হবে যখন স্বাধীন যাচাই সত্যিই ঘটবে - যা MVP-তে নেই।",
       ],
       bodyEn: [
         "Evidence upload is entirely optional. The evidence upload UI is currently not active.",
-        "When evidence is supported in the future, it will be stored in private storage — only an 'Evidence attached' label will be shown publicly.",
+        "When evidence is supported in the future, it will be stored in private storage - only an 'Evidence attached' label will be shown publicly.",
         "Uploading sensitive personal documents is prohibited.",
-        "A 'Verified' label is used only when independent verification actually occurs — not in the MVP.",
+        "A 'Verified' label is used only when independent verification actually occurs - not in the MVP.",
       ],
     },
     {
@@ -158,12 +158,12 @@ export const PRIVACY_DOC: LegalDoc = {
       titleBn: "আপনার অধিকার",
       titleEn: "Your rights",
       bodyBn: [
-        "আপনি অভিজ্ঞতা জমা দিতে বাধ্য নন — সব ক্ষেত্রে ঐচ্ছিক।",
+        "আপনি অভিজ্ঞতা জমা দিতে বাধ্য নন - সব ক্ষেত্রে ঐচ্ছিক।",
         "আপনি চাইলে কোনো অভিজ্ঞতা জমা নাও দিতে পারেন এবং শুধু সমষ্টিগত তথ্য দেখতে পারেন।",
         "ভুল তথ্য সংশোধন বা অপসারণের অনুরোধ করতে পারেন (নিচের যোগাযোগ দেখুন)।",
       ],
       bodyEn: [
-        "You are never required to submit a report — all submission is optional.",
+        "You are never required to submit a report - all submission is optional.",
         "You may choose not to report and only view aggregate information.",
         "You may request correction or removal of inaccurate information (see Contact below).",
       ],
@@ -199,11 +199,11 @@ export const TERMS_DOC: LegalDoc = {
       titleEn: "What JHAMELA is",
       bodyBn: [
         "ঝামেলা একটি স্বাধীন, বেনামি গণঅভিজ্ঞতা ভিত্তিক তথ্য প্ল্যাটফর্ম। এটি কোনো সরকারি বা বেসরকারি প্রতিষ্ঠানের সাথে সংযুক্ত নয়।",
-        "এখানকার তথ্য সম্প্রদায়ের অভিজ্ঞতা থেকে — সরকারি সিদ্ধান্ত বা নির্দেশ নয়।",
+        "এখানকার তথ্য সম্প্রদায়ের অভিজ্ঞতা থেকে - সরকারি সিদ্ধান্ত বা নির্দেশ নয়।",
       ],
       bodyEn: [
         "JHAMELA is an independent, anonymous community-experience information platform. It is not affiliated with any government or private institution.",
-        "Data here comes from community experience — not official government determinations.",
+        "Data here comes from community experience - not official government determinations.",
       ],
     },
     {
@@ -276,12 +276,12 @@ export const TERMS_DOC: LegalDoc = {
       titleEn: "Disclaimer",
       bodyBn: [
         "সম্প্রদায়ের অভিজ্ঞতা সরকারি নির্ধারণ নয়। এগুলো ব্যক্তিগত অভিযোগ হিসেবেও বিবেচ্য নয়।",
-        "ঝামেলা কোনো অভিজ্ঞতা স্বাধীনভাবে যাচাই করে না — 'প্রমাণ যুক্ত' মানেই 'যাচাইকৃত' নয়।",
+        "ঝামেলা কোনো অভিজ্ঞতা স্বাধীনভাবে যাচাই করে না - 'প্রমাণ যুক্ত' মানেই 'যাচাইকৃত' নয়।",
         "সিদ্ধান্ত নেওয়ার আগে অন্যান্য সূত্র যাচাই করুন।",
       ],
       bodyEn: [
         "Community reports are not government determinations. They are also not personal accusations.",
-        "JHAMELA does not independently verify any report — 'Evidence attached' does not mean 'Verified'.",
+        "JHAMELA does not independently verify any report - 'Evidence attached' does not mean 'Verified'.",
         "Verify other sources before making decisions.",
       ],
     },
@@ -300,7 +300,7 @@ export const GUIDELINES_DOC: LegalDoc = {
       titleBn: "ঘটনা বস্তুনিষ্ঠভাবে লিখুন",
       titleEn: "Describe experience factually",
       bodyBn: [
-        "কী ঘটেছিল, কত খরচ হয়েছে, কতদিন লেগেছে, কতবার যেতে হয়েছে — সংক্ষেপে ও সত্যিকারের লিখুন।",
+        "কী ঘটেছিল, কত খরচ হয়েছে, কতদিন লেগেছে, কতবার যেতে হয়েছে - সংক্ষেপে ও সত্যিকারের লিখুন।",
         "মতামত বা অনুমান নয়, বাস্তব ঘটনা লিখুন।",
       ],
       bodyEn: [
@@ -328,13 +328,13 @@ export const GUIDELINES_DOC: LegalDoc = {
       titleBn: "ব্যক্তিগত তথ্য দেবেন না",
       titleEn: "Do not publish personal info",
       bodyBn: [
-        "ফোন নম্বর লিখবেন না — এটি স্বয়ংক্রিয়ভাবে মুছে ফেলা হবে।",
+        "ফোন নম্বর লিখবেন না - এটি স্বয়ংক্রিয়ভাবে মুছে ফেলা হবে।",
         "জাতীয় পরিচয়পত্র বা অন্য পরিচয়পত্র নম্বর লিখবেন না।",
         "ব্যক্তিগত ঠিকানা লিখবেন না।",
         "ইমেইল ঠিকানা লিখবেন না।",
       ],
       bodyEn: [
-        "Do not write phone numbers — they will be automatically removed.",
+        "Do not write phone numbers - they will be automatically removed.",
         "Do not write national ID or other identity document numbers.",
         "Do not write personal addresses.",
         "Do not write email addresses.",
@@ -358,12 +358,12 @@ export const GUIDELINES_DOC: LegalDoc = {
       titleBn: "বেনামি মানেই সীমাহীন নয়",
       titleEn: "Anonymous does not mean unlimited abuse",
       bodyBn: [
-        "বেনামি অভিজ্ঞতা জমা দেওয়ার সুবিধা সম্প্রদায়ের জন্য — অপব্যবহারের অধিকার নয়।",
+        "বেনামি অভিজ্ঞতা জমা দেওয়ার সুবিধা সম্প্রদায়ের জন্য - অপব্যবহারের অধিকার নয়।",
         "রেট লিমিট, ডুপ্লিকেট যাচাই ও ঝুঁকি মূল্যায়ন প্রতিটি জমায় প্রযোজ্য।",
         "সমন্বিত স্প্যাম প্যাটার্ন শনাক্ত হলে সমষ্টি থেকে দমন করা হবে।",
       ],
       bodyEn: [
-        "The anonymous reporting facility is for the community — not a right to abuse.",
+        "The anonymous reporting facility is for the community - not a right to abuse.",
         "Rate limiting, duplicate checks, and risk assessment apply to every submission.",
         "Coordinated spam patterns will be suppressed from aggregates.",
       ],
@@ -386,9 +386,9 @@ export const GUIDELINES_DOC: LegalDoc = {
 export const MODERATION_DOC: LegalDoc = {
   key: "moderation",
   introBn:
-    "ঝামেলা কীভাবে অভিজ্ঞতা পর্যালোচনা ও সিদ্ধান্ত নেয় তার স্বচ্ছ বিবরণ। এটি প্রশাসনিক নীতি — অভিজ্ঞতা জানানোর সীমাহীন অধিকার নয়।",
+    "ঝামেলা কীভাবে অভিজ্ঞতা পর্যালোচনা ও সিদ্ধান্ত নেয় তার স্বচ্ছ বিবরণ। এটি প্রশাসনিক নীতি - অভিজ্ঞতা জানানোর সীমাহীন অধিকার নয়।",
   introEn:
-    "A transparent description of how JHAMELA reviews reports and makes decisions. This is an administrative policy — not a right to unlimited reporting.",
+    "A transparent description of how JHAMELA reviews reports and makes decisions. This is an administrative policy - not a right to unlimited reporting.",
   sections: [
     {
       id: "pipeline",
@@ -429,18 +429,18 @@ export const MODERATION_DOC: LegalDoc = {
       titleBn: "মডারেশন অবস্থা",
       titleEn: "Moderation states",
       bodyBn: [
-        "অপেক্ষমাণ (pending) — স্বয়ংক্রিয় যাচাই পার হয়ে অনুমোদনের জন্য অপেক্ষমাণ।",
-        "পর্যালোচনা প্রয়োজন (needs_review) — ঝুঁকি সংকেত পাওয়া গেছে, মডারেটর দেখবেন।",
-        "অনুমোদিত (approved) — প্রকাশ্য।",
-        "প্রত্যাখ্যাত (rejected) — প্রকাশ্য নয়, অডিটে থাকে।",
-        "লুকানো (hidden) — প্রকাশ্য নয়, সম্প্রদায়ের অনুরোধে লুকানো।",
+        "অপেক্ষমাণ (pending) - স্বয়ংক্রিয় যাচাই পার হয়ে অনুমোদনের জন্য অপেক্ষমাণ।",
+        "পর্যালোচনা প্রয়োজন (needs_review) - ঝুঁকি সংকেত পাওয়া গেছে, মডারেটর দেখবেন।",
+        "অনুমোদিত (approved) - প্রকাশ্য।",
+        "প্রত্যাখ্যাত (rejected) - প্রকাশ্য নয়, অডিটে থাকে।",
+        "লুকানো (hidden) - প্রকাশ্য নয়, সম্প্রদায়ের অনুরোধে লুকানো।",
       ],
       bodyEn: [
-        "Pending — passed automated checks, awaiting approval.",
-        "Needs review — risk signal detected, moderator will review.",
-        "Approved — public.",
-        "Rejected — not public, retained for audit.",
-        "Hidden — not public, hidden by community request.",
+        "Pending - passed automated checks, awaiting approval.",
+        "Needs review - risk signal detected, moderator will review.",
+        "Approved - public.",
+        "Rejected - not public, retained for audit.",
+        "Hidden - not public, hidden by community request.",
       ],
     },
     {
@@ -450,12 +450,12 @@ export const MODERATION_DOC: LegalDoc = {
       bodyBn: [
         "মডারেটর অনুমোদন, প্রত্যাখ্যান, লুকানো বা পর্যালোচনা চাহিবার সিদ্ধান্ত নিতে পারেন।",
         "প্রতিটি সিদ্ধান্ত অডিট ইভেন্ট হিসেবে সংরক্ষিত হয়।",
-        "মডারেটর ন্যূনতম প্রযুক্তিগত তথ্যই দেখেন — রিপোর্টারের পরিচয় প্রকাশ্য নয়।",
+        "মডারেটর ন্যূনতম প্রযুক্তিগত তথ্যই দেখেন - রিপোর্টারের পরিচয় প্রকাশ্য নয়।",
       ],
       bodyEn: [
         "Moderators may approve, reject, hide, or request further review.",
         "Every decision is recorded as an audit event.",
-        "Moderators see only minimal technical info — reporter identity is never public.",
+        "Moderators see only minimal technical info - reporter identity is never public.",
       ],
     },
     {

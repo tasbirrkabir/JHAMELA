@@ -1,4 +1,4 @@
-// JHAMELA — client-side proof-of-work helper (bot protection equivalent)
+// JHAMELA - client-side proof-of-work helper (bot protection equivalent)
 // Matches server POW_DIFFICULTY (4 leading zero hex chars).
 
 const POW_DIFFICULTY = 4; // must match server
@@ -33,7 +33,7 @@ export async function solveChallenge(challengeId: string, _challenge: string): P
     }
     nonce++;
     if (nonce > 2_000_000) {
-      // Safety abort — should never hit with difficulty 4 (~65k avg tries)
+      // Safety abort - should never hit with difficulty 4 (~65k avg tries)
       return `${challengeId}.${Date.now()}`;
     }
     // Yield to UI thread periodically

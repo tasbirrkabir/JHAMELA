@@ -1,4 +1,4 @@
-// JHAMELA — anti-abuse: in-memory rate limiter + proof-of-work verification
+// JHAMELA - anti-abuse: in-memory rate limiter + proof-of-work verification
 // (SECURITY_PRIVACY.md §4, MODERATION.md, PRD §13)
 // In-memory store is acceptable for MVP single-instance; Redis-compatible store recommended at scale.
 
@@ -23,7 +23,7 @@ const REPORT_LIMIT: RateLimitConfig = {
   refillPerMs: 5 / (60 * 60 * 1000), // 5 per hour
 };
 
-// Search is generous (60/min) — prevent scraping, not usage.
+// Search is generous (60/min) - prevent scraping, not usage.
 const SEARCH_LIMIT: RateLimitConfig = {
   maxTokens: 60,
   refillPerMs: 60 / (60 * 1000),
@@ -149,12 +149,12 @@ export function adminBruteForceReset(ipHash: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Proof-of-work bot protection (Turnstile/CAPTCHA equivalent — no external deps)
+// Proof-of-work bot protection (Turnstile/CAPTCHA equivalent - no external deps)
 // Client computes: find a nonce such that SHA256(challenge + nonce) starts with N zero bits.
 // ---------------------------------------------------------------------------
 import { createHash } from "crypto";
 
-const POW_DIFFICULTY = 4; // leading zero hex chars (16 bits) — fast on client, expensive for spam
+const POW_DIFFICULTY = 4; // leading zero hex chars (16 bits) - fast on client, expensive for spam
 const POW_TTL_MS = 10 * 60 * 1000; // challenge valid 10 min
 
 // In-memory challenge store (single instance)
@@ -180,7 +180,7 @@ export function verifyProofOfWork(challengeId: string, nonce: string): boolean {
   const entry = challenges.get(challengeId);
   if (!entry || entry.expiresAt < Date.now()) {
     // For idempotency, also accept if the token is self-verifying:
-    // token format: challengeId.nonce — and we verify sha256(challengeId+nonce) starts with zeros.
+    // token format: challengeId.nonce - and we verify sha256(challengeId+nonce) starts with zeros.
     // This allows stateless verification as fallback.
   }
   // Token format expected from client: `${challengeId}.${nonce}`

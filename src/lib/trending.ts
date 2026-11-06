@@ -1,12 +1,12 @@
-// JHAMELA — Trending ranking engine (src/lib/trending.ts)
+// JHAMELA - Trending ranking engine (src/lib/trending.ts)
 // Pure, deterministic, testable ranking based on REAL approved report data.
 //
 // CONCEPT:
 //   trendScore = (recent7Score * 0.60) + (recent30Score * 0.25) + (lifetimeScore * 0.15)
 //
-//   - recent7Score  : approved reports in the last 7 days (strongest signal — "trending NOW")
-//   - recent30Score : approved reports in the last 30 days (secondary signal — sustained activity)
-//   - lifetimeScore : total approved reports (baseline — overall popularity)
+//   - recent7Score  : approved reports in the last 7 days (strongest signal - "trending NOW")
+//   - recent30Score : approved reports in the last 30 days (secondary signal - sustained activity)
+//   - lifetimeScore : total approved reports (baseline - overall popularity)
 //
 // NORMALIZATION:
 //   Raw counts are NOT compared directly (a high-volume service would always dominate).
@@ -23,9 +23,9 @@
 //   - "surging"   : strong recent growth (≥2 reports in last 7d AND recent7 normalized ≥ 0.4)
 //   - "trending"  : meaningful recent activity (≥2 reports in last 30d)
 //   - "popular"   : meaningful lifetime volume but low recent activity
-//   - "sparse"    : insufficient data (< 3 lifetime) — ranked last, no badge
+//   - "sparse"    : insufficient data (< 3 lifetime) - ranked last, no badge
 //
-// The numeric trendScore is internal — never shown to users. Users see the trendState
+// The numeric trendScore is internal - never shown to users. Users see the trendState
 // label and real counts only.
 
 export type TrendState = "surging" | "trending" | "popular" | "sparse";
@@ -60,7 +60,7 @@ const SURGE_NORMALIZED_THRESHOLD = 0.4; // recent7 normalized must reach this to
 const MIN_RECENT30_FOR_TRENDING = 2; // < 2 recent30 → not "trending"
 
 // Log normalization: maps count → 0..1, dampening outliers.
-// log(1 + count) / log(1 + max) — handles 0 cleanly (returns 0).
+// log(1 + count) / log(1 + max) - handles 0 cleanly (returns 0).
 function logNormalize(count: number, max: number): number {
   if (max <= 0) return 0;
   return Math.log(1 + count) / Math.log(1 + max);
@@ -133,7 +133,7 @@ export function rankTrending(inputs: ServiceTrendInput[]): ServiceTrendResult[] 
 }
 
 // Filter: only services with at least 1 approved report are eligible for the trending list.
-// (Zero-report services never appear — no fake cards.)
+// (Zero-report services never appear - no fake cards.)
 export function eligibleForTrending(inputs: ServiceTrendInput[]): ServiceTrendInput[] {
   return inputs.filter((i) => i.lifetimeCount > 0);
 }

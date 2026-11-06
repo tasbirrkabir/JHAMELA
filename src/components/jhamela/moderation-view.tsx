@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — Admin Panel (Moderation Dashboard)
+// JHAMELA - Admin Panel (Moderation Dashboard)
 // Internal-only. NOT surfaced in public navigation.
 // Accessible programmatically via openAdmin() with env-based auth gate.
 //
@@ -88,7 +88,7 @@ export function ModerationView() {
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState("");
   const [tab, setTab] = React.useState<AdminTab>("dashboard");
-  // Lifted to shell level — switching tabs always closes any open modal
+  // Lifted to shell level - switching tabs always closes any open modal
   const [selectedReport, setSelectedReport] = React.useState<AdminReport | null>(null);
 
   React.useEffect(() => {
@@ -574,9 +574,9 @@ function ReportDetail({
             <DetailRow label={locale === "bn" ? "সেবা" : "Service"} value={name} />
             <DetailRow label={locale === "bn" ? "এলাকা" : "Location"} value={loc} />
             <div className="grid grid-cols-2 gap-2">
-              <DetailRow label={t("card.cost")} value={report.totalCost != null ? `৳${toBnDigits(report.totalCost)}` : "—"} />
-              <DetailRow label={t("card.time")} value={report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} ${locale === "bn" ? "দিন" : "d"}` : "—"} />
-              <DetailRow label={t("card.visits")} value={report.visitCount != null ? toBnDigits(report.visitCount) : "—"} />
+              <DetailRow label={t("card.cost")} value={report.totalCost != null ? `৳${toBnDigits(report.totalCost)}` : "-"} />
+              <DetailRow label={t("card.time")} value={report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} ${locale === "bn" ? "দিন" : "d"}` : "-"} />
+              <DetailRow label={t("card.visits")} value={report.visitCount != null ? toBnDigits(report.visitCount) : "-"} />
               <DetailRow label={t("card.dalal")} value={report.intermediaryStatus} />
               <DetailRow label={t("service.hassleLevel")} value={`${toBnDigits(report.hassleRating)}/৫`} />
               {report.userLink && (

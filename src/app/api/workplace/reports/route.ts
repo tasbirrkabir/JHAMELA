@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { workplaceReportSchema, detectPII } from "@/lib/workplace-validation";
 import { sendWorkplaceTelegramAlert } from "@/lib/telegram-workplace";
+import { slugifyCompany } from "@/lib/slugify";
 import crypto from "crypto";
 
 export const dynamic = "force-dynamic";
@@ -59,15 +60,41 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. Verify company exists
-    const company = await db.company.findUnique({
-      where: { id: data.companyId },
-    });
+    // 3. Find or dynamically create company from user input (no self-listed companies by JHAMELA)
+    const rawCompanyName = data.companyName.trim();
+    const candidateSlug = slugifyCompany(rawCompanyName);
+
+    let company: Awaited<ReturnType<typeof db.company.findUnique>> = null;
+
+    if (data.companyId) {
+      company = await db.company.findUnique({
+        where: { id: data.companyId },
+      });
+    }
+
     if (!company) {
-      return NextResponse.json(
-        { ok: false, error: "নির্বাচিত কোম্পানিটি পাওয়া যায়নি" },
-        { status: 404 }
-      );
+      company = await db.company.findFirst({
+        where: {
+          OR: [
+            { slug: candidateSlug },
+            { nameBn: { equals: rawCompanyName, mode: "insensitive" } },
+            { nameEn: { equals: rawCompanyName, mode: "insensitive" } },
+          ],
+        },
+      });
+    }
+
+    if (!company) {
+      company = await db.company.create({
+        data: {
+          slug: candidateSlug,
+          nameBn: rawCompanyName,
+          nameEn: rawCompanyName,
+          industry: data.industry || "other",
+          city: data.city || "Dhaka",
+          active: true,
+        },
+      });
     }
 
     // 4. Rate-limiting by salted IP hash (max 3 reports per IP per 24 hours)

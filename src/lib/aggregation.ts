@@ -1,4 +1,4 @@
-// JHAMELA — aggregation & sufficiency logic (DATA_MODEL.md §6, §7; PRD §17)
+// JHAMELA - aggregation & sufficiency logic (DATA_MODEL.md §6, §7; PRD §17)
 // Pure functions, fully testable. Eligible reports only (approved, non-duplicate, non-hidden).
 
 import type { SufficiencyState } from "@/lib/types";
@@ -87,7 +87,7 @@ export function computeAggregate(reports: EligibleReport[]): AggregateResult {
   // Self-service rate: among those who used an intermediary AND answered the selfServicePossible question
   const intermediaryReports = reports.filter((r) => usedIntermediary(r.intermediaryStatus));
   // Note: selfServicePossible is optional; we compute from a separate field if present.
-  // Here we approximate via the report's intermediaryStatus vs no — handled at call site with full data.
+  // Here we approximate via the report's intermediaryStatus vs no - handled at call site with full data.
   const selfServiceRate = null; // computed at call site when selfServicePossible available
 
   return {

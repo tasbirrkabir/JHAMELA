@@ -1,4 +1,4 @@
-// GET /api/locations?q=... — list Bangladesh locations (for selectors + search)
+// GET /api/locations?q=... - list Bangladesh locations (for selectors + search)
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getClientIp, errorResponse, json, toLocationDTO } from "@/lib/server-utils";

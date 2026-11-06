@@ -1,4 +1,4 @@
-// JHAMELA — Workplace Aggregation & k-Anonymity Engine
+// JHAMELA - Workplace Aggregation & k-Anonymity Engine
 // Source: docs/workplace-experiences/workplace-experiences-trust-and-safety.md
 
 export interface WorkplaceReportRecord {

@@ -1,4 +1,4 @@
-// POST /api/bot/challenge — issue a proof-of-work challenge (CAPTCHA equivalent)
+// POST /api/bot/challenge - issue a proof-of-work challenge (CAPTCHA equivalent)
 import { NextRequest } from "next/server";
 import { issueChallenge, searchRateLimit } from "@/lib/anti-abuse";
 import { getClientIp, json } from "@/lib/server-utils";

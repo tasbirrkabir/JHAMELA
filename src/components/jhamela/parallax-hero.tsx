@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — ParallaxHero
+// JHAMELA - ParallaxHero
 // Uses GSAP ScrollTrigger to drive a subtle parallax on the hero artwork layers.
 // Layers move at different yPercent rates on scroll, creating depth.
 // Respects prefers-reduced-motion (no parallax).

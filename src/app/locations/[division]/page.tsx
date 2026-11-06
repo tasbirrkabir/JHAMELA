@@ -18,7 +18,7 @@ export async function generateMetadata({
   if (!division) return { title: "বিভাগ পাওয়া যায়নি | JHAMELA" };
 
   return {
-    title: `${division.nameBn} বিভাগ — নাগরিক সেবা ও অভিজ্ঞতা | JHAMELA`,
+    title: `${division.nameBn} বিভাগ - নাগরিক সেবা ও অভিজ্ঞতা | JHAMELA`,
     description: `${division.nameBn} (${division.nameEn}) বিভাগের জেলাভিত্তিক নাগরিক সেবা, ভোগান্তির মাত্রা ও বাস্তব অভিজ্ঞতা।`,
     openGraph: {
       title: `${division.nameBn} বিভাগ | JHAMELA Locations`,

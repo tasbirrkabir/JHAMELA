@@ -1,4 +1,4 @@
-// Admin auth helper — simple access-code gate (single-instance MVP).
+// Admin auth helper - simple access-code gate (single-instance MVP).
 // Access code stored in env JHAMELA_ADMIN_CODE. Defaults to a dev-only value with a warning.
 // At scale, replace with proper NextAuth + roles (ARCHITECTURE.md §11). For MVP this is acceptable
 // because admin actions are append-only audit events and the boundary is server-side enforced.
@@ -67,7 +67,7 @@ export function checkAdminAuth(req: NextRequest): { authorized: boolean; respons
   const provided = extractAdminCode(req);
 
   if (!verifyAdmin(provided)) {
-    // Record failure — progressive cooldown if exceeding limit
+    // Record failure - progressive cooldown if exceeding limit
     adminBruteForceRecordFailure(ipHash);
     return {
       authorized: false,
@@ -78,7 +78,7 @@ export function checkAdminAuth(req: NextRequest): { authorized: boolean; respons
     };
   }
 
-  // Successful auth — reset failure counter
+  // Successful auth - reset failure counter
   adminBruteForceReset(ipHash);
   return { authorized: true };
 }

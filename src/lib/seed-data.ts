@@ -1,8 +1,8 @@
 /**
- * JHAMELA — Canonical Taxonomy Seed Data
+ * JHAMELA - Canonical Taxonomy Seed Data
  * -----------------------------------------------
  * Source of truth: JHAMELA_PRD.md (MVP focus: Bangladesh public-service &
- * bureaucratic tasks). This module contains REAL canonical taxonomy only —
+ * bureaucratic tasks). This module contains REAL canonical taxonomy only -
  * categories, services (bilingual + aliases) and Bangladesh administrative
  * geography. No fake community reports, no fake statistics.
  *
@@ -10,7 +10,7 @@
  *  - slugs are kebab-case, unique and stable identifiers.
  *  - Bengali strings are natural, accurate Unicode Bengali (not machine-translated).
  *  - aliases cover Bengali, English, mixed, abbreviations, colloquialisms and
- *    common spelling variants — this powers the bilingual search index.
+ *    common spelling variants - this powers the bilingual search index.
  *  - officialInfoUrl is included only where a real, well-known Bangladesh
  *    government portal exists; otherwise it is omitted.
  */
@@ -230,7 +230,7 @@ export const seedServices: SeedService[] = [
     nameEn: "New Birth Certificate",
     categorySlug: "birth",
     descriptionBn:
-      "নতুন জন্ম নিবন্ধন সনদ তৈরির আবেদন — অনলাইন বা ইউনিয়ন/পৌরসভা/সিটি কর্পোরেশন অফিসে।",
+      "নতুন জন্ম নিবন্ধন সনদ তৈরির আবেদন - অনলাইন বা ইউনিয়ন/পৌরসভা/সিটি কর্পোরেশন অফিসে।",
     descriptionEn:
       "Apply for a new birth registration certificate via the online portal or local office.",
     aliases: {
@@ -277,7 +277,7 @@ export const seedServices: SeedService[] = [
     nameEn: "New Driving Licence",
     categorySlug: "driving-licence",
     descriptionBn:
-      "বিআরটিএ-র অধীনে নতুন ড্রাইভিং লাইসেন্সের আবেদন — লেখাপরীক্ষা ও প্র্যাক্টিক্যাল টেস্ট সহ।",
+      "বিআরটিএ-র অধীনে নতুন ড্রাইভিং লাইসেন্সের আবেদন - লেখাপরীক্ষা ও প্র্যাক্টিক্যাল টেস্ট সহ।",
     descriptionEn:
       "Apply for a new driving licence via BRTA, including written and practical tests.",
     aliases: {
@@ -383,7 +383,7 @@ export const seedServices: SeedService[] = [
     nameEn: "Land Record (Khatian / Porcha) Copy",
     categorySlug: "land",
     descriptionBn:
-      "নামজারি বা মিউটেশন সম্পন্ন হওয়ার পর খতিয়ান/পর্চা সংগ্রহের আবেদন — ইউনিয়ন ভূমি অফিস বা অনলাইনে।",
+      "নামজারি বা মিউটেশন সম্পন্ন হওয়ার পর খতিয়ান/পর্চা সংগ্রহের আবেদন - ইউনিয়ন ভূমি অফিস বা অনলাইনে।",
     descriptionEn:
       "Obtain a copy of the land record (khatian / porcha) from the union land office or online portal.",
     aliases: {
@@ -444,7 +444,7 @@ export const seedServices: SeedService[] = [
     nameEn: "Citizenship Certificate",
     categorySlug: "certificates",
     descriptionBn:
-      "বাংলাদেশী নাগরিক হিসেবে পরিচয় প্রমাণে নাগরিকত্ব সনদ সংগ্রহের আবেদন — সাধারণত ইউনিয়ন পরিষদ বা পৌরসভা থেকে।",
+      "বাংলাদেশী নাগরিক হিসেবে পরিচয় প্রমাণে নাগরিকত্ব সনদ সংগ্রহের আবেদন - সাধারণত ইউনিয়ন পরিষদ বা পৌরসভা থেকে।",
     descriptionEn:
       "Apply for a citizenship certificate, usually issued by the union parishad or municipality.",
     aliases: {
@@ -458,7 +458,7 @@ export const seedServices: SeedService[] = [
     nameEn: "Character Certificate",
     categorySlug: "certificates",
     descriptionBn:
-      "চাকরি, শিক্ষা বা অভিবাসনের জন্য চারিত্রিক সনদপত্র সংগ্রহের আবেদন — সাধারণত স্থানীয় ওয়ার্ড কমিশনার বা চেয়ারম্যানের মাধ্যমে।",
+      "চাকরি, শিক্ষা বা অভিবাসনের জন্য চারিত্রিক সনদপত্র সংগ্রহের আবেদন - সাধারণত স্থানীয় ওয়ার্ড কমিশনার বা চেয়ারম্যানের মাধ্যমে।",
     descriptionEn:
       "Apply for a character certificate for employment, education or immigration purposes.",
     aliases: {
@@ -514,7 +514,7 @@ export const seedServices: SeedService[] = [
 ]
 
 // ---------------------------------------------------------------------------
-// Locations — Bangladesh: 8 divisions + major districts (~40 entries)
+// Locations - Bangladesh: 8 divisions + major districts (~40 entries)
 // ---------------------------------------------------------------------------
 
 export const seedLocations: SeedLocation[] = [

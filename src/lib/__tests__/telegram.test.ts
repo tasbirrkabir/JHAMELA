@@ -1,4 +1,4 @@
-// JHAMELA — automated tests for Telegram Admin Notification & Moderation Service
+// JHAMELA - automated tests for Telegram Admin Notification & Moderation Service
 // Run with: bun test
 
 import { test, expect, describe, beforeEach, afterEach } from "bun:test";
@@ -25,7 +25,7 @@ import {
 } from "../telegram";
 import { db } from "../db";
 
-describe("telegram — Bengali formatting helpers", () => {
+describe("telegram - Bengali formatting helpers", () => {
   test("converts numbers to Bengali digits", () => {
     expect(toBnDigits("1234567890")).toBe("১২৩৪৫৬৭৮৯০");
     expect(toBnDigits(2026)).toBe("২০২৬");
@@ -82,7 +82,7 @@ describe("telegram — Bengali formatting helpers", () => {
   });
 });
 
-describe("telegram — inline keyboard & admin routing", () => {
+describe("telegram - inline keyboard & admin routing", () => {
   test("builds protected admin report URL without secrets", () => {
     const url = buildAdminReportUrl("rep_12345", "https://jhamela-gules.vercel.app");
     expect(url).toBe("https://jhamela-gules.vercel.app/admin?reportId=rep_12345");
@@ -114,7 +114,7 @@ describe("telegram — inline keyboard & admin routing", () => {
   });
 
   test("updates status text in existing Telegram message accurately", () => {
-    const original = "🆕 <b>JHAMELA — New Report</b>\n\n<b>সেবা:</b>\nপাসপোর্ট\n\n<b>Status:</b>\n⏳ Pending Review";
+    const original = "🆕 <b>JHAMELA - New Report</b>\n\n<b>সেবা:</b>\nপাসপোর্ট\n\n<b>Status:</b>\n⏳ Pending Review";
     const approved = updateMessageStatusText(original, "approved");
     expect(approved).toContain("<b>Status:</b>\n✅ Approved");
     expect(approved).not.toContain("Pending Review");
@@ -125,7 +125,7 @@ describe("telegram — inline keyboard & admin routing", () => {
   });
 });
 
-describe("telegram — message builder & PII sanitization", () => {
+describe("telegram - message builder & PII sanitization", () => {
   test("builds complete HTML message for canonical report", () => {
     const payload: TelegramReportPayload = {
       reportId: "rep_12345",
@@ -144,7 +144,7 @@ describe("telegram — message builder & PII sanitization", () => {
 
     const msg = buildTelegramMessage(payload);
 
-    expect(msg).toContain("🆕 <b>JHAMELA — New Report</b>");
+    expect(msg).toContain("🆕 <b>JHAMELA - New Report</b>");
     expect(msg).toContain("<b>সেবা:</b>\nপাসপোর্ট নবায়ন");
     expect(msg).toContain("<b>অবস্থান:</b>\nঢাকা → ঢাকা → সাভার");
     expect(msg).toContain("<b>খরচ:</b>\n৳৪,০০০");
@@ -202,7 +202,7 @@ describe("telegram — message builder & PII sanitization", () => {
   });
 });
 
-describe("telegram — delivery & failure resilience", () => {
+describe("telegram - delivery & failure resilience", () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
@@ -311,7 +311,7 @@ describe("telegram — delivery & failure resilience", () => {
   });
 });
 
-describe("telegram — callback moderation execution & security", () => {
+describe("telegram - callback moderation execution & security", () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-// JHAMELA — shared types (aligns with DATA_MODEL.md)
+// JHAMELA - shared types (aligns with DATA_MODEL.md)
 // These mirror the Prisma models but are the safe, public-facing shapes.
 
 export type ModerationStatus = "pending" | "approved" | "rejected" | "hidden" | "needs_review";

@@ -6,7 +6,7 @@ import { Flame, ArrowRight, ShieldAlert, Users } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "নাগরিক সমস্যা ও ট্রেন্ড — JHAMELA Issues",
+  title: "নাগরিক সমস্যা ও ট্রেন্ড - JHAMELA Issues",
   description: "বাংলাদেশের বিভিন্ন নাগরিক সেবায় বারবার ঘটে চলা সমস্যা, অনিয়ম এবং ভুক্তভোগীদের অভিজ্ঞতা ক্লাস্টার।",
   openGraph: {
     title: "সমস্যা ও ট্রেন্ড | JHAMELA Issues",
@@ -41,7 +41,7 @@ export default async function IssuesIndexPage() {
           সমস্যা ও ভোগান্তি ক্লাস্টার
         </h1>
         <p className="font-body-bn text-sm text-[var(--fg-muted)] max-w-2xl">
-          ব্যক্তিগত বিচ্ছিন্ন অভিযোগ নয় — যখন একাধিক মানুষের সাথে একই সমস্যা ঘটে, তখন তা একটি প্যাটার্ন হিসেবে চিহ্নিত হয়।
+          ব্যক্তিগত বিচ্ছিন্ন অভিযোগ নয় - যখন একাধিক মানুষের সাথে একই সমস্যা ঘটে, তখন তা একটি প্যাটার্ন হিসেবে চিহ্নিত হয়।
         </p>
       </div>
 
@@ -69,7 +69,7 @@ export default async function IssuesIndexPage() {
                     <span>সক্রিয় সমস্যা</span>
                   </span>
                   <span className="font-latin text-xs font-bold px-2 py-0.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded">
-                    স্কোর: {cluster.jhamelaScore != null ? `${cluster.jhamelaScore.toFixed(1)}/১০` : "—"}
+                    স্কোর: {cluster.jhamelaScore != null ? `${cluster.jhamelaScore.toFixed(1)}/১০` : "-"}
                   </span>
                 </div>
 

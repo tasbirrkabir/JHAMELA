@@ -1,5 +1,5 @@
-// JHAMELA — Bangladesh silhouette + crowd positioning engine
-// The crowd figures ARE the visible country — no empty polygon outline is the main visual.
+// JHAMELA - Bangladesh silhouette + crowd positioning engine
+// The crowd figures ARE the visible country - no empty polygon outline is the main visual.
 // A subtle hidden positioning guide (the silhouette path) is used internally to place figures.
 
 // ---------------------------------------------------------------------------
@@ -116,7 +116,7 @@ export function motionPath(fig: FigurePosition): string {
 
 // Visual density: derived from real approved report count.
 // Maps report count → number of figures to render.
-// NOT a report count — a visualization parameter. Capped for performance + aesthetics.
+// NOT a report count - a visualization parameter. Capped for performance + aesthetics.
 //   0 reports  → 0 figures (empty state shows faint outline)
 //   1-10       → 12-40 figures (emerging)
 //   11-50      → 40-80 figures

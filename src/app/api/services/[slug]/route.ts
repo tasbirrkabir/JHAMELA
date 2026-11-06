@@ -54,7 +54,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
     hassleRating: r.hassleRating,
   })));
 
-  // self-service vs intermediary comparison (requires selfServicePossible — re-query)
+  // self-service vs intermediary comparison (requires selfServicePossible - re-query)
   const reportsWithSelf = await db.report.findMany({
     where: { ...whereClause, selfServicePossible: { not: null } },
     select: {

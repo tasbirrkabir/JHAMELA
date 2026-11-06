@@ -9,7 +9,7 @@ export async function generateMetadata({
   const { year, week } = await params;
   const weekNum = week.replace(/^week-/, "");
   return {
-    title: `বাংলাদেশ ঝামেলা রিপোর্ট (${year} — সপ্তাহ ${weekNum})`,
+    title: `বাংলাদেশ ঝামেলা রিপোর্ট (${year} - সপ্তাহ ${weekNum})`,
     description: `${year} সালের ${weekNum}তম সপ্তাহের গণঅভিজ্ঞতা ও ভোগান্তির সাপ্তাহিক সারসংক্ষেপ।`,
     openGraph: {
       title: `সাপ্তাহিক ঝামেলা রিপোর্ট (${year} - সপ্তাহ ${weekNum})`,

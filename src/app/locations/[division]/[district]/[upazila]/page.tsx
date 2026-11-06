@@ -37,10 +37,10 @@ export async function generateMetadata({
   if (!upazila) return { title: "উপজেলা পাওয়া যায়নি | JHAMELA" };
 
   return {
-    title: `${upazila.nameBn} উপজেলা, ${district.nameBn} — নাগরিক অভিজ্ঞতা | JHAMELA`,
+    title: `${upazila.nameBn} উপজেলা, ${district.nameBn} - নাগরিক অভিজ্ঞতা | JHAMELA`,
     description: `${upazila.nameBn} (${district.nameBn} জেলা) এর নাগরিক সেবা, ভোগান্তির চিত্র ও বাস্তব অভিজ্ঞতা।`,
     openGraph: {
-      title: `${upazila.nameBn} উপজেলা — ${district.nameBn} | JHAMELA`,
+      title: `${upazila.nameBn} উপজেলা - ${district.nameBn} | JHAMELA`,
       description: `${upazila.nameBn} উপজেলার নাগরিক সেবা ইনটেলিজেন্স ও রিপোর্ট।`,
       url: `https://jhamela-gules.vercel.app/locations/${divisionSlug}/${districtSlug}/${upazilaSlug}`,
     },

@@ -83,6 +83,7 @@ describe("Workplace PII Detection Engine", () => {
 describe("Workplace Report Zod Schema Validation", () => {
   const validReport = {
     companyId: "comp_12345",
+    companyName: "টেস্ট কোম্পানি লিমিটেড",
     employmentStatus: "former",
     department: "engineering",
     tenureRange: "6_to_12m",

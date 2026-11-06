@@ -6,7 +6,7 @@ function toBnDigits(num: number | string): string {
   return String(num).replace(/[0-9]/g, (d) => bnDigits[parseInt(d, 10)] ?? d);
 }
 
-describe("Weekly Report Engine — Multi-Tier Sufficiency & Preliminary Logic", () => {
+describe("Weekly Report Engine - Multi-Tier Sufficiency & Preliminary Logic", () => {
   const makeReport = (id: string, districtId = "dst_rajshahi_naogaon", districtNameBn = "নওগাঁ") => ({
     id,
     service: {
@@ -65,9 +65,9 @@ describe("Weekly Report Engine — Multi-Tier Sufficiency & Preliminary Logic", 
 
     // Low confidence annotation
     const isLowConfidence = reportCount < 3;
-    const confidenceNoteBn = isLowConfidence ? `প্রাথমিক স্কোর — ${toBnDigits(reportCount)}টি অভিজ্ঞতার ভিত্তিতে` : undefined;
+    const confidenceNoteBn = isLowConfidence ? `প্রাথমিক স্কোর - ${toBnDigits(reportCount)}টি অভিজ্ঞতার ভিত্তিতে` : undefined;
     expect(isLowConfidence).toBe(true);
-    expect(confidenceNoteBn).toBe("প্রাথমিক স্কোর — ১টি অভিজ্ঞতার ভিত্তিতে");
+    expect(confidenceNoteBn).toBe("প্রাথমিক স্কোর - ১টি অভিজ্ঞতার ভিত্তিতে");
   });
 
   it("STATE 2: handles exactly 2 reports with preliminary classification and 2-report low-confidence indicator", () => {
@@ -85,9 +85,9 @@ describe("Weekly Report Engine — Multi-Tier Sufficiency & Preliminary Logic", 
     expect(dataSufficiency).toBe("preliminary");
 
     const isLowConfidence = reportCount < 3;
-    const confidenceNoteBn = isLowConfidence ? `প্রাথমিক স্কোর — ${toBnDigits(reportCount)}টি অভিজ্ঞতার ভিত্তিতে` : undefined;
+    const confidenceNoteBn = isLowConfidence ? `প্রাথমিক স্কোর - ${toBnDigits(reportCount)}টি অভিজ্ঞতার ভিত্তিতে` : undefined;
     expect(isLowConfidence).toBe(true);
-    expect(confidenceNoteBn).toBe("প্রাথমিক স্কোর — ২টি অভিজ্ঞতার ভিত্তিতে");
+    expect(confidenceNoteBn).toBe("প্রাথমিক স্কোর - ২টি অভিজ্ঞতার ভিত্তিতে");
   });
 
   it("STATE 3+: handles 3+ reports with sufficient data and removes low-confidence warnings", () => {
@@ -106,7 +106,7 @@ describe("Weekly Report Engine — Multi-Tier Sufficiency & Preliminary Logic", 
     expect(dataSufficiency).toBe("sufficient");
 
     const isLowConfidence = reportCount < 3;
-    const confidenceNoteBn = isLowConfidence ? `প্রাথমিক স্কোর — ${toBnDigits(reportCount)}টি অভিজ্ঞতার ভিত্তিতে` : undefined;
+    const confidenceNoteBn = isLowConfidence ? `প্রাথমিক স্কোর - ${toBnDigits(reportCount)}টি অভিজ্ঞতার ভিত্তিতে` : undefined;
     expect(isLowConfidence).toBe(false);
     expect(confidenceNoteBn).toBeUndefined();
   });

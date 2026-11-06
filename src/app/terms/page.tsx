@@ -3,7 +3,7 @@ import { LegalView } from "@/components/jhamela/legal-view";
 import { LEGAL_DOCS } from "@/lib/legal-content";
 
 export const metadata: Metadata = {
-  title: "ব্যবহারের শর্তাবলি — Terms of Service | JHAMELA",
+  title: "ব্যবহারের শর্তাবলি - Terms of Service | JHAMELA",
   description: "ঝামেলা প্ল্যাটফর্ম ব্যবহারের সাধারণ নিয়ম ও শর্তাবলি।",
 };
 

@@ -124,8 +124,8 @@ export function MapRealityCard({
 
   const handleCopyTextSummary = () => {
     const text = isNational
-      ? `【বাংলাদেশ সামগ্রিক ভৌগোলিক ইনটেলিজেন্স — ঝামেলা ম্যাপ】\n📐 সাইজ: ${aspectRatio === "1:1" ? "1080×1080px (Square)" : "1080×1350px (Portrait)"}\n📅 সময়কাল: ${periodLabel[period]}\n📊 মোট পাবলিক রিপোর্ট: ${toBnDigits(totalReports)}টি\n⚠️ প্রধান জটিলতা: ${topIssue}\n📈 ট্রেন্ডিং ইস্যু: ${trendingIssue}\n\n🔍 সম্পূর্ণ মানচিত্র ও জেলাভিত্তিক রিপোর্ট দেখুন: ${shareUrl}`
-      : `【${division?.nameBn} বিভাগ — ভৌগোলিক ইনটেলিজেন্স ম্যাপ】\n📐 সাইজ: ${aspectRatio === "1:1" ? "1080×1080px (Square)" : "1080×1350px (Portrait)"}\n📅 সময়কাল: ${periodLabel[period]}\n📊 মোট রিপোর্ট: ${toBnDigits(totalReports)}টি\n⭐ ঝামেলা স্কোর: ${displayScore != null ? `${toBnDigits(displayScore)}/১০` : "সংগ্রহাধীন"}\n⚠️ প্রধান সমস্যা: ${topIssue}\n📈 ট্রেন্ডিং: ${trendingIssue}\n\n🔍 বিস্তারিত জেলাভিত্তিক চিত্র দেখুন: ${shareUrl}`;
+      ? `【বাংলাদেশ সামগ্রিক ভৌগোলিক ইনটেলিজেন্স - ঝামেলা ম্যাপ】\n📐 সাইজ: ${aspectRatio === "1:1" ? "1080×1080px (Square)" : "1080×1350px (Portrait)"}\n📅 সময়কাল: ${periodLabel[period]}\n📊 মোট পাবলিক রিপোর্ট: ${toBnDigits(totalReports)}টি\n⚠️ প্রধান জটিলতা: ${topIssue}\n📈 ট্রেন্ডিং ইস্যু: ${trendingIssue}\n\n🔍 সম্পূর্ণ মানচিত্র ও জেলাভিত্তিক রিপোর্ট দেখুন: ${shareUrl}`
+      : `【${division?.nameBn} বিভাগ - ভৌগোলিক ইনটেলিজেন্স ম্যাপ】\n📐 সাইজ: ${aspectRatio === "1:1" ? "1080×1080px (Square)" : "1080×1350px (Portrait)"}\n📅 সময়কাল: ${periodLabel[period]}\n📊 মোট রিপোর্ট: ${toBnDigits(totalReports)}টি\n⭐ ঝামেলা স্কোর: ${displayScore != null ? `${toBnDigits(displayScore)}/১০` : "সংগ্রহাধীন"}\n⚠️ প্রধান সমস্যা: ${topIssue}\n📈 ট্রেন্ডিং: ${trendingIssue}\n\n🔍 বিস্তারিত জেলাভিত্তিক চিত্র দেখুন: ${shareUrl}`;
 
     navigator.clipboard.writeText(text);
     setCopiedText(true);
@@ -143,7 +143,7 @@ export function MapRealityCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Square Option (1:1 — 1080 × 1080 px) */}
+          {/* Square Option (1:1 - 1080 × 1080 px) */}
           <button
             onClick={() => setAspectRatio("1:1")}
             className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded flex items-center gap-1.5 transition-all ${
@@ -159,7 +159,7 @@ export function MapRealityCard({
             </span>
           </button>
 
-          {/* Portrait Option (4:5 — 1080 × 1350 px) */}
+          {/* Portrait Option (4:5 - 1080 × 1350 px) */}
           <button
             onClick={() => setAspectRatio("4:5")}
             className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded flex items-center gap-1.5 transition-all ${
@@ -540,7 +540,7 @@ export function MapRealityCard({
 
           {/* Native Web Share Button */}
           <ShareButton
-            title={`${titleBn} — JHAMELA`}
+            title={`${titleBn} - JHAMELA`}
             text={`JHAMELA-তে দেখুন ${titleBn}-এর সর্বশেষ ভৌগোলিক ভোগান্তি ও পাবলিক ইনটেলিজেন্স।`}
             url={shareUrl}
           />

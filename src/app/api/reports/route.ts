@@ -1,4 +1,4 @@
-// POST /api/reports — anonymous report submission (API_CONTRACT.md §3, MODERATION.md)
+// POST /api/reports - anonymous report submission (API_CONTRACT.md §3, MODERATION.md)
 // Pipeline: parse -> validate existence -> bounds -> bot verify -> rate limit -> duplicate -> risk -> persist.
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
@@ -217,7 +217,7 @@ export async function POST(req: NextRequest) {
       hassleRating: data.hassleRating,
       // store already-redacted text (PII removed server-side)
       experienceText: risk.redactedText,
-      // Optional user-submitted link — only stored if user explicitly entered one.
+      // Optional user-submitted link - only stored if user explicitly entered one.
       // NEVER inherited from service metadata. Run through risk pipeline for PII.
       userLink: data.userLink ?? null,
       evidenceAttached: !!data.evidenceObjectKey || !!data.evidenceAttached,
@@ -235,7 +235,7 @@ export async function POST(req: NextRequest) {
     recalculateCluster(matchedClusterId).catch(() => {});
   }
 
-  // Audit event (append-only ModerationEvent — initial state)
+  // Audit event (append-only ModerationEvent - initial state)
   await db.moderationEvent.create({
     data: {
       reportId: report.id,
@@ -290,7 +290,7 @@ export async function POST(req: NextRequest) {
   });
 }
 
-// GET /api/reports — returns public approved reports feed
+// GET /api/reports - returns public approved reports feed
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") ?? 20)));

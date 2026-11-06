@@ -1,6 +1,6 @@
-// JHAMELA — Structured data (JSON-LD) for GEO
+// JHAMELA - Structured data (JSON-LD) for GEO
 // Provides machine-readable entity definitions for AI systems and search engines.
-// All data is truthful — no fake statistics, no invented counts.
+// All data is truthful - no fake statistics, no invented counts.
 
 export interface OrganizationSchema {
   "@context": string;
@@ -56,7 +56,7 @@ const organization: OrganizationSchema = {
 const website: WebsiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "ঝামেলা — JHAMELA",
+  name: "ঝামেলা - JHAMELA",
   alternateName: "JHAMELA",
   url: BASE_URL,
   description:
@@ -106,7 +106,7 @@ export function servicePageSchema(serviceSlug: string, serviceName: string, repo
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: `${serviceName} — বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য | JHAMELA`,
+    name: `${serviceName} - বাস্তব অভিজ্ঞতা ও কমিউনিটি তথ্য | JHAMELA`,
     description: `Community-reported experiences with ${serviceName} in Bangladesh. Anonymous reports on cost, time, visits, hassle, and intermediary involvement.`,
     url: `${BASE_URL}/services/${encodeURIComponent(serviceSlug)}`,
     isPartOf: website,
@@ -116,7 +116,7 @@ export function servicePageSchema(serviceSlug: string, serviceName: string, repo
     },
     mainEntity: {
       "@type": "Dataset",
-      name: `${serviceName} — Community Experience Data`,
+      name: `${serviceName} - Community Experience Data`,
       description: `Anonymized community reports about ${serviceName}. ${reportCount} approved report(s). Data confidence: ${sufficiencyState}.`,
       variableMeasured: dataset.variableMeasured,
       spatialCoverage: "Bangladesh",

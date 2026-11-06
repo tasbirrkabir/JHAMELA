@@ -1,4 +1,4 @@
-// JHAMELA — JSON-LD script component for injecting structured data into pages
+// JHAMELA - JSON-LD script component for injecting structured data into pages
 // Renders <script type="application/ld+json"> tags with valid schema.org data.
 
 import * as React from "react";

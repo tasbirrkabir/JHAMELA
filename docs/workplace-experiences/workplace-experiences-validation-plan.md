@@ -1,9 +1,9 @@
-# JHAMELA — Workplace Experiences: Assumption Validation Plan
+# JHAMELA - Workplace Experiences: Assumption Validation Plan
 
 **Document ID:** VAL-WE-001  
 **Status:** Pre-Development Discovery  
 **Author:** Senior Product Strategist & UX Researcher  
-**Target Execution Window:** Weeks 1–4 of Discovery Phase  
+**Target Execution Window:** Weeks 1-4 of Discovery Phase  
 **Language:** English with Bengali Interview Artifacts  
 
 ---
@@ -55,7 +55,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ## 3. Detailed Hypothesis Specifications
 
-### 3.1 Hypothesis 1 (H1) — Problem Existence
+### 3.1 Hypothesis 1 (H1) - Problem Existence
 * **Statement:** White-collar professionals and fresh graduates in urban Bangladesh face severe information asymmetry regarding workplace friction (delayed pay, bond traps, overtime) and feel unserved by existing platforms.
 * **Why It Matters:** If job seekers do not feel a desperate need for authentic internal company transparency, traffic will remain stagnant.
 * **Current Evidence:** High qualitative volume of salary dispute and toxic culture posts on `r/BDDevs`, `r/Dhaka`, and informal Facebook groups (e.g., Tech Jobs Bangladesh), contrasted with near-zero coverage of Bangladesh SMEs on Glassdoor.
@@ -66,8 +66,8 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.2 Hypothesis 2 (H2) — Willingness to Contribute
-* **Statement:** Former employees who have experienced workplace friction are willing to invest 5–10 minutes to submit a structured "Why I Quit" report if guaranteed absolute public anonymity and zero account creation.
+### 3.2 Hypothesis 2 (H2) - Willingness to Contribute
+* **Statement:** Former employees who have experienced workplace friction are willing to invest 5-10 minutes to submit a structured "Why I Quit" report if guaranteed absolute public anonymity and zero account creation.
 * **Why It Matters:** JHAMELA relies on crowdsourced contributions. If fear of employer blacklisting prevents submissions, the feature will suffer from terminal data sparsity.
 * **Current Evidence:** Unverified. People vent anonymously on Reddit, but structured submission forms have higher cognitive friction.
 * **Validation Method:** "Wizard of Oz" / Prototype-free Manual Pilot. Distribute an anonymous form (hosted on an encrypted, account-free Google Form / Typeform mirror) to targeted tech and agency alumni groups.
@@ -78,7 +78,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.3 Hypothesis 3 (H3) — Reader Demand
+### 3.3 Hypothesis 3 (H3) - Reader Demand
 * **Statement:** Job seekers actively evaluating prospective employers will value structured friction metrics and exit narratives over generic company marketing.
 * **Why It Matters:** Validates the consumption side of the two-sided marketplace.
 * **Validation Method:** Unlinked concept testing with 15 active job seekers presented with three company profile variations: (A) Traditional LinkedIn/Website profile, (B) Glassdoor-style 3.8-star review snippet, (C) JHAMELA Neo-Brutalist Red-Flag Scorecard (% salary delays, bond alert, top exit drivers).
@@ -88,7 +88,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.4 Hypothesis 4 (H4) — Product Differentiation
+### 3.4 Hypothesis 4 (H4) - Product Differentiation
 * **Statement:** Exit stories organized specifically around "Why I Left" provide fundamentally more predictive hiring intelligence than general tenure reviews.
 * **Why It Matters:** Prevents JHAMELA from being perceived as a cheap Glassdoor clone.
 * **Validation Method:** Qualitative comparison tests during reader interviews.
@@ -96,7 +96,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.5 Hypothesis 5 (H5) — Anonymity Trust
+### 3.5 Hypothesis 5 (H5) - Anonymity Trust
 * **Statement:** Users will trust JHAMELA's "No Account / No Phone / Zero PII" architecture sufficiently to share sensitive workplace realities without fear of retribution.
 * **Why It Matters:** Following the 2024 Glassdoor/Fishbowl de-anonymization debacle, user cynicism regarding anonymous platforms is at an all-time high.
 * **Validation Method:** Post-submission survey & trust probe during interviews: *"What specific technical or design details made you feel safe (or unsafe) submitting this?"*
@@ -106,7 +106,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.6 Hypothesis 6 (H6) — Content Quality & Defamation Shield
+### 3.6 Hypothesis 6 (H6) - Content Quality & Defamation Shield
 * **Statement:** Submissions can be guided toward constructive, first-person operational facts rather than defamatory personal vendettas or fake corporate sabotage.
 * **Why It Matters:** Criminal defamation under Bangladesh Penal Code Section 499 poses severe legal risk if individual managers are targeted.
 * **Validation Method:** Audit of all submissions collected during the 14-day manual pilot against a strict legal & trust rubric.
@@ -117,7 +117,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.7 Hypothesis 7 (H7) — Operational Sustainability
+### 3.7 Hypothesis 7 (H7) - Operational Sustainability
 * **Statement:** Volunteer or part-time administrators can review, sanitize, and moderate incoming workplace stories within an average of 4 hours via Telegram Bot alerts.
 * **Why It Matters:** Slow moderation kills contributor momentum; expensive moderation kills bootstrap economics.
 * **Validation Method:** Timed simulation of pilot report processing using JHAMELA's Telegram moderation pipeline.
@@ -126,7 +126,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 ---
 
-### 3.8 Hypothesis 8 (H8) — Brand & Audience Suitability
+### 3.8 Hypothesis 8 (H8) - Brand & Audience Suitability
 * **Statement:** JHAMELA's existing user base (focused on public bureaucracy like passports and NID) perceives private sector workplace friction as a natural and welcome expansion of the "ঝামেলা জেনে নিন" brand.
 * **Why It Matters:** Protects brand coherence and SEO equity.
 * **Validation Method:** 5-second brand comprehension test with 20 existing JHAMELA website visitors.
@@ -170,7 +170,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 #### Part 3: Sharing & Anonymity Barriers (10 mins)
 7. "Have you ever shared this experience publicly on LinkedIn, Facebook, or Glassdoor? If not, what held you back?"
-8. "If there were an anonymous platform in Bangladesh where you could document why you quit—without creating an account, without entering your email, and without revealing your name—would you share your story?"
+8. "If there were an anonymous platform in Bangladesh where you could document why you quit-without creating an account, without entering your email, and without revealing your name-would you share your story?"
 9. "What would make you hesitate or feel unsafe even if the site said 'anonymous'?"
 10. "What advice would you have wanted to give your younger self before taking that job?"
 
@@ -191,7 +191,7 @@ The purpose of this **Validation Plan** is to systematically de-risk the propose
 
 1. "How does your organization currently monitor employer reputation online in Bangladesh?"
 2. "If former employees post anonymous feedback online, what is your biggest concern (e.g., false allegations, competitor attacks, one-sided narratives)?"
-3. "If a platform offered your company a verified, official **'Right-of-Reply'** directly beside community feedback—allowing you to state what changes have been made—would you utilize it?"
+3. "If a platform offered your company a verified, official **'Right-of-Reply'** directly beside community feedback-allowing you to state what changes have been made-would you utilize it?"
 
 ---
 

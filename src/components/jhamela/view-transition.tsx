@@ -1,14 +1,14 @@
 "use client";
 
-// JHAMELA — ViewTransition
+// JHAMELA - ViewTransition
 // A reusable, editorial, neo-brutalist page/view transition wrapper.
 // Built on framer-motion (already installed). No new libraries.
 //
 // BEHAVIOR:
-//   EXIT:  current view moves slightly up + fades (120–160ms, ease-in)
-//   ENTER: new view enters from slightly below + settles (180–240ms, ease-out)
+//   EXIT:  current view moves slightly up + fades (120-160ms, ease-in)
+//   ENTER: new view enters from slightly below + settles (180-240ms, ease-out)
 //   ACCENT: a thin red horizontal bar briefly sweeps across the top of the content
-//           area during the transition (~120ms) — editorial page marker, not a loader.
+//           area during the transition (~120ms) - editorial page marker, not a loader.
 //
 // STABILITY:
 //   - mode="wait" → exit completes before enter (no double-render, no flash)
@@ -28,7 +28,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePrefersReducedMotion } from "@/components/jhamela/hero-data-provider";
 
 interface ViewTransitionProps {
-  /** The current view key — when this changes, the transition runs. */
+  /** The current view key - when this changes, the transition runs. */
   viewKey: string;
   children: React.ReactNode;
 }
@@ -70,11 +70,11 @@ export function ViewTransition({ viewKey, children }: ViewTransitionProps) {
         exit={{ opacity: 0, y: -8 }}
         transition={{
           duration: 0.22,
-          ease: [0.22, 1, 0.36, 1], // ease-out-quint — smooth, editorial
+          ease: [0.22, 1, 0.36, 1], // ease-out-quint - smooth, editorial
         }}
         style={{ position: "relative" }}
       >
-        {/* Editorial accent bar — sweeps across the top of the content area briefly */}
+        {/* Editorial accent bar - sweeps across the top of the content area briefly */}
         <motion.div
           aria-hidden="true"
           initial={{ scaleX: 0, opacity: 0 }}

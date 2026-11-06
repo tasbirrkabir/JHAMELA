@@ -60,7 +60,7 @@ export function ReportCard({ report }: { report: ReportDTO }) {
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label={t("card.cost")} value={formatBdt(report.totalCost, locale)} />
-        <Stat label={t("card.time")} value={report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} ${locale === "bn" ? "দিন" : "d"}` : "—"} />
+        <Stat label={t("card.time")} value={report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} ${locale === "bn" ? "দিন" : "d"}` : "-"} />
         <Stat label={t("card.visits")} value={formatNumber(report.visitCount, locale)} />
         <Stat label={t("card.dalal")} value={intermediaryLabel[report.intermediaryStatus] ?? report.intermediaryStatus} />
       </div>
@@ -143,7 +143,7 @@ export function ReportCard({ report }: { report: ReportDTO }) {
           </Link>
 
           <ShareButton
-            title={`${name} — বাস্তব অভিজ্ঞতা`}
+            title={`${name} - বাস্তব অভিজ্ঞতা`}
             text={`JHAMELA-তে দেখুন ${name} নিয়ে ${loc}-এর বাস্তব অভিজ্ঞতা।`}
             url={shareUrl}
           />

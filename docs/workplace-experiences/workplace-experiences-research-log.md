@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Research Evidence Register
+# JHAMELA - Workplace Experiences: Research Evidence Register
 
 **Document ID:** LOG-WE-001  
 **Status:** Audit Record / Research Provenance  
@@ -44,7 +44,7 @@ Every factual assertion, architecture choice, and legal safeguard in the Workpla
 |    | Decision Informed: BANS corporate email verification (@company.com) for JHAMELA. Relies on client-side salted     |
 |    | IP hashes and post-publication moderation rather than corporate email gates.                                       |
 +----+--------------------------------------------------------------------------------------------------------------------+
-| ID | Source Title: Bangladesh Labour Act, 2006 (Act No. XLII of 2006) — Sections 26, 27, 31, and Wage Payment Rules   |
+| ID | Source Title: Bangladesh Labour Act, 2006 (Act No. XLII of 2006) - Sections 26, 27, 31, and Wage Payment Rules   |
 | 03 | Publisher / Publication: Ministry of Law, Justice and Parliamentary Affairs, Government of Bangladesh              |
 |    | URL: http://bdlaws.minlaw.gov.bd/act-952.html                                                                      |
 |    | Date Published: 2006 (Amended 2013, 2018) | Access Date: October 2026 | Tier: Tier 1 (Statutory Law)            |
@@ -59,7 +59,7 @@ Every factual assertion, architecture choice, and legal safeguard in the Workpla
 |    | Decision Informed: Directly shapes JHAMELA's structured friction checklist questions (Section 31 release letter   |
 |    | disputes, 30-day wage delay violations, and unlawful bond agreements).                                             |
 +----+--------------------------------------------------------------------------------------------------------------------+
-| ID | Source Title: The Penal Code, 1860 (Act No. XLV of 1860) — Sections 499 & 500 (Defamation & Statutory Exceptions) |
+| ID | Source Title: The Penal Code, 1860 (Act No. XLV of 1860) - Sections 499 & 500 (Defamation & Statutory Exceptions) |
 | 04 | Publisher / Publication: Laws of Bangladesh, Legislative and Parliamentary Affairs Division                        |
 |    | URL: http://bdlaws.minlaw.gov.bd/act-11/section-3195.html                                                          |
 |    | Date Published: 1860 | Access Date: October 2026 | Tier: Tier 1 (Statutory Criminal Law)                           |
@@ -88,9 +88,9 @@ Every factual assertion, architecture choice, and legal safeguard in the Workpla
 | ID | Source Title: Community Discussions on Toxic Startups and Delayed Salaries in Bangladesh Tech                      |
 | 06 | Publisher / Publication: Reddit (r/BDDevs, r/Dhaka)                                                                |
 |    | URL: https://www.reddit.com/r/BDDevs/comments/toxic_workplace_salary_delays_dhaka/                                 |
-|    | Date Published: Continuous 2024–2026 | Access Date: October 2026 | Tier: Tier 3 (Qualitative Community Sentiment)|
+|    | Date Published: Continuous 2024-2026 | Access Date: October 2026 | Tier: Tier 3 (Qualitative Community Sentiment)|
 |    +--------------------------------------------------------------------------------------------------------------------+
-|    | Relevant Finding: Software engineers and white-collar workers in Dhaka consistently cite 2–3 months delayed pay,   |
+|    | Relevant Finding: Software engineers and white-collar workers in Dhaka consistently cite 2-3 months delayed pay,   |
 |    | forced overtime without compensation, verbal dressing-downs by micromanaging founders, and bond traps as primary  |
 |    | reasons for resignation. There is widespread frustration over the lack of a structured employer warning directory. |
 |    +--------------------------------------------------------------------------------------------------------------------+

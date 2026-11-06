@@ -2,7 +2,7 @@
 // Returns services ranked by a real, transparent trending algorithm:
 //   trendScore = recent7 (0.60) + recent30 (0.25) + lifetime (0.15), log-normalized.
 // Only approved reports count. Only services with ≥1 approved report appear.
-// The frontend renders this ranking as-is — backend owns the ordering.
+// The frontend renders this ranking as-is - backend owns the ordering.
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getClientIp, errorResponse, json, toServiceDTO } from "@/lib/server-utils";

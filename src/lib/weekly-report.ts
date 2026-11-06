@@ -1,4 +1,4 @@
-// JHAMELA — Weekly Bangladesh Jhamela Report Engine
+// JHAMELA - Weekly Bangladesh Jhamela Report Engine
 // 100% data-driven from real approved reports over a rolling 7-day window.
 // Zero fake data, zero mock statistics, zero unlinked demo clusters.
 
@@ -96,8 +96,8 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
 
   // 4. Dynamic rolling date labels
   const dateOptions: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
-  const dateRangeBn = `${currentStart.toLocaleDateString("bn-BD", dateOptions)} – ${currentEnd.toLocaleDateString("bn-BD", dateOptions)}, ${currentEnd.getFullYear()}`;
-  const dateRangeEn = `${currentStart.toLocaleDateString("en-US", dateOptions)} – ${currentEnd.toLocaleDateString("en-US", dateOptions)}, ${currentEnd.getFullYear()}`;
+  const dateRangeBn = `${currentStart.toLocaleDateString("bn-BD", dateOptions)} - ${currentEnd.toLocaleDateString("bn-BD", dateOptions)}, ${currentEnd.getFullYear()}`;
+  const dateRangeEn = `${currentStart.toLocaleDateString("en-US", dateOptions)} - ${currentEnd.toLocaleDateString("en-US", dateOptions)}, ${currentEnd.getFullYear()}`;
 
   // Week number calculation
   const oneJan = new Date(currentEnd.getFullYear(), 0, 1);
@@ -252,15 +252,15 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
       jhamelaScore: dstScore.score,
       isLowConfidence,
       confidenceNoteBn: isLowConfidence
-        ? `প্রাথমিক স্কোর — ${toBnDigits(topDstData.count)}টি অভিজ্ঞতার ভিত্তিতে`
+        ? `প্রাথমিক স্কোর - ${toBnDigits(topDstData.count)}টি অভিজ্ঞতার ভিত্তিতে`
         : undefined,
       confidenceNoteEn: isLowConfidence
-        ? `Preliminary score — based on ${topDstData.count} experience${topDstData.count > 1 ? "s" : ""}`
+        ? `Preliminary score - based on ${topDstData.count} experience${topDstData.count > 1 ? "s" : ""}`
         : undefined,
     };
   }
 
-  // 8. Fastest Growing Issue — strictly data-driven with comparative volume & threshold
+  // 8. Fastest Growing Issue - strictly data-driven with comparative volume & threshold
   // Requires at least 3 reports in current period for an issue AND positive growth over previous period.
   let fastestGrowingIssue: WeeklyReportDTO["fastestGrowingIssue"] = null;
 
@@ -352,10 +352,10 @@ export async function getWeeklyReportData(referenceTime: Date = new Date()): Pro
         reportCount: topScoreSvc.count,
         isLowConfidence,
         confidenceNoteBn: isLowConfidence
-          ? `প্রাথমিক স্কোর — ${toBnDigits(topScoreSvc.count)}টি অভিজ্ঞতার ভিত্তিতে`
+          ? `প্রাথমিক স্কোর - ${toBnDigits(topScoreSvc.count)}টি অভিজ্ঞতার ভিত্তিতে`
           : undefined,
         confidenceNoteEn: isLowConfidence
-          ? `Preliminary score — based on ${topScoreSvc.count} experience${topScoreSvc.count > 1 ? "s" : ""}`
+          ? `Preliminary score - based on ${topScoreSvc.count} experience${topScoreSvc.count > 1 ? "s" : ""}`
           : undefined,
       };
     }

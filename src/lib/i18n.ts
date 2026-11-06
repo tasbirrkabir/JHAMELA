@@ -1,4 +1,4 @@
-// JHAMELA — i18n dictionary (source: PRD §32 Product Copy Foundation + UI needs)
+// JHAMELA - i18n dictionary (source: PRD §32 Product Copy Foundation + UI needs)
 // Bengali default, English supported. Persisted via cookie.
 // Architecture note: env constraint = only `/` route is user-visible, so we use a
 // cookie + context provider instead of next-intl locale-segment routing. This keeps
@@ -10,7 +10,7 @@ export const DEFAULT_LOCALE: Locale = "bn";
 export const LOCALE_COOKIE = "jh_locale";
 export const LOCALES: Locale[] = ["bn", "en"];
 
-// Shared ZHAMELA copy (kept identical across locales — brand strings)
+// Shared ZHAMELA copy (kept identical across locales - brand strings)
 export const BRAND = {
   nameBn: "ঝামেলা",
   nameEn: "JHAMELA",
@@ -54,7 +54,7 @@ const bn: Dict = {
 
   // Search / discovery
   "search.title": "কী করতে চান?",
-  "search.subtitle": "সেবা লিখে খুঁজুন — বাংলা বা ইংরেজিতে।",
+  "search.subtitle": "সেবা লিখে খুঁজুন - বাংলা বা ইংরেজিতে।",
   "search.noResults": "কিছু পাওয়া যায়নি। অন্য নামে চেষ্টা করুন।",
   "search.popular": "জনপ্রিয় সেবা",
   "search.recent": "সাম্প্রতিক",
@@ -88,7 +88,7 @@ const bn: Dict = {
   "service.allLocations": "সব এলাকা",
   "service.noReportsTitle": "এই সেবার জন্য এখনও কোনো অভিজ্ঞতা নেই",
   "service.noReportsBody":
-    "আপনি প্রথম হতে পারেন। আপনার অভিজ্ঞতা জানালে অন্যরা উপকৃত হবে। একটি মাত্র অভিজ্ঞতা একটি তথ্যবিন্দু — কোনো চূড়ান্ত সিদ্ধান্ত নয়।",
+    "আপনি প্রথম হতে পারেন। আপনার অভিজ্ঞতা জানালে অন্যরা উপকৃত হবে। একটি মাত্র অভিজ্ঞতা একটি তথ্যবিন্দু - কোনো চূড়ান্ত সিদ্ধান্ত নয়।",
   "service.beFirst": "প্রথম অভিজ্ঞতা জানান",
 
   // Sufficiency
@@ -125,7 +125,7 @@ const bn: Dict = {
 
   // Report form
   "report.title": "আপনার অভিজ্ঞতা জানান",
-  "report.subtitle": "বেনামি অভিজ্ঞতা — কোনো নাম, ফোন বা ইমেইল লাগবে না।",
+  "report.subtitle": "বেনামি অভিজ্ঞতা - কোনো নাম, ফোন বা ইমেইল লাগবে না।",
   "report.step.service": "কী করতে গিয়েছিলেন?",
   "report.step.location": "কোথায়?",
   "report.step.cost": "কত খরচ হয়েছে? (টাকা)",
@@ -159,7 +159,7 @@ const bn: Dict = {
   "report.confirm": "অভিজ্ঞতা জমা দিন",
   "report.success.title": "ধন্যবাদ! আপনার অভিজ্ঞতা জমা হয়েছে।",
   "report.success.body":
-    "আপনার অভিজ্ঞতা যাচাইয়ের পর সবার জন্য প্রকাশ করা হবে। একটি মাত্র অভিজ্ঞতা একটি তথ্যবিন্দু — একা এটি কোনো চূড়ান্ত সিদ্ধান্ত নয়।",
+    "আপনার অভিজ্ঞতা যাচাইয়ের পর সবার জন্য প্রকাশ করা হবে। একটি মাত্র অভিজ্ঞতা একটি তথ্যবিন্দু - একা এটি কোনো চূড়ান্ত সিদ্ধান্ত নয়।",
   "report.success.another": "আরেকটি জানান",
   "report.success.done": "সম্পন্ন",
   "report.error.title": "জমা দেওয়া যায়নি",
@@ -233,7 +233,7 @@ const bn: Dict = {
   "footer.guidelines": "অভিজ্ঞতা জানানোর নিয়ম",
   "footer.moderation": "মডারেশন নীতি",
   "footer.disclaimer":
-    "ঝামেলা একটি স্বাধীন, বেনামি গণঅভিজ্ঞতা প্ল্যাটফর্ম। কোনো সরকারি বা বেসরকারি প্রতিষ্ঠানের সাথে এর সম্পর্ক নেই। এখানকার তথ্য সম্প্রদায়ের অভিজ্ঞতা থেকে — নির্দিষ্ট ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ হিসেবে বিবেচ্য নয়।",
+    "ঝামেলা একটি স্বাধীন, বেনামি গণঅভিজ্ঞতা প্ল্যাটফর্ম। কোনো সরকারি বা বেসরকারি প্রতিষ্ঠানের সাথে এর সম্পর্ক নেই। এখানকার তথ্য সম্প্রদায়ের অভিজ্ঞতা থেকে - নির্দিষ্ট ব্যক্তি বা প্রতিষ্ঠানের বিরুদ্ধে অভিযোগ হিসেবে বিবেচ্য নয়।",
   "footer.copyright": "© {year} ঝামেলা। বাংলাদেশের জন্য।",
 
   // Support & Community
@@ -264,7 +264,7 @@ const bn: Dict = {
 
   // Jhamela Score
   "score.title": "ঝামেলা স্কোর",
-  "score.disclaimer": "বেনামি ব্যবহারকারীদের জমা দেওয়া তথ্যের ওপর ভিত্তি করে — কোনো আইনি অভিযোগ বা নিশ্চিত অপরাধের দাবি নয়।",
+  "score.disclaimer": "বেনামি ব্যবহারকারীদের জমা দেওয়া তথ্যের ওপর ভিত্তি করে - কোনো আইনি অভিযোগ বা নিশ্চিত অপরাধের দাবি নয়।",
   "score.low": "কম ঝামেলা",
   "score.medium": "মাঝারি ঝামেলা",
   "score.high": "বেশি ঝামেলা",
@@ -382,9 +382,9 @@ const bn: Dict = {
   "about.body1":
     "ঝামেলা একটি বেনামি গণঅভিজ্ঞতা ভিত্তিক তথ্য প্ল্যাটফর্ম। কোনো কাজ করতে যাওয়ার আগে অন্যরা কী অভিজ্ঞতা পেয়েছে তা জেনে নিন।",
   "about.body2":
-    "খরচ, সময়, কতবার যেতে হয়েছে, কাগজপত্র, মধ্যস্থতাকারীর ওপর নির্ভরতা — সব এক জায়গায়, বেনামিভাবে।",
-  "about.principle1": "বেনামি — কোনো অ্যাকাউন্ট বা পরিচয় লাগে না",
-  "about.principle2": "সম্প্রদায়ের অভিজ্ঞতা — কোনো সরকারি সিদ্ধান্ত নয়",
+    "খরচ, সময়, কতবার যেতে হয়েছে, কাগজপত্র, মধ্যস্থতাকারীর ওপর নির্ভরতা - সব এক জায়গায়, বেনামিভাবে।",
+  "about.principle1": "বেনামি - কোনো অ্যাকাউন্ট বা পরিচয় লাগে না",
+  "about.principle2": "সম্প্রদায়ের অভিজ্ঞতা - কোনো সরকারি সিদ্ধান্ত নয়",
   "about.principle3": "ধরা পড়া ব্যক্তিকে নয়, ধরা পড়া প্যাটার্ন জানায়",
   "about.principle4": "একটি অভিজ্ঞতা একটি তথ্যবিন্দু, কোনো চূড়ান্ত সিদ্ধান্ত নয়",
 
@@ -430,7 +430,7 @@ const en: Dict = {
   "cta.submitAnonymous": "Submit anonymously",
 
   "search.title": "What are you trying to get done?",
-  "search.subtitle": "Type a service — in Bangla or English.",
+  "search.subtitle": "Type a service - in Bangla or English.",
   "search.noResults": "Nothing found. Try another name.",
   "search.popular": "Popular services",
   "search.recent": "Recent",
@@ -496,7 +496,7 @@ const en: Dict = {
     "This is from community experience. JHAMELA does not recommend intermediaries or target specific individuals.",
 
   "report.title": "Share your experience",
-  "report.subtitle": "Anonymous report — no name, phone, or email required.",
+  "report.subtitle": "Anonymous report - no name, phone, or email required.",
   "report.step.service": "What were you trying to get done?",
   "report.step.location": "Where?",
   "report.step.cost": "How much did it cost? (Taka)",
@@ -630,7 +630,7 @@ const en: Dict = {
 
   // Jhamela Score
   "score.title": "Jhamela Score",
-  "score.disclaimer": "Based on anonymous user reports — does not establish legal wrongdoing or verified fact.",
+  "score.disclaimer": "Based on anonymous user reports - does not establish legal wrongdoing or verified fact.",
   "score.low": "Low Hassle",
   "score.medium": "Moderate Hassle",
   "score.high": "High Hassle",
@@ -745,9 +745,9 @@ const en: Dict = {
   "about.body1":
     "JHAMELA is an anonymous, community-experience intelligence platform. Before you go to get something done, see what others experienced.",
   "about.body2":
-    "Cost, time, number of visits, paperwork, intermediary dependency — all in one place, anonymously.",
-  "about.principle1": "Anonymous — no account or identity required",
-  "about.principle2": "Community experience — not a government verdict",
+    "Cost, time, number of visits, paperwork, intermediary dependency - all in one place, anonymously.",
+  "about.principle1": "Anonymous - no account or identity required",
+  "about.principle2": "Community experience - not a government verdict",
   "about.principle3": "Reports patterns, not targeted individuals",
   "about.principle4": "A single report is a data point, not a verdict",
 

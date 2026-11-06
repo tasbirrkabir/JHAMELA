@@ -19,8 +19,8 @@ export async function generateMetadata({
   if (!cluster) return { title: "সমস্যা পাওয়া যায়নি | JHAMELA" };
 
   return {
-    title: `${cluster.titleBn} — সমস্যা প্যাটার্ন ও অভিজ্ঞতা | JHAMELA`,
-    description: `${cluster.titleBn} (${cluster.titleEn}) — ${cluster.affectedCount} জন ভুক্তভোগীর অভিজ্ঞতা এবং সমাধান চিত্র।`,
+    title: `${cluster.titleBn} - সমস্যা প্যাটার্ন ও অভিজ্ঞতা | JHAMELA`,
+    description: `${cluster.titleBn} (${cluster.titleEn}) - ${cluster.affectedCount} জন ভুক্তভোগীর অভিজ্ঞতা এবং সমাধান চিত্র।`,
     openGraph: {
       title: `${cluster.titleBn} | JHAMELA Issues`,
       description: cluster.summaryBn || cluster.titleBn,
@@ -102,7 +102,7 @@ export default async function IssueDetailPage({
           <div className="p-3 bg-white/10 border border-white/20 rounded">
             <span className="font-body-bn text-xs text-white/70 block">ঝামেলা স্কোর</span>
             <span className="font-latin text-xl font-bold text-[var(--brand-accent)]">
-              {cluster.jhamelaScore != null ? `${cluster.jhamelaScore.toFixed(1)} / ১০` : "—"}
+              {cluster.jhamelaScore != null ? `${cluster.jhamelaScore.toFixed(1)} / ১০` : "-"}
             </span>
           </div>
           <div className="p-3 bg-white/10 border border-white/20 rounded col-span-2 sm:col-span-1">

@@ -1,4 +1,4 @@
-// JHAMELA — Privacy-friendly Growth Funnel & Viral Analytics Tracker
+// JHAMELA - Privacy-friendly Growth Funnel & Viral Analytics Tracker
 // Client-side lightweight event logger (respects zero-PII and anonymity).
 
 export type GrowthEventType =

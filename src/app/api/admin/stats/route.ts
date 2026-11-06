@@ -1,4 +1,4 @@
-// GET /api/admin/stats — moderation dashboard statistics
+// GET /api/admin/stats - moderation dashboard statistics
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { json } from "@/lib/server-utils";

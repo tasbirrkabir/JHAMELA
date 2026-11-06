@@ -1,6 +1,6 @@
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 
-// JHAMELA — Cloudflare R2 Storage Engine (S3 Compatible)
+// JHAMELA - Cloudflare R2 Storage Engine (S3 Compatible)
 // High-performance, zero-egress cost object storage for evidence, reports media, and backups.
 
 const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID;

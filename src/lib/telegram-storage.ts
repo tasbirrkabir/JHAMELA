@@ -1,4 +1,4 @@
-// JHAMELA — Telegram Media Storage Engine (Free Zero-Cost Cloud Vault)
+// JHAMELA - Telegram Media Storage Engine (Free Zero-Cost Cloud Vault)
 // Stores uploaded images/evidence directly in a private Telegram Storage Channel
 // Returns permanent file_id, keeping database storage footprint to ~40 bytes per file.
 

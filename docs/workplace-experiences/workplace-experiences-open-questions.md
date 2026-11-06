@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Unresolved Decisions, Gaps, & Open Questions
+# JHAMELA - Workplace Experiences: Unresolved Decisions, Gaps, & Open Questions
 
 **Document ID:** QNA-WE-001  
 **Status:** Living Discovery Document  
@@ -26,7 +26,7 @@ A rigorous product-discovery process does not conceal uncertainty behind fabrica
 ### Decision 2: The Small-Company Privacy Threshold ($k$-Anonymity)
 * **The Conflict:** If a software house has only 7 employees, publishing *any* exit story (even with role broadening to "Engineering") allows the founder to identify the author.
 * **Option A (Conservative Gate):** Require a minimum of **5 approved independent reports** before publishing any individual text narrative; only display aggregate numbers below 5.
-* **Option B (Moderate Gate — Recommended):** Set the threshold at **3 approved reports**, provided they arrive from distinct IP subnets with at least 14 days separating the timestamps.
+* **Option B (Moderate Gate - Recommended):** Set the threshold at **3 approved reports**, provided they arrive from distinct IP subnets with at least 14 days separating the timestamps.
 * **Option C (Hard Team Size Gate):** Forbid listing any company with fewer than 15 total permanent staff.
 * **Status:** Unresolved. Needs testing in Cohort A interviews: *"Would you submit a report about a 10-person agency if you knew the text would only be visible after 2 other peers submitted?"*
 

@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Market, Competitor, & Strategic Research
+# JHAMELA - Workplace Experiences: Market, Competitor, & Strategic Research
 
 **Document ID:** DOC-WE-001  
 **Status:** Discovery / Strategic Research  
@@ -13,16 +13,16 @@
 
 ### 1.1 The Parent Platform: JHAMELA
 [JHAMELA](file:///E:/JHAMELA/upload/jhamela_docs/jhamela-docs/JHAMELA_PRD.md) is an anonymous, crowd-sourced public-experience intelligence platform built specifically for Bangladesh. Its foundational mission is summarized by its core motto:
-> **ঝামেলা জেনে নিন — Know the hassle before you go.**
+> **ঝামেলা জেনে নিন - Know the hassle before you go.**
 
-Historically, JHAMELA has addressed bureaucratic and institutional public-service friction—passport issuance, National ID (NID) corrections, BRTA driving licenses, land registration, and municipal certifications. In these public domains, citizens face severe asymmetry of information regarding unofficial costs (ঘুষ/স্পিড মানি), delays, unnecessary physical visits, and predatory broker/intermediary (দালাল) dependencies. JHAMELA provides structured crowd-sourced intelligence so that citizens know what to expect and how to navigate the system safely.
+Historically, JHAMELA has addressed bureaucratic and institutional public-service friction-passport issuance, National ID (NID) corrections, BRTA driving licenses, land registration, and municipal certifications. In these public domains, citizens face severe asymmetry of information regarding unofficial costs (ঘুষ/স্পিড মানি), delays, unnecessary physical visits, and predatory broker/intermediary (দালাল) dependencies. JHAMELA provides structured crowd-sourced intelligence so that citizens know what to expect and how to navigate the system safely.
 
 ### 1.2 The Proposed Expansion: Workplace Experiences
 The proposed **Workplace Experiences** feature (provisionally framed around the core narrative **"Why I Quit" / কেন চাকরি ছেড়েছি**, inspired by the ethos of LinkedOUT) represents a natural thematic extension of JHAMELA's core value proposition:
 * **Citizen Dilemma:** "Before going to an office, what hidden hassle will I encounter?"
 * **Job Seeker / Employee Dilemma:** "Before accepting a job offer or signing a bond, what hidden workplace toxicity, wage delays, or abusive management practices will I encounter?"
 
-In Bangladesh's private sector—particularly small-to-medium enterprises (SMEs), agency software firms, retail chains, local startups, non-governmental organizations (NGOs), and commercial establishments—employees operate in an environment characterized by acute power imbalances, non-enforcement of labor regulations, and social stigma around speaking out.
+In Bangladesh's private sector-particularly small-to-medium enterprises (SMEs), agency software firms, retail chains, local startups, non-governmental organizations (NGOs), and commercial establishments-employees operate in an environment characterized by acute power imbalances, non-enforcement of labor regulations, and social stigma around speaking out.
 
 This research document analyzes the competitive landscape, user psychological barriers, local Bangladesh legal and labor frameworks, and strategic differentiation opportunities to determine whether and how JHAMELA should introduce this feature.
 
@@ -157,7 +157,7 @@ However, **Section 499 contains critical exceptions**:
 1. **Ban all personal names:** Never allow mentioning an individual manager, HR officer, or founder by name. All reports must strictly target the *organization/legal entity*. Defamation claims against abstract corporate entities are substantially weaker than criminal actions initiated by named individuals alleging personal reputational injury.
 2. **First-person factual phrasing:** Encourage objective narrative ("My salary for July was delayed by 42 days") rather than character assassinations ("The CEO is a thief").
 
-### 4.3 Cyber Security / Digital Speech Legislation (2024–2026 Reforms)
+### 4.3 Cyber Security / Digital Speech Legislation (2024-2026 Reforms)
 * The widely criticized **Cyber Security Act (CSA) 2023** (which replaced the Digital Security Act 2018) was officially repealed by the Bangladesh interim government in May 2025 via gazette notification following intense civil society mobilization against state-sanctioned speech suppression.
 * While the legal landscape has transitioned into reformed cyber protection guidelines emphasizing fundamental rights and freedom of expression, criminal defamation in the Penal Code 1860 remains in force.
 * **JHAMELA's Absolute Rule:** JHAMELA will never promise "state-proof anonymity" (which is technically dishonest), but will practice **Strict Data Minimization**: JHAMELA cannot be forced to hand over what it never collected.

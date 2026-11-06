@@ -1,4 +1,4 @@
-// JHAMELA — database seed script.
+// JHAMELA - database seed script.
 // Seeds canonical taxonomy ONLY (categories, services, service aliases, locations, divisions, districts, upazilas).
 // NEVER seeds fake community reports. (AGENTS.md §15, IMPLEMENTATION_PLAN.md Phase 2)
 
@@ -59,7 +59,7 @@ async function main() {
     });
     serviceCount++;
 
-    // Aliases — include the canonical names themselves as aliases for robust search
+    // Aliases - include the canonical names themselves as aliases for robust search
     const allAliases: { locale: string; alias: string }[] = [
       { locale: "bn", alias: s.nameBn },
       { locale: "en", alias: s.nameEn },

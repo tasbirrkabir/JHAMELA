@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Staged Product Roadmap
+# JHAMELA - Workplace Experiences: Staged Product Roadmap
 
 **Document ID:** RDM-WE-001  
 **Status:** Strategic Planning  
@@ -26,7 +26,7 @@ JHAMELA follows a strict **Evidence-Gated Delivery Model**. A product phase cann
 
 ### Stage 0: Research, Legal Audit, & Foundational Discovery
 * **Objective:** Ground the feature in primary competitor lessons, Bangladesh labor realities, and criminal defamation boundaries.
-* **Duration:** Weeks 1–2 of Discovery
+* **Duration:** Weeks 1-2 of Discovery
 * **Deliverables:**
   - `workplace-experiences-research.md` (Competitor analysis, Glassdoor/Blind failure audits, BD labor market).
   - `workplace-experiences-trust-and-safety.md` (Anti-re-identification protocols, PII blacklist, defamation shields).
@@ -44,7 +44,7 @@ JHAMELA follows a strict **Evidence-Gated Delivery Model**. A product phase cann
 
 ### Stage 1: Concept Validation & The 14-Day Manual Pilot
 * **Objective:** Validate user willingness to contribute (H2) and reader demand (H3) using a zero-code manual experiment before investing engineering resources.
-* **Duration:** Weeks 3–5
+* **Duration:** Weeks 3-5
 * **Deliverables:**
   - 15 qualitative user discovery interviews (Former employees, job seekers, HR heads).
   - Encrypted, account-free pilot submission form (Tally/Typeform mirror with JHAMELA brutalist styling).
@@ -65,7 +65,7 @@ JHAMELA follows a strict **Evidence-Gated Delivery Model**. A product phase cann
 
 ### Stage 2: Controlled MVP Build & Soft Launch
 * **Objective:** Build the smallest safe, high-utility version of Workplace Experiences inside JHAMELA and launch in a closed beta / soft launch mode focused on Dhaka's tech and creative agency sectors.
-* **Duration:** Sprints 1–3 (Weeks 6–9)
+* **Duration:** Sprints 1-3 (Weeks 6-9)
 * **Deliverables:**
   - `/workplace` landing hub with neo-brutalist employer search and trending sector pills.
   - 5-step structured "Why I Quit" submission wizard with automated PII regex gates.
@@ -86,7 +86,7 @@ JHAMELA follows a strict **Evidence-Gated Delivery Model**. A product phase cann
 
 ### Stage 3: Learning, Moderation Hardening, & Public Release
 * **Objective:** Open the vertical to the general public, monitor real-world moderation economics, assess abandonment funnels, and protect platform integrity.
-* **Duration:** Weeks 10–14
+* **Duration:** Weeks 10-14
 * **Deliverables:**
   - Public release campaign across Bangladesh tech and university communities.
   - Enhanced moderation dashboard with duplicate clustering and IP-burst throttling.

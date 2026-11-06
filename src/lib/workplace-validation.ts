@@ -1,4 +1,4 @@
-// JHAMELA — Workplace Experiences Validation & PII Detection Engine
+// JHAMELA - Workplace Experiences Validation & PII Detection Engine
 // Source: docs/workplace-experiences/workplace-experiences-trust-and-safety.md
 
 import { z } from "zod";
@@ -121,7 +121,13 @@ export function sanitizeWorkplaceText(text: string): string {
  * Zod validation schema for Workplace Report submission payload.
  */
 export const workplaceReportSchema = z.object({
-  companyId: z.string().min(1, "কোম্পানি নির্বাচন করুন"),
+  companyId: z.string().optional().nullable(),
+  companyName: z
+    .string()
+    .min(2, "প্রতিষ্ঠানের নাম কমপক্ষে ২ অক্ষরের হতে হবে")
+    .max(100, "প্রতিষ্ঠানের নাম সর্বোচ্চ ১০০ অক্ষরের মধ্যে হতে হবে"),
+  industry: z.string().default("other"),
+  city: z.string().default("Dhaka"),
   employmentStatus: z.enum(WORKPLACE_STATUSES),
   department: z.enum(WORKPLACE_DEPARTMENTS),
   tenureRange: z.enum(WORKPLACE_TENURES),

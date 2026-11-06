@@ -75,7 +75,7 @@ export function RealityCard({
   };
 
   const handleCopyText = () => {
-    const text = `【বাস্তব অভিজ্ঞতা — ${serviceName}】\n📐 সাইজ: ${aspectRatio === "1:1" ? "1080×1080px (Square)" : "1080×1350px (Portrait)"}\n📍 এলাকা: ${locationLabel}\n💰 খরচ: ${report.totalCost ? `৳${toBnDigits(report.totalCost)}` : "অপ্রকাশিত"}\n⏱ সময়: ${report.timeTakenDays ? `${toBnDigits(report.timeTakenDays)} দিন` : "অপ্রকাশিত"}\n👤 দালাল: ${intermediaryLabel[report.intermediaryStatus] || report.intermediaryStatus}\n\n"${report.experienceText || ""}"\n\n🔍 বিস্তারিত ও অন্যান্য রিপোর্ট দেখুন: ${shareUrl}`;
+    const text = `【বাস্তব অভিজ্ঞতা - ${serviceName}】\n📐 সাইজ: ${aspectRatio === "1:1" ? "1080×1080px (Square)" : "1080×1350px (Portrait)"}\n📍 এলাকা: ${locationLabel}\n💰 খরচ: ${report.totalCost ? `৳${toBnDigits(report.totalCost)}` : "অপ্রকাশিত"}\n⏱ সময়: ${report.timeTakenDays ? `${toBnDigits(report.timeTakenDays)} দিন` : "অপ্রকাশিত"}\n👤 দালাল: ${intermediaryLabel[report.intermediaryStatus] || report.intermediaryStatus}\n\n"${report.experienceText || ""}"\n\n🔍 বিস্তারিত ও অন্যান্য রিপোর্ট দেখুন: ${shareUrl}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     toast.success("কার্ডের বিবরণ কপি করা হয়েছে!");
@@ -92,7 +92,7 @@ export function RealityCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Square (1:1 — 1080 × 1080 px) */}
+          {/* Square (1:1 - 1080 × 1080 px) */}
           <button
             onClick={() => setAspectRatio("1:1")}
             className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded flex items-center gap-1.5 transition-all ${
@@ -106,7 +106,7 @@ export function RealityCard({
             <span className="hidden sm:inline font-latin text-[10px] opacity-80">1080×1080 px</span>
           </button>
 
-          {/* Portrait (4:5 — 1080 × 1350 px) */}
+          {/* Portrait (4:5 - 1080 × 1350 px) */}
           <button
             onClick={() => setAspectRatio("4:5")}
             className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded flex items-center gap-1.5 transition-all ${
@@ -188,7 +188,7 @@ export function RealityCard({
                 প্রকৃত খরচ
               </span>
               <span className="font-latin text-sm font-black text-[var(--fg-primary)] block">
-                {report.totalCost != null ? `৳${toBnDigits(report.totalCost)}` : "—"}
+                {report.totalCost != null ? `৳${toBnDigits(report.totalCost)}` : "-"}
               </span>
             </div>
 
@@ -198,7 +198,7 @@ export function RealityCard({
                 সময় লেগেছে
               </span>
               <span className="font-latin text-sm font-black text-[var(--fg-primary)] block">
-                {report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} দিন` : "—"}
+                {report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} দিন` : "-"}
               </span>
             </div>
 
@@ -257,7 +257,7 @@ export function RealityCard({
           </button>
 
           <ShareButton
-            title={`${serviceName} — বাস্তব অভিজ্ঞতা`}
+            title={`${serviceName} - বাস্তব অভিজ্ঞতা`}
             text={`JHAMELA-তে দেখুন ${serviceName} নিয়ে ${locationLabel}-এর বাস্তব অভিজ্ঞতা ও খরচের চিত্র।`}
             url={shareUrl}
           />

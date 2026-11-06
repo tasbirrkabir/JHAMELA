@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Briefcase, ArrowRight, FileText, Tag } from "lucide-react";
+import { Briefcase, ArrowRight } from "lucide-react";
+import { getServerLocale } from "@/lib/server-locale";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "সকল সরকারি ও নাগরিক সেবা তালিকা — JHAMELA Services",
+  title: "সকল সরকারি ও নাগরিক সেবা তালিকা - JHAMELA Services",
   description: "পাসপোর্ট, ড্রাইভিং লাইসেন্স, জাতীয় পরিচয়পত্র, জন্ম নিবন্ধনসহ বাংলাদেশের সকল সরকারি ও নাগরিক সেবার তালিকা এবং বাস্তব অভিজ্ঞতা।",
-  openGraph: {
-    title: "সেবা ডিরেক্টরি | JHAMELA Services Directory",
-    description: "বাংলাদেশের সকল সেবা নিয়ে কমিউনিটি রিপোর্ট ও ঝামেলা স্কোর দেখুন।",
-    url: "https://jhamela-gules.vercel.app/services",
-  },
 };
 
 export default async function ServicesIndexPage() {
+  const locale = await getServerLocale();
+  const isEn = locale === "en";
+
   const categories = await db.category.findMany({
     where: { active: true },
     include: {
@@ -42,33 +41,32 @@ export default async function ServicesIndexPage() {
       <div className="brutal-card p-6 bg-[var(--bg-surface)] border-brutal shadow-hard space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 border-2 border-[var(--border-strong)] rounded-full bg-[var(--bg-canvas)] text-xs font-bold font-body-bn">
           <Briefcase className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
-          <span>সেবা ডিরেক্টরি</span>
+          <span>{isEn ? "Service Directory" : "সেবা ডিরেক্টরি"}</span>
         </div>
         <h1 className="font-display-bn text-3xl md:text-4xl font-black text-[var(--fg-primary)]">
-          নাগরিক সেবা তালিকা
+          {isEn ? "Public & Citizen Services Directory" : "নাগরিক সেবা তালিকা"}
         </h1>
         <p className="font-body-bn text-sm text-[var(--fg-muted)] max-w-2xl">
-          যেকোনো সেবা নিতে যাওয়ার আগেই জেনে নিন সরকারি নিয়ম, কমিউনিটি-রিপোর্টেড গড় খরচ, সময় এবং দালালের উপস্থিতি।
+          {isEn
+            ? "Explore official procedures, realistic expenses, broker involvement, and timelines for public services."
+            : "পাসপোর্ট, জাতীয় পরিচয়পত্র, ড্রাইভিং লাইসেন্সসহ বিভিন্ন সরকারি ও নাগরিক সেবার অফিসিয়াল নিয়ম ও বাস্তব অভিজ্ঞতার চিত্র।"}
         </p>
       </div>
 
-      {/* Categories & Services Grid */}
+      {/* Services Grouped by Category */}
       <div className="space-y-8">
         {categories.map((cat) => (
           <section key={cat.id} className="space-y-3">
-            <div className="flex items-center justify-between border-b-2 border-[var(--border-strong)]/30 pb-2">
+            <div className="flex items-center justify-between border-b-2 border-brutal pb-2">
+              <h2 className="font-display-bn text-xl font-bold text-[var(--fg-primary)]">
+                {isEn ? cat.nameEn : cat.nameBn}
+              </h2>
               <Link
                 href={`/categories/${cat.slug}`}
-                className="font-display-bn text-2xl font-bold text-[var(--fg-primary)] hover:text-[var(--brand-accent)] inline-flex items-center gap-2"
+                className="text-xs font-bold font-body-bn text-[var(--brand-accent)] hover:underline flex items-center gap-1"
               >
-                <span>{cat.nameBn}</span>
-                <span className="font-latin text-xs font-normal text-[var(--fg-muted)]">({cat.nameEn})</span>
-              </Link>
-              <Link
-                href={`/categories/${cat.slug}`}
-                className="font-body-bn text-xs font-bold text-[var(--brand-accent)] hover:underline"
-              >
-                ক্যাটাগরি পেজ →
+                <span>{isEn ? "View all in category" : "বিভাগের সব দেখুন"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
 
@@ -81,20 +79,19 @@ export default async function ServicesIndexPage() {
                 >
                   <div className="space-y-1">
                     <h3 className="font-display-bn text-base font-bold text-[var(--fg-primary)]">
-                      {svc.nameBn}
+                      {isEn ? svc.nameEn : svc.nameBn}
                     </h3>
                     <p className="font-latin text-xs text-[var(--fg-muted)]">
-                      {svc.nameEn}
+                      {isEn ? svc.nameBn : svc.nameEn}
                     </p>
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-[var(--border-strong)]/20 flex items-center justify-between text-xs font-body-bn text-[var(--fg-muted)]">
-                    <span className="inline-flex items-center gap-1">
-                      <FileText className="h-3 w-3" />
-                      <span>{svc._count.reports}টি রিপোর্ট</span>
+                    <span>
+                      {isEn ? `${svc._count.reports} reports` : `${svc._count.reports}টি রিপোর্ট`}
                     </span>
                     <span className="font-bold text-[var(--brand-accent)] flex items-center gap-1">
-                      বিস্তারিত <ArrowRight className="h-3 w-3" />
+                      {isEn ? "Insights" : "ইনটেলিজেন্স"} <ArrowRight className="h-3 w-3" />
                     </span>
                   </div>
                 </Link>

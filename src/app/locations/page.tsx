@@ -6,7 +6,7 @@ import { MapPin, ArrowRight, Building2, Map as MapIcon } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "সকল এলাকা ও জেলা ডিরেক্টরি — JHAMELA Locations",
+  title: "সকল এলাকা ও জেলা ডিরেক্টরি - JHAMELA Locations",
   description: "বাংলাদেশের ৮টি বিভাগ ও ৬৪টি জেলার সেবা ও নাগরিক অভিজ্ঞতার পূর্ণাঙ্গ ভৌগোলিক ডিরেক্টরি।",
   openGraph: {
     title: "এলাকা ও জেলা ডিরেক্টরি | JHAMELA Locations",

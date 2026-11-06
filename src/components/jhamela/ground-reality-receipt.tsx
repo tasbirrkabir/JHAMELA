@@ -89,7 +89,7 @@ export function GroundRealityReceipt({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Square (1:1 — 1080 × 1080 px) */}
+          {/* Square (1:1 - 1080 × 1080 px) */}
           <button
             onClick={() => setAspectRatio("1:1")}
             className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded flex items-center gap-1.5 transition-all ${
@@ -103,7 +103,7 @@ export function GroundRealityReceipt({
             <span className="hidden sm:inline font-latin text-[10px] opacity-80">1080×1080 px</span>
           </button>
 
-          {/* Portrait (4:5 — 1080 × 1350 px) */}
+          {/* Portrait (4:5 - 1080 × 1350 px) */}
           <button
             onClick={() => setAspectRatio("4:5")}
             className={`px-3 py-1.5 text-xs font-bold font-body-bn rounded flex items-center gap-1.5 transition-all ${
@@ -162,7 +162,7 @@ export function GroundRealityReceipt({
             <div className="flex justify-between items-center">
               <span>প্রকৃত পরিশোধিত খরচ</span>
               <span className="font-bold text-sm text-[var(--brand-accent)]">
-                {report.totalCost != null ? `৳${toBnDigits(report.totalCost)}` : "—"}
+                {report.totalCost != null ? `৳${toBnDigits(report.totalCost)}` : "-"}
               </span>
             </div>
 
@@ -183,13 +183,13 @@ export function GroundRealityReceipt({
             <div className="flex justify-between items-center pt-1 border-t border-[var(--border-strong)]/20">
               <span>প্রয়োজনীয় সময়</span>
               <span className="font-bold">
-                {report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} দিন` : "—"}
+                {report.timeTakenDays != null ? `${toBnDigits(report.timeTakenDays)} দিন` : "-"}
               </span>
             </div>
 
             <div className="flex justify-between items-center">
               <span>মোট দপ্তর ভ্রমণ</span>
-              <span className="font-bold">{report.visitCount != null ? `${toBnDigits(report.visitCount)} বার` : "—"}</span>
+              <span className="font-bold">{report.visitCount != null ? `${toBnDigits(report.visitCount)} বার` : "-"}</span>
             </div>
 
             <div className="flex justify-between items-center">
@@ -260,7 +260,7 @@ export function GroundRealityReceipt({
         </button>
 
         <ShareButton
-          title={`${serviceName} — গ্রাউন্ড রিয়েলিটি রসিদ`}
+          title={`${serviceName} - গ্রাউন্ড রিয়েলিটি রসিদ`}
           text={`JHAMELA-তে দেখুন ${serviceName} নিয়ে ${locationLabel}-এর বাস্তব রসিদ ও খরচের হিসাব।`}
           url={shareUrl}
         />

@@ -117,7 +117,7 @@ export function Header() {
         <Link
           href="/"
           className="flex items-center gap-2 shrink-0 transition-transform hover:-translate-y-0.5 mr-1 lg:mr-2"
-          aria-label={`${BRAND.nameBn} — ${BRAND.nameEn}`}
+          aria-label={`${BRAND.nameBn} - ${BRAND.nameEn}`}
         >
           <img src="/brand/jhamela-mark.svg" alt="" className="h-8 w-8 sm:h-9 sm:w-9" aria-hidden="true" />
           <span className="font-display-bn text-2xl font-black leading-none text-[var(--brand-primary)] sm:text-3xl">

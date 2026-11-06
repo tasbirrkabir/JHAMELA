@@ -1,10 +1,10 @@
-// JHAMELA — server-side helpers (IP extraction, hashing, DTO mapping)
+// JHAMELA - server-side helpers (IP extraction, hashing, DTO mapping)
 
 import { createHash } from "crypto";
 import type { headers } from "next/headers";
 
 // Extract client IP from Next.js request headers (handles gateway forwarding).
-// Returns a hashed identifier — never expose raw IP to client. (SECURITY_PRIVACY.md §4)
+// Returns a hashed identifier - never expose raw IP to client. (SECURITY_PRIVACY.md §4)
 export function getClientIp(req: Request): string {
   const xff = req.headers.get("x-forwarded-for");
   const xReal = req.headers.get("x-real-ip");

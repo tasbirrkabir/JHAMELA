@@ -1,4 +1,4 @@
-// JHAMELA — Prisma schema
+// JHAMELA - Prisma schema
 // Source of truth: DATA_MODEL.md
 // Database: PostgreSQL with Session Pooler on port 5432
 
@@ -24,7 +24,7 @@ model Report {
   upazilaId         String?   // canonical hierarchy location (Division → District → Upazila)
   clusterId         String?   // optional link to an active IssueCluster
 
-  // Manual / "Other" entry — raw text captured when the taxonomy doesn't cover the user's reality.
+  // Manual / "Other" entry - raw text captured when the taxonomy doesn't cover the user's reality.
   // Stored verbatim (after PII redaction) so it can later be normalized into canonical taxonomy.
   serviceType       String   @default("canonical") // canonical | other
   serviceText       String?   // raw service name when serviceType = "other"
@@ -55,7 +55,7 @@ model Report {
   // Viral confirmation count ("আমার সাথেও হয়েছে")
   sameExperienceCount Int    @default(0)
 
-  // Moderation / trust (internal only — never exposed publicly in raw form)
+  // Moderation / trust (internal only - never exposed publicly in raw form)
   moderationStatus  String   @default("pending") // pending | approved | rejected | hidden | needs_review
   riskScore         Int      @default(0) // 0..100 internal heuristic
   riskFlags         String   @default("[]") // JSON array of flag codes

@@ -1,8 +1,8 @@
 "use client";
 
-// JHAMELA — SubtleMotionHero
+// JHAMELA - SubtleMotionHero
 // Uses the EXACT supplied artwork (public/brand/hero-artwork.png) as the visual base.
-// Adds ONLY subtle, premium motion on top — a "living poster", not an animation.
+// Adds ONLY subtle, premium motion on top - a "living poster", not an animation.
 //
 // Motion regions (measured from the 1254x1254 artwork):
 //   - "LET'S TALK" sign: gentle sway + tiny paper vibration
@@ -13,7 +13,7 @@
 // Loop: 4-6s seamless. First/last frames match.
 // prefers-reduced-motion: static image, no motion.
 //
-// The artwork is preserved EXACTLY — no redesign, no recolor, no composition change.
+// The artwork is preserved EXACTLY - no redesign, no recolor, no composition change.
 // Motion is achieved with transparent overlay layers animated via CSS keyframes.
 
 import * as React from "react";
@@ -39,7 +39,7 @@ export function SubtleMotionHero() {
       {/* === LAYER 1: EXACT ARTWORK (untouched base) === */}
       <img
         src="/brand/hero-artwork.png"
-        alt="JHAMELA — a crowd of figures with a LET'S TALK sign, forming a living poster of community voices."
+        alt="JHAMELA - a crowd of figures with a LET'S TALK sign, forming a living poster of community voices."
         className="block h-full w-full select-none"
         draggable={false}
         loading="eager"
@@ -54,7 +54,7 @@ export function SubtleMotionHero() {
             preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
           >
-            {/* 2a. Background texture — very slow grain shift (opacity pulse, 6s) */}
+            {/* 2a. Background texture - very slow grain shift (opacity pulse, 6s) */}
             <g style={{ animation: "jh-texture-breathe 6s ease-in-out infinite alternate", transformOrigin: "center" }}>
               <rect
                 x={TEXTURE_REGION.x} y={TEXTURE_REGION.y}
@@ -65,7 +65,7 @@ export function SubtleMotionHero() {
               />
             </g>
 
-            {/* 2b. "LET'S TALK" sign — gentle sway (rotate ±0.6deg, 5s) + tiny vibration */}
+            {/* 2b. "LET'S TALK" sign - gentle sway (rotate ±0.6deg, 5s) + tiny vibration */}
             <g
               style={{
                 animation: "jh-sign-sway 5s ease-in-out infinite alternate",
@@ -99,7 +99,7 @@ export function SubtleMotionHero() {
               </g>
             </g>
 
-            {/* 2c. Central figure — subtle breathing (scale 1.000 → 1.004, 4.5s) */}
+            {/* 2c. Central figure - subtle breathing (scale 1.000 → 1.004, 4.5s) */}
             <g
               style={{
                 animation: "jh-figure-breathe 4.5s ease-in-out infinite alternate",
@@ -115,7 +115,7 @@ export function SubtleMotionHero() {
               />
             </g>
 
-            {/* 2d. Crowd — very slight organic movement (opacity shift, 5.5s) */}
+            {/* 2d. Crowd - very slight organic movement (opacity shift, 5.5s) */}
             <g style={{
               animation: "jh-crowd-shift 5.5s ease-in-out infinite alternate",
               transformOrigin: "center bottom",
@@ -153,7 +153,7 @@ export function SubtleMotionHero() {
         </div>
       )}
 
-      {/* Keyframes — all very subtle, slow, seamless loop (4-6s) */}
+      {/* Keyframes - all very subtle, slow, seamless loop (4-6s) */}
       <style>{`
         @keyframes jh-sign-sway {
           0% { transform: rotate(-0.5deg); }

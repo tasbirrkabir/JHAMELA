@@ -1,4 +1,4 @@
-// JHAMELA — Jhamela Score calculation engine (0..10)
+// JHAMELA - Jhamela Score calculation engine (0..10)
 // Source: FEATURE 3 JHAMELA SCORE SPECIFICATION
 // Represents the aggregated reported level of public hassle based on anonymous submissions.
 // Never implies legal guilt or verified wrongdoing.
@@ -34,7 +34,7 @@ export function computeJhamelaScore(
       reportCount: 0,
       confirmationCount: totalConfirmations,
       topFactors: [],
-      disclaimer: "বেনামি ব্যবহারকারীদের অভিজ্ঞতার ওপর ভিত্তি করে — কোনো আইনি অভিযোগ বা চূড়ান্ত সিদ্ধান্ত নয়।",
+      disclaimer: "বেনামি ব্যবহারকারীদের অভিজ্ঞতার ওপর ভিত্তি করে - কোনো আইনি অভিযোগ বা চূড়ান্ত সিদ্ধান্ত নয়।",
     };
   }
 
@@ -153,6 +153,6 @@ export function computeJhamelaScore(
     reportCount,
     confirmationCount: totalConfirmations,
     topFactors,
-    disclaimer: "বেনামি ব্যবহারকারীদের অভিজ্ঞতার ওপর ভিত্তি করে — কোনো আইনি অভিযোগ বা চূড়ান্ত সিদ্ধান্ত নয়।",
+    disclaimer: "বেনামি ব্যবহারকারীদের অভিজ্ঞতার ওপর ভিত্তি করে - কোনো আইনি অভিযোগ বা চূড়ান্ত সিদ্ধান্ত নয়।",
   };
 }

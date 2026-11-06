@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — SmoothScrollProvider
+// JHAMELA - SmoothScrollProvider
 // Initializes Lenis smooth scroll + GSAP ScrollTrigger integration.
 // Cleans up on unmount. Respects prefers-reduced-motion (skips smooth scroll).
 

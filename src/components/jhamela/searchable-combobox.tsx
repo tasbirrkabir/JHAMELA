@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — SearchableCombobox
+// JHAMELA - SearchableCombobox
 // A reusable, accessible, searchable listbox with keyboard navigation.
 // Used for both service selection and hierarchical location selection.
 //
@@ -14,7 +14,7 @@
 //   - clear state
 //   - mobile/touch-friendly (≥44px touch targets)
 //   - aria-expanded, aria-controls, listbox/option semantics
-//   - no native <select> — proper custom combobox
+//   - no native <select> - proper custom combobox
 
 import * as React from "react";
 import { Search, ChevronDown, X, Check } from "lucide-react";
@@ -215,7 +215,7 @@ export function SearchableCombobox({
         <ChevronDown className={cn("h-4 w-4 shrink-0 text-[var(--fg-muted)] transition-transform", open && "rotate-180")} aria-hidden="true" />
       </div>
 
-      {/* Results list — only when open. This IS the scroll container. */}
+      {/* Results list - only when open. This IS the scroll container. */}
       {open && (
         <div
           ref={listRef}

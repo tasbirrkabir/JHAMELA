@@ -25,7 +25,7 @@ export async function generateMetadata({
   if (!district) return { title: "জেলা পাওয়া যায়নি | JHAMELA" };
 
   return {
-    title: `${district.nameBn} জেলা — সেবা ভোগান্তি ও ইনটেলিজেন্স | JHAMELA`,
+    title: `${district.nameBn} জেলা - সেবা ভোগান্তি ও ইনটেলিজেন্স | JHAMELA`,
     description: `${district.nameBn} (${district.nameEn}) জেলার নাগরিক সেবার বাস্তব খরচ, সময়, দালালের উপস্থিতি ও ভোগান্তির রিপোর্ট।`,
     openGraph: {
       title: `${district.nameBn} জেলা | JHAMELA Locations`,
@@ -123,11 +123,11 @@ export default async function DistrictDetailPage({
           <div className="inline-block p-3 bg-white/10 border border-white/20 rounded">
             <span className="font-body-bn text-xs text-white/80 block">ঝামেলা স্কোর</span>
             <span className="font-latin text-2xl font-black text-[var(--brand-accent)]">
-              {scoreResult.score != null ? `${scoreResult.score.toFixed(1)} / 10` : "—"}
+              {scoreResult.score != null ? `${scoreResult.score.toFixed(1)} / 10` : "-"}
             </span>
             {isLowConfidence && reportsRaw.length > 0 && (
               <span className="font-body-bn text-[11px] text-white/70 block mt-0.5">
-                (প্রাথমিক স্কোর — {reportsRaw.length}টি অভিজ্ঞতার ভিত্তিতে)
+                (প্রাথমিক স্কোর - {reportsRaw.length}টি অভিজ্ঞতার ভিত্তিতে)
               </span>
             )}
           </div>

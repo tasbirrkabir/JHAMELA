@@ -187,7 +187,7 @@ export function WeeklyReportView() {
               <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
                 <span>{locale === "bn" ? "মোট অভিযোগ" : "Reports"}</span>
                 <span className="font-latin font-black text-sm text-[var(--brand-accent)]">
-                  {data.mostReportedProblem ? `${toBnDigits(data.mostReportedProblem.count)}${locale === "bn" ? "টি" : ""}` : "—"}
+                  {data.mostReportedProblem ? `${toBnDigits(data.mostReportedProblem.count)}${locale === "bn" ? "টি" : ""}` : "-"}
                 </span>
               </div>
             </div>
@@ -218,7 +218,7 @@ export function WeeklyReportView() {
               <div className="p-2.5 bg-[var(--bg-canvas)] border border-[var(--border-strong)] rounded text-xs font-body-bn flex justify-between items-center">
                 <span>{locale === "bn" ? "বিভাগীয় রিপোর্ট" : "Category Reports"}</span>
                 <span className="font-latin font-black text-sm text-[var(--brand-primary)]">
-                  {data.mostReportedCategory ? `${toBnDigits(data.mostReportedCategory.count)}${locale === "bn" ? "টি" : ""}` : "—"}
+                  {data.mostReportedCategory ? `${toBnDigits(data.mostReportedCategory.count)}${locale === "bn" ? "টি" : ""}` : "-"}
                 </span>
               </div>
             </div>
@@ -252,7 +252,7 @@ export function WeeklyReportView() {
                   <span className="font-latin font-black text-sm text-[var(--state-danger)]">
                     {data.mostReportedDistrict?.jhamelaScore != null
                       ? `${toBnDigits(data.mostReportedDistrict.jhamelaScore)} / ১০`
-                      : "—"}
+                      : "-"}
                   </span>
                 </div>
                 {data.mostReportedDistrict?.confidenceNoteBn && (
@@ -303,8 +303,8 @@ export function WeeklyReportView() {
                 </h4>
                 <p className="font-body-bn text-xs text-[var(--fg-muted)] mt-0.5">
                   {locale === "bn"
-                    ? "এখনও যথেষ্ট তথ্য নেই — আরও অভিজ্ঞতা জমা হলে ট্রেন্ড দেখা যাবে।"
-                    : "Not enough data yet — trends will appear as more experiences are shared."}
+                    ? "এখনও যথেষ্ট তথ্য নেই - আরও অভিজ্ঞতা জমা হলে ট্রেন্ড দেখা যাবে।"
+                    : "Not enough data yet - trends will appear as more experiences are shared."}
                 </p>
               </div>
             </div>

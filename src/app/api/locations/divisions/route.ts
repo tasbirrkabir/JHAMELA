@@ -1,4 +1,4 @@
-// GET /api/locations/divisions — list all 8 divisions (with bilingual names + aliases)
+// GET /api/locations/divisions - list all 8 divisions (with bilingual names + aliases)
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getClientIp, errorResponse, json } from "@/lib/server-utils";

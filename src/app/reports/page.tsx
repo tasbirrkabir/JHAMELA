@@ -8,7 +8,7 @@ import { FileText, ShieldAlert, Filter, MapPin } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "সকল নাগরিক অভিজ্ঞতা ও রিপোর্ট — JHAMELA",
+  title: "সকল নাগরিক অভিজ্ঞতা ও রিপোর্ট - JHAMELA",
   description: "বাংলাদেশের বিভিন্ন সরকারি ও বেসরকারি সেবা নিয়ে নাগরিকদের সরাসরি ও বেনামে শেয়ার করা বাস্তব অভিজ্ঞতা, খরচ, সময় এবং দালালের তথ্য।",
   openGraph: {
     title: "সকল রিপোর্ট ও অভিজ্ঞতা | JHAMELA Reports",

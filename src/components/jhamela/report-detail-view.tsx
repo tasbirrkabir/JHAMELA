@@ -87,7 +87,7 @@ export function ReportDetailView({
         {/* Share header action */}
         <div className="flex items-center gap-2">
           <ShareButton
-            title={`${serviceName} — নাগরিক অভিজ্ঞতা`}
+            title={`${serviceName} - নাগরিক অভিজ্ঞতা`}
             text={`JHAMELA-তে দেখুন ${serviceName} নিয়ে ${locationLabel}-এর বাস্তব অভিজ্ঞতা।`}
             url={typeof window !== "undefined" ? window.location.href : `https://jhamela-gules.vercel.app/reports/${report.id}`}
           />

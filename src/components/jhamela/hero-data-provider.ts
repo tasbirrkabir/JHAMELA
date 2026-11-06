@@ -1,11 +1,11 @@
 "use client";
 
-// JHAMELA — HeroDataProvider hook
+// JHAMELA - HeroDataProvider hook
 // Fetches real aggregate approved data from /api/hero/aggregate and polls intelligently.
 // - Detects delta in totalApproved and exposes it so the viz can animate only the new figures.
 // - Cleans up timers on unmount.
 // - Respects prefers-reduced-motion (still fetches data, but the consumer decides whether to animate).
-// - Truthful error/empty states — never fabricates counts.
+// - Truthful error/empty states - never fabricates counts.
 
 import * as React from "react";
 
@@ -38,7 +38,7 @@ export interface HeroData {
   refresh: () => void;
 }
 
-const POLL_INTERVAL_MS = 45_000; // 45s — gentle, throttled polling
+const POLL_INTERVAL_MS = 45_000; // 45s - gentle, throttled polling
 const MAX_REFRESH_INTERVAL_MS = 10 * 60 * 1000; // hard cap
 
 export function useHeroData(): HeroData {

@@ -8,7 +8,7 @@ import { Check, AlertTriangle, AlertCircle } from "lucide-react";
 
 // Format BDT amount for display
 export function formatBdt(amount: number | null, locale: "bn" | "en"): string {
-  if (amount == null) return "—";
+  if (amount == null) return "-";
   const num = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US").format(amount);
   return `৳${num}`;
 }
@@ -20,19 +20,19 @@ export function toBnDigits(s: string | number): string {
 }
 
 export function formatNumber(n: number | null | undefined, locale: "bn" | "en"): string {
-  if (n == null) return "—";
+  if (n == null) return "-";
   const formatted = new Intl.NumberFormat(locale === "bn" ? "bn-BD" : "en-US").format(n);
   return locale === "bn" ? toBnDigits(formatted) : formatted;
 }
 
 export function formatPercent(rate: number | null, locale: "bn" | "en"): string {
-  if (rate == null) return "—";
+  if (rate == null) return "-";
   const pct = Math.round(rate * 100);
   const num = locale === "bn" ? toBnDigits(pct) : String(pct);
   return `${num}%`;
 }
 
-// Relative time — pure function, takes a translate function + locale
+// Relative time - pure function, takes a translate function + locale
 export function relativeTime(
   iso: string,
   locale: "bn" | "en",
@@ -104,7 +104,7 @@ export function StatCard({
 }
 
 // ---------------------------------------------------------------------------
-// Hassle level indicator (qualitative, not numeric score — PRD §17)
+// Hassle level indicator (qualitative, not numeric score - PRD §17)
 // ---------------------------------------------------------------------------
 export function HassleLevel({ level, sufficient }: { level: "low" | "medium" | "high" | "none"; sufficient: boolean }) {
   const { t } = useLocale();

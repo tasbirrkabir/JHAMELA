@@ -1,4 +1,4 @@
-// GET /api/hero/aggregate — canonical real-data feed for the hero visualization.
+// GET /api/hero/aggregate - canonical real-data feed for the hero visualization.
 // Reuses existing aggregation logic. Returns ONLY approved-report aggregate counts.
 // Never exposes individual report content, identity, IP, or moderation metadata.
 // (SECURITY_PRIVACY.md: hero consumes aggregate approved data only.)
@@ -20,7 +20,7 @@ export interface HeroAggregate {
   byLocation: HeroCluster[];
   intermediaryRate: number | null; // 0..1 among determinate reports
   lastUpdated: string | null; // ISO timestamp of most recent approved report, or null if none
-  computedAt: string;  // ISO — when this aggregate was computed
+  computedAt: string;  // ISO - when this aggregate was computed
 }
 
 export async function GET(req: NextRequest) {
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   // Total approved
   const totalApproved = await db.report.count({ where: { moderationStatus: "approved" } });
 
-  // By service (only services with ≥1 approved report — no empty clusters)
+  // By service (only services with ≥1 approved report - no empty clusters)
   // Filter out null serviceId (reports with "Other" manual service entry)
   const byServiceGroupsRaw = await db.report.groupBy({
     by: ["serviceId"],
@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
     })
     .filter((x): x is HeroCluster => x !== null);
 
-  // Intermediary rate (among determinate — not prefer_not_to_say)
+  // Intermediary rate (among determinate - not prefer_not_to_say)
   const determinate = await db.report.count({
     where: { moderationStatus: "approved", intermediaryStatus: { not: "prefer_not_to_say" } },
   });

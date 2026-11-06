@@ -1,5 +1,5 @@
-// POST /api/reports/[id]/same-experience — record "আমার সাথেও হয়েছে" or similar reaction
-// GET /api/reports/[id]/same-experience — get aggregate reaction counts
+// POST /api/reports/[id]/same-experience - record "আমার সাথেও হয়েছে" or similar reaction
+// GET /api/reports/[id]/same-experience - get aggregate reaction counts
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getClientIp, errorResponse, json, hashIp } from "@/lib/server-utils";

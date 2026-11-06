@@ -1,4 +1,4 @@
-// JHAMELA — DEVELOPMENT-ONLY demo data.
+// JHAMELA - DEVELOPMENT-ONLY demo data.
 // ⚠️ NEVER run in production. AGENTS.md §15: "Do not seed fake community reports into production."
 // This script inserts a small number of sample reports (clearly synthetic) so the aggregation,
 // dalal signal, and report cards can be visually verified during development.
@@ -32,7 +32,7 @@ async function main() {
   };
 
   const demos: Demo[] = [
-    // Passport renewal — Dhaka
+    // Passport renewal - Dhaka
     { serviceSlug: "passport-renewal", locationSlug: "dhaka-dhaka", totalCost: 4000, extraCost: 500, timeTakenDays: 14, visitCount: 2, intermediaryStatus: "yes", intermediaryFee: 1500, selfServicePossible: "yes", hassleRating: 4, experienceText: "অনলাইনে আবেদন করেছিলাম। আঙুলের ছাপ নেওয়ার জন্য দুবার যেতে হয়েছে।", daysAgo: 5 },
     { serviceSlug: "passport-renewal", locationSlug: "dhaka-dhaka", totalCost: 3500, extraCost: 0, timeTakenDays: 21, visitCount: 3, intermediaryStatus: "no", hassleRating: 3, experienceText: "নিজেই করেছি। সময় লেগেছে তবে ঝামেলা কম।", daysAgo: 12 },
     { serviceSlug: "passport-renewal", locationSlug: "dhaka-dhaka", totalCost: 6000, extraCost: 1000, timeTakenDays: 7, visitCount: 1, intermediaryStatus: "yes", intermediaryFee: 2000, selfServicePossible: "no", hassleRating: 2, experienceText: "দালাল দিয়ে করিয়েছি। দ্রুত হয়েছে কিন্তু খরচ বেশি।", daysAgo: 20 },

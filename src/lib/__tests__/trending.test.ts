@@ -1,4 +1,4 @@
-// JHAMELA — automated tests for the trending ranking engine (src/lib/trending.ts)
+// JHAMELA - automated tests for the trending ranking engine (src/lib/trending.ts)
 // Run with: bun test
 // Covers: score calculation, normalization, recency weighting, minimum evidence threshold,
 // surge detection, ranking order, ties, zero-report services, sparse dataset, new-report updates.
@@ -11,7 +11,7 @@ import {
   type ServiceTrendInput,
 } from "../trending";
 
-describe("trending — eligibleForTrending", () => {
+describe("trending - eligibleForTrending", () => {
   test("excludes zero-report services", () => {
     const inputs: ServiceTrendInput[] = [
       { serviceId: "a", lifetimeCount: 5, recent7Count: 1, recent30Count: 2 },
@@ -24,7 +24,7 @@ describe("trending — eligibleForTrending", () => {
   });
 });
 
-describe("trending — computeTrend", () => {
+describe("trending - computeTrend", () => {
   test("sparse state for < 3 lifetime reports", () => {
     const r = computeTrend(
       { serviceId: "a", lifetimeCount: 2, recent7Count: 2, recent30Count: 2 },
@@ -69,10 +69,10 @@ describe("trending — computeTrend", () => {
   });
 });
 
-describe("trending — rankTrending recency weighting", () => {
+describe("trending - rankTrending recency weighting", () => {
   test("CASE 1: high recent growth outranks high lifetime volume", () => {
-    // Service A: 100 lifetime, 5 recent7 — stagnant giant
-    // Service B: 20 lifetime, 10 recent7 — surging underdog
+    // Service A: 100 lifetime, 5 recent7 - stagnant giant
+    // Service B: 20 lifetime, 10 recent7 - surging underdog
     // B should outrank A because recent7 is weighted 0.60
     const inputs: ServiceTrendInput[] = [
       { serviceId: "A", lifetimeCount: 100, recent7Count: 5, recent30Count: 15 },
@@ -84,7 +84,7 @@ describe("trending — rankTrending recency weighting", () => {
   });
 
   test("CASE 2: single-report service cannot dominate trending", () => {
-    // C: 1 lifetime, 1 recent — must NOT rank above meaningful services
+    // C: 1 lifetime, 1 recent - must NOT rank above meaningful services
     const inputs: ServiceTrendInput[] = [
       { serviceId: "C", lifetimeCount: 1, recent7Count: 1, recent30Count: 1 },
       { serviceId: "D", lifetimeCount: 10, recent7Count: 2, recent30Count: 5 },
@@ -97,7 +97,7 @@ describe("trending — rankTrending recency weighting", () => {
   });
 
   test("CASE 3: stagnant high-volume service loses trend strength", () => {
-    // D: 100 lifetime, 0 recent — popular but not trending
+    // D: 100 lifetime, 0 recent - popular but not trending
     const inputs: ServiceTrendInput[] = [
       { serviceId: "D", lifetimeCount: 100, recent7Count: 0, recent30Count: 0 },
       { serviceId: "E", lifetimeCount: 5, recent7Count: 3, recent30Count: 4 },
@@ -129,7 +129,7 @@ describe("trending — rankTrending recency weighting", () => {
   });
 });
 
-describe("trending — ties and edge cases", () => {
+describe("trending - ties and edge cases", () => {
   test("ties break by recent7 → lifetime → alphabetical slug", () => {
     const inputs: ServiceTrendInput[] = [
       { serviceId: "z", lifetimeCount: 5, recent7Count: 2, recent30Count: 3 },
@@ -168,8 +168,8 @@ describe("trending — ties and edge cases", () => {
   });
 
   test("normalization prevents high-volume service from always dominating", () => {
-    // G: 1000 lifetime, 0 recent — huge but stale
-    // H: 5 lifetime, 5 recent7 — small but fully active
+    // G: 1000 lifetime, 0 recent - huge but stale
+    // H: 5 lifetime, 5 recent7 - small but fully active
     const inputs: ServiceTrendInput[] = [
       { serviceId: "G", lifetimeCount: 1000, recent7Count: 0, recent30Count: 0 },
       { serviceId: "H", lifetimeCount: 5, recent7Count: 5, recent30Count: 5 },

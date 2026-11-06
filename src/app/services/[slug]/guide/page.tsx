@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!service) return { title: "গাইড পাওয়া যায়নি | JHAMELA" };
 
   return {
-    title: `${service.nameBn} — যাওয়ার আগে প্রস্তুতি ও অফিসিয়াল চেকলিস্ট | JHAMELA`,
+    title: `${service.nameBn} - যাওয়ার আগে প্রস্তুতি ও অফিসিয়াল চেকলিস্ট | JHAMELA`,
     description: `${service.nameBn} আবেদন করার অফিসিয়াল নিয়ম, প্রয়োজনীয় কাগজপত্র, ফি ও মাঠপর্যায়ের বাস্তব খরচের তুলনা।`,
     openGraph: {
-      title: `${service.nameBn} — যাওয়ার আগে প্রস্তুতি গাইড | JHAMELA`,
+      title: `${service.nameBn} - যাওয়ার আগে প্রস্তুতি গাইড | JHAMELA`,
       description: `${service.nameBn} আবেদন করার প্রয়োজনীয় কাগজপত্র ও খরচের চেকলিস্ট।`,
       url: `https://jhamela-gules.vercel.app/services/${slug}/guide`,
     },
@@ -49,8 +49,8 @@ export default async function ServiceGuidePage({ params }: { params: Promise<{ s
   const guideData = service.guide ? {
     id: service.guide.id,
     serviceId: service.guide.serviceId,
-    titleBn: `${service.nameBn} — যাওয়ার আগে প্রস্তুতি`,
-    titleEn: `${service.nameEn} — Before You Go Guide`,
+    titleBn: `${service.nameBn} - যাওয়ার আগে প্রস্তুতি`,
+    titleEn: `${service.nameEn} - Before You Go Guide`,
     requiredDocs: parsedDocs.length > 0 ? parsedDocs : [
       "জাতীয় পরিচয়পত্র (NID) বা জন্ম সনদের মূল ও সত্যায়িত কপি",
       "পাসপোর্ট সাইজ ছবি (২ কপি ল্যাব প্রিন্ট)",
@@ -81,8 +81,8 @@ export default async function ServiceGuidePage({ params }: { params: Promise<{ s
   } : {
     id: `guide_${service.id}`,
     serviceId: service.id,
-    titleBn: `${service.nameBn} — যাওয়ার আগে প্রস্তুতি`,
-    titleEn: `${service.nameEn} — Before You Go Guide`,
+    titleBn: `${service.nameBn} - যাওয়ার আগে প্রস্তুতি`,
+    titleEn: `${service.nameEn} - Before You Go Guide`,
     requiredDocs: [
       "জাতীয় পরিচয়পত্র (NID) বা জন্ম সনদের মূল ও সত্যায়িত কপি",
       "পাসপোর্ট সাইজ ছবি (২ কপি ল্যাব প্রিন্ট)",

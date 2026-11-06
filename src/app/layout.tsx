@@ -46,7 +46,7 @@ const bricolage = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://jhamela-gules.vercel.app"),
   title: {
-    default: "ঝামেলা — ঝামেলা জেনে নিন। | JHAMELA",
+    default: "ঝামেলা - ঝামেলা জেনে নিন। | JHAMELA",
     template: "%s | ঝামেলা JHAMELA",
   },
   description:
@@ -74,16 +74,16 @@ export const metadata: Metadata = {
     shortcut: [{ url: "/brand/jhamela-mark.svg" }],
   },
   openGraph: {
-    title: "ঝামেলা — ঝামেলা জেনে নিন।",
+    title: "ঝামেলা - ঝামেলা জেনে নিন।",
     description: "বাংলাদেশের জন্য বেনামি গণঅভিজ্ঞতা ভিত্তিক তথ্য প্ল্যাটফর্ম।",
     type: "website",
     locale: "bn_BD",
     alternateLocale: "en_US",
-    images: [{ url: "/brand/og-default.svg", width: 1200, height: 630, alt: "ঝামেলা — JHAMELA" }],
+    images: [{ url: "/brand/og-default.svg", width: 1200, height: 630, alt: "ঝামেলা - JHAMELA" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ঝামেলা — JHAMELA",
+    title: "ঝামেলা - JHAMELA",
     description: "Know the hassle before you go. Anonymous public-experience intelligence for Bangladesh.",
     images: ["/brand/og-default.svg"],
   },

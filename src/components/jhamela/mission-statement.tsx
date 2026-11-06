@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — MissionStatement
+// JHAMELA - MissionStatement
 // A compact editorial mission statement placed between the hero and trending sections.
 // Quote + founder attribution as one visual unit.
 
@@ -46,7 +46,7 @@ export function MissionStatement() {
           transition: reduced ? "none" : "opacity 350ms ease-out, transform 350ms ease-out",
         }}
       >
-        {/* Subtle oversized quotation marks — decorative */}
+        {/* Subtle oversized quotation marks - decorative */}
         <span
           className="font-display-bn pointer-events-none absolute -left-2 -top-6 text-7xl leading-none select-none text-[var(--brand-primary)]/[0.06] sm:-left-4 sm:text-8xl"
           aria-hidden="true"
@@ -59,7 +59,7 @@ export function MissionStatement() {
           Transparency begins when people no longer have to keep their experiences to themselves.
         </p>
 
-        {/* Attribution — directly beneath, one visual unit */}
+        {/* Attribution - directly beneath, one visual unit */}
         <div className="mt-4 flex justify-center">
           <a
             href="https://tasbirkabir.me"

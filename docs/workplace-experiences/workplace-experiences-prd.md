@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Product Requirements Document (PRD)
+# JHAMELA - Workplace Experiences: Product Requirements Document (PRD)
 
 **Document ID:** PRD-WE-001  
 **Status:** Discovery / Draft Specification (Pre-MVP)  
@@ -15,11 +15,11 @@
 ### 1.1 Summary
 **Workplace Experiences** is a dedicated vertical module inside **JHAMELA** that allows former and current employees in Bangladesh to anonymously document and share the real-world operational, cultural, and contractual friction of organizations. 
 
-Rooted in the hero experience **"Why I Quit" (কেন চাকরি ছেড়েছি)**, the feature transforms raw resignation experiences into structured, actionable intelligence—such as salary delay frequencies, unpaid overtime norms, unlawful bond requirements, and management harassment—helping prospective job seekers recognize organizational red flags *before* signing employment contracts or joining toxic workplaces.
+Rooted in the hero experience **"Why I Quit" (কেন চাকরি ছেড়েছি)**, the feature transforms raw resignation experiences into structured, actionable intelligence-such as salary delay frequencies, unpaid overtime norms, unlawful bond requirements, and management harassment-helping prospective job seekers recognize organizational red flags *before* signing employment contracts or joining toxic workplaces.
 
 ### 1.2 Alignment with JHAMELA Core Vision
 JHAMELA exists to democratize friction intelligence:
-> **ঝামেলা জেনে নিন — Know the hassle before you go.**
+> **ঝামেলা জেনে নিন - Know the hassle before you go.**
 
 Just as JHAMELA prevents citizens from wasting days and money at public service offices through community crowdsourcing, **Workplace Experiences** prevents professionals, fresh graduates, and workers from falling into predatory employment traps, unpaid wage cycles, or career-derailing bond agreements.
 
@@ -54,16 +54,16 @@ Just as JHAMELA prevents citizens from wasting days and money at public service 
 ## 3. Product Goals & Non-Goals
 
 ### 3.1 Product Goals
-* **G1 — Actionable Intelligence:** Generate structured, searchable patterns (e.g., "% reporting salary delays", "Average overtime hours", "Bond requirement detected") rather than unstructured gossip.
-* **G2 — Zero-Compromise Anonymity:** Protect contributor identities through strict data minimization—requiring zero accounts, collecting zero real names or phone numbers, and enforcing automated anti-re-identification filters.
-* **G3 — Defamation & Abuse Resilience:** Ensure 100% of published content adheres to non-defamatory, constructive standards—strictly banning individual personal names and focusing exclusively on organizational practices.
-* **G4 — High Signal-to-Noise Ratio:** Maintain a minimum 80% reader-reported usefulness rate on published exit stories.
+* **G1 - Actionable Intelligence:** Generate structured, searchable patterns (e.g., "% reporting salary delays", "Average overtime hours", "Bond requirement detected") rather than unstructured gossip.
+* **G2 - Zero-Compromise Anonymity:** Protect contributor identities through strict data minimization-requiring zero accounts, collecting zero real names or phone numbers, and enforcing automated anti-re-identification filters.
+* **G3 - Defamation & Abuse Resilience:** Ensure 100% of published content adheres to non-defamatory, constructive standards-strictly banning individual personal names and focusing exclusively on organizational practices.
+* **G4 - High Signal-to-Noise Ratio:** Maintain a minimum 80% reader-reported usefulness rate on published exit stories.
 
 ### 3.2 Non-Goals (Out of Scope for MVP)
-* **NG1 — Not a Corporate Social Network:** No personal follower graphs, no public user profiles, no DM/chat system.
-* **NG2 — Not a Verified Whistleblower Investigation Service:** JHAMELA reports community-submitted data; it does not claim to conduct independent forensic audits or declare legal guilt.
-* **NG3 — Not a Job Board or Salary Comparison Marketplace:** JHAMELA will not monetize by selling job ads, candidate CVs, or recruiting software (avoiding Glassdoor's fatal conflict of interest).
-* **NG4 — Not a Direct Workplace Union / Legal Representation Portal:** JHAMELA provides educational references to the Bangladesh Labour Act, 2006, but does not provide direct legal counsel or file Labour Court lawsuits on behalf of users.
+* **NG1 - Not a Corporate Social Network:** No personal follower graphs, no public user profiles, no DM/chat system.
+* **NG2 - Not a Verified Whistleblower Investigation Service:** JHAMELA reports community-submitted data; it does not claim to conduct independent forensic audits or declare legal guilt.
+* **NG3 - Not a Job Board or Salary Comparison Marketplace:** JHAMELA will not monetize by selling job ads, candidate CVs, or recruiting software (avoiding Glassdoor's fatal conflict of interest).
+* **NG4 - Not a Direct Workplace Union / Legal Representation Portal:** JHAMELA provides educational references to the Bangladesh Labour Act, 2006, but does not provide direct legal counsel or file Labour Court lawsuits on behalf of users.
 
 ---
 
@@ -96,14 +96,14 @@ Workplace Experiences lives cleanly inside the existing JHAMELA product hierarch
 ```
 JHAMELA (jhamele.site)
 │
-├── / (Home — Public Services & Bureaucracy)
+├── / (Home - Public Services & Bureaucracy)
 │
-├── /workplace (কর্মক্ষেত্র হাব — Workplace Friction Hub)
+├── /workplace (কর্মক্ষেত্র হাব - Workplace Friction Hub)
 │    ├── Trending Red Flags & Sectors (আইটি, ব্যাংক, এজেন্সি, এনজিও)
 │    ├── Search Employer / Company Name (অর্গানাইজেশন সার্চ)
 │    └── Direct CTA: "আপনার অভিজ্ঞতা জানান" (Share Your Experience)
 │
-├── /workplace/submit (অভিযোগ / অভিজ্ঞতা দাখিল — "Why I Quit" Wizard)
+├── /workplace/submit (অভিযোগ / অভিজ্ঞতা দাখিল - "Why I Quit" Wizard)
 │    ├── Step 1: Employer & Broad Department Selection
 │    ├── Step 2: Employment Status & Tenure Range
 │    ├── Step 3: Structured Friction Taxonomy (Salary, Overtime, Bond, Culture)
@@ -111,13 +111,13 @@ JHAMELA (jhamele.site)
 │    ├── Step 5: Advice & Anti-Re-identification Preview
 │    └── Step 6: Confirmation & Telegram Moderation Dispatch
 │
-├── /workplace/company/[slug] (কোম্পানি প্রোফাইল ও প্যাটার্ন — Employer Overview)
+├── /workplace/company/[slug] (কোম্পানি প্রোফাইল ও প্যাটার্ন - Employer Overview)
 │    ├── Aggregate Scorecard (% Salary Delays, Bond Trap, Overtime Index)
 │    ├── "Why People Leave" Breakdown Chart
 │    ├── Filterable Exit Stories & Advice Cards
 │    └── Official Employer Response Pill (if submitted & verified)
 │
-└── /workplace/topics/[topic-slug] (টপিক অনুযায়ী রিপোর্ট — e.g., /salary-delay, /bond-trap)
+└── /workplace/topics/[topic-slug] (টপিক অনুযায়ী রিপোর্ট - e.g., /salary-delay, /bond-trap)
 ```
 
 ---
@@ -135,7 +135,7 @@ Requirements are categorized into **P0 (Must Have for MVP)**, **P1 (Important Po
   - **Company Selection:** Autocomplete against recognized Bangladesh registered entities, tech agencies, and schools + "Add New Organization" with location (City/Area).
   - **Broad Department Classification:** Mandatory selection from 8 broad categories: *Engineering / Tech, Design / Creative, Sales / Business Development, Marketing / Content, Operations / Logistics, Customer Support / Admin, Finance / HR, Other*. **Granular sub-teams are strictly prohibited** to prevent de-anonymization.
   - **Employment Relationship:** *Former Employee (প্রাক্তন কর্মী)* vs. *Current Employee (বর্তমান কর্মী)*.
-  - **Tenure Duration Range:** Fuzzy brackets only: *< 3 months, 3–6 months, 6–12 months, 1–2 years, 2+ years*. (Exact hiring/resignation dates are banned).
+  - **Tenure Duration Range:** Fuzzy brackets only: *< 3 months, 3-6 months, 6-12 months, 1-2 years, 2+ years*. (Exact hiring/resignation dates are banned).
   - **Primary Resignation Driver:** Single select from canonical drivers: *Salary Delay / Unpaid Wages, Toxic Leadership / Verbal Abuse, Crushing Workload / Unpaid Overtime, Unlawful Bond / Contract Trap, Lack of Growth / Career Stagnation, Relocation / Personal, Other*.
   - **Structured Friction Checklist (Yes / No / Unsure):**
     1. Were monthly salaries delayed by more than 15 days?
@@ -211,7 +211,7 @@ Requirements are categorized into **P0 (Must Have for MVP)**, **P1 (Important Po
 #### [FR-009] Shareable Brutalist Red-Flag Image Cards
 * **Priority:** P1  
 * **Rationale:** Drives viral acquisition on LinkedIn, Facebook, and Twitter/X (reusing JHAMELA's 1:1 and 4:5 image export engine).
-* **Specification:** Generates clean, high-contrast, text-only graphic cards summarizing: *"কেন ছাড়লেন কর্মীরা? — [Company Name]: বেতন বিলম্ব ৭২%, অতিরিক্ত কাজের চাপ ৮৫%"*.
+* **Specification:** Generates clean, high-contrast, text-only graphic cards summarizing: *"কেন ছাড়লেন কর্মীরা? - [Company Name]: বেতন বিলম্ব ৭২%, অতিরিক্ত কাজের চাপ ৮৫%"*.
 
 ---
 
@@ -278,7 +278,7 @@ User Submits Experience
 
 | Requirement | Acceptance Criteria |
 | :--- | :--- |
-| **AC-001 (Submission Wizard)** | Given an anonymous user on mobile or desktop, when they complete Steps 1–5, then a new record is created in the database with status `needs_review` within 500ms. |
+| **AC-001 (Submission Wizard)** | Given an anonymous user on mobile or desktop, when they complete Steps 1-5, then a new record is created in the database with status `needs_review` within 500ms. |
 | **AC-002 (PII Shield)** | Given a submission containing a Bangladeshi phone number or the phrase "CEO [Name]", when the user clicks submit, then the wizard blocks submission and displays a clear Bengali warning to remove personal names. |
 | **AC-003 (k-Anonymity Gate)** | Given a company with only 1 approved report, when a public user navigates to `/workplace/company/[slug]`, then the user sees the preliminary aggregate stats, but the individual story text is hidden until report count reaches 3. |
 | **AC-004 (Telegram Review)** | Given a pending report, when an admin clicks `[Approve]` in Telegram, then the report status transitions to `approved` and is immediately reflected on the website within 60 seconds. |

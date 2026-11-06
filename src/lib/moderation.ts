@@ -1,5 +1,5 @@
-// JHAMELA — moderation, abuse & content-safety logic (MODERATION.md, SECURITY_PRIVACY.md, PRD §13, §15)
-// Pure functions, fully testable. Heuristics ASSIST moderation — they never declare a human claim true/false.
+// JHAMELA - moderation, abuse & content-safety logic (MODERATION.md, SECURITY_PRIVACY.md, PRD §13, §15)
+// Pure functions, fully testable. Heuristics ASSIST moderation - they never declare a human claim true/false.
 
 import { MAX_EXPERIENCE_LEN } from "@/lib/validation";
 
@@ -20,7 +20,7 @@ export interface RiskAssessment {
   riskScore: number; // 0..100
   flags: RiskFlag[];
   initialModerationStatus: "pending" | "needs_review" | "rejected";
-  // redacted experience text (PII removed) — what the public would see once approved
+  // redacted experience text (PII removed) - what the public would see once approved
   redactedText: string | null;
 }
 
@@ -41,14 +41,14 @@ const ADDRESS_RE =
 const ADDRESS_BN_RE = /(বাসা|বাড়ি|হোল্ডিং|রোড|এভিনিউ|ব্লক|সেক্টর|নং|নম্বর)\s*\.?\s*\d+/g;
 
 // Personal-name accusation heuristic: "name + allegation verb" patterns
-// This is conservative — flags for review rather than auto-rejecting.
+// This is conservative - flags for review rather than auto-rejecting.
 const ACCUSATION_RE =
   /\b(officer|কর্মকর্তা|কর্মচারী|মিস্টার|mister|mr\.?|mrs\.?|ms\.?)\s+[A-ZÀ-Ý\u0980-\u09FF][\w\u0980-\u09FF।]{2,}/gi;
 
 // Threat-like
 const THREAT_RE = /(kill|hurt|beat|মারব|পিটিয়ে|ধরব|ধাওয়া|ছুরি|মারধোর)/gi;
 
-// Slur / abuse (Bangla + English minimal set) — extendable
+// Slur / abuse (Bangla + English minimal set) - extendable
 const ABUSE_RE = /\b(bitch|asshole|fuck|shit| bastard)\b|(চুদ|বাটপার|শালা|মাগি|খানকি|চোদনা|বেওয়া)/gi;
 
 // ---------------------------------------------------------------------------
@@ -109,7 +109,7 @@ export function assessRisk(input: {
     redacted = redacted.replace(ABUSE_RE, "***");
   }
 
-  // Excessive caps (shouting) — only if substantial text
+  // Excessive caps (shouting) - only if substantial text
   if (text.length > 40) {
     const letters = text.replace(/[^A-Za-z\u0980-\u09FF]/g, "");
     const upper = (text.match(/[A-Z]/g) || []).length;

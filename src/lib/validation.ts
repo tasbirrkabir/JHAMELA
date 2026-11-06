@@ -1,4 +1,4 @@
-// JHAMELA — shared Zod validation schemas (AGENTS.md §6, §12: shared validation schemas)
+// JHAMELA - shared Zod validation schemas (AGENTS.md §6, §12: shared validation schemas)
 // Used by both client and server to avoid duplicating business logic.
 
 import { z } from "zod";
@@ -27,7 +27,7 @@ export const SUFFICIENCY_STATES = [
 ] as const;
 
 // Monetary / time bounds (DATA_MODEL.md §5 invariants)
-export const MAX_COST_BDT = 10_000_000; // 1 crore — generous upper sanity bound
+export const MAX_COST_BDT = 10_000_000; // 1 crore - generous upper sanity bound
 export const MAX_TIME_DAYS = 3650; // ~10 years
 export const MAX_VISITS = 500;
 export const MAX_EXPERIENCE_LEN = 2000;
@@ -73,12 +73,12 @@ export const reportSubmissionSchema = z.object({
   amountPaid: z.number().int().nonnegative().max(MAX_COST_BDT).nullable().optional(),
   incidentDate: z.string().trim().max(100).nullable().optional(),
 
-  // Service selection — either canonical (serviceId) OR manual "other" (serviceText)
+  // Service selection - either canonical (serviceId) OR manual "other" (serviceText)
   serviceId: z.string().min(1).nullable().optional(),
   serviceType: z.enum(["canonical", "other"]).default("canonical"),
   serviceText: z.string().trim().min(2).max(120).nullable().optional(),
 
-  // Location selection — either canonical (upazilaId/districtId/divisionId) OR manual "other" (locationText)
+  // Location selection - either canonical (upazilaId/districtId/divisionId) OR manual "other" (locationText)
   locationId: z.string().min(1).nullable().optional(), // legacy flat
   divisionId: z.string().min(1).nullable().optional(),
   districtId: z.string().min(1).nullable().optional(),
@@ -104,8 +104,8 @@ export const reportSubmissionSchema = z.object({
 
   experienceText: z.string().trim().max(MAX_EXPERIENCE_LEN).nullable().optional(),
 
-  // Optional user-submitted link — 100% optional, never required, never inherited from service metadata.
-  // Only http/https schemes allowed — rejects javascript:, data:, vbscript:, file:, etc. (XSS prevention)
+  // Optional user-submitted link - 100% optional, never required, never inherited from service metadata.
+  // Only http/https schemes allowed - rejects javascript:, data:, vbscript:, file:, etc. (XSS prevention)
   userLink: z.string().trim().max(500).url().nullable().optional()
     .refine(
       (url) => url === null || url === undefined || /^https?:\/\//i.test(url),

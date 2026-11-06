@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Measurement & Analytics Specification
+# JHAMELA - Workplace Experiences: Measurement & Analytics Specification
 
 **Document ID:** MET-WE-001  
 **Status:** Product Analytics Standard  
@@ -33,7 +33,7 @@ Our measurement framework prioritizes:
 +-----------------------------------+------------------------------------+-----------------------+---------------------+
 | 2. Step Abandonment Rate          | Identify cognitive drop-off points | Weekly by step        | < 15% on Step 3 & 4 |
 +-----------------------------------+------------------------------------+-----------------------+---------------------+
-| 3. Moderation Acceptance Rate     | Quality and guideline compliance   | Monthly rolling       | 70% – 85%           |
+| 3. Moderation Acceptance Rate     | Quality and guideline compliance   | Monthly rolling       | 70% - 85%           |
 +-----------------------------------+------------------------------------+-----------------------+---------------------+
 | 4. Moderation Turnaround Time     | Operational responsiveness         | Daily average         | ≤ 4 hours (Median)  |
 +-----------------------------------+------------------------------------+-----------------------+---------------------+
@@ -77,7 +77,7 @@ Our measurement framework prioritizes:
 * **Formula:**
   $$\text{MAR} = \left( \frac{\text{Submissions marked 'Approved' (with or without minor PII redaction)}}{\text{Total Submissions Evaluated by Moderators}} \right) \times 100$$
 * **Benchmark Range:**
-  - **Healthy:** 70% – 85%
+  - **Healthy:** 70% - 85%
   - **Warning (< 50%):** Community guidelines are unclear; users are submitting abusive mudslinging.
   - **Warning (> 95%):** Moderation may be too lax or automated filters are failing.
 

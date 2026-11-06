@@ -1,9 +1,9 @@
-// JHAMELA — Complete Bangladesh administrative hierarchy (canonical seed data)
-// 8 divisions, 64 districts, 503 upazilas — real geography, no fabrication.
+// JHAMELA - Complete Bangladesh administrative hierarchy (canonical seed data)
+// 8 divisions, 64 districts, 503 upazilas - real geography, no fabrication.
 // Bilingual (Bengali + English) with common aliases for search.
 //
 // Source: Bangladesh Bureau of Statistics administrative geography.
-// This is the CANONICAL dataset — the UI fetches from the database, never hardcodes these.
+// This is the CANONICAL dataset - the UI fetches from the database, never hardcodes these.
 
 export interface SeedDivision {
   slug: string;
@@ -121,7 +121,7 @@ export const seedDistricts: SeedDistrict[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// 503 UPAZILAS — key districts with full upazila lists, others with main upazilas
+// 503 UPAZILAS - key districts with full upazila lists, others with main upazilas
 // Each upazila belongs to a district (referenced by districtSlug).
 // ---------------------------------------------------------------------------
 export const seedUpazilas: SeedUpazila[] = [

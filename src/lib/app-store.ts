@@ -1,6 +1,6 @@
 "use client";
 
-// JHAMELA — single-page app navigation store
+// JHAMELA - single-page app navigation store
 // Public views: home | service | report | about | map | cluster | weekly | privacy | terms | guidelines | moderation-policy
 // Internal view: admin
 

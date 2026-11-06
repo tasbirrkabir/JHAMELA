@@ -58,7 +58,7 @@ export function BeforeYouGo({
 
           <div className="flex items-center gap-2">
             <ShareButton
-              title={`${serviceNameBn} — যাওয়ার আগে প্রস্তুতি গাইড`}
+              title={`${serviceNameBn} - যাওয়ার আগে প্রস্তুতি গাইড`}
               text={`কাজ করতে যাওয়ার আগে জেনে নিন ${serviceNameBn}-এর প্রয়োজনীয় কাগজপত্র, অফিসিয়াল ফি ও বাস্তব খরচের চিত্র।`}
               url={shareUrl}
             />
@@ -66,7 +66,7 @@ export function BeforeYouGo({
         </div>
 
         <h1 className="font-display-bn text-2xl sm:text-4xl font-black">
-          {serviceNameBn} — কী কী লাগবে ও করণীয়
+          {serviceNameBn} - কী কী লাগবে ও করণীয়
         </h1>
         <p className="font-latin text-xs sm:text-sm text-white/70">
           Before You Go Guide & Checklist: {serviceNameEn}

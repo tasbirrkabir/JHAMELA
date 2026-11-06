@@ -32,10 +32,10 @@ export async function generateMetadata({
   const desc = `${serviceName} নিয়ে ${districtName}-এর নাগরিক অভিজ্ঞতা ও ভোগান্তির বাস্তব চিত্র।`;
 
   return {
-    title: `${serviceName} — নাগরিক অভিজ্ঞতা ও রিপোর্ট | JHAMELA`,
+    title: `${serviceName} - নাগরিক অভিজ্ঞতা ও রিপোর্ট | JHAMELA`,
     description: desc,
     openGraph: {
-      title: `${serviceName} — ${districtName} | JHAMELA`,
+      title: `${serviceName} - ${districtName} | JHAMELA`,
       description: desc,
       url: `https://jhamela-gules.vercel.app/reports/${id}`,
     },

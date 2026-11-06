@@ -107,11 +107,11 @@ export function HomeView() {
 
   return (
     <div className="flex-1">
-      {/* ===== HERO — Exact Original 2-Column Clean Layout ===== */}
+      {/* ===== HERO - Exact Original 2-Column Clean Layout ===== */}
       <section className="relative overflow-hidden border-b-[3px] border-brutal bg-[var(--bg-canvas)]">
         <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:pt-14">
           <div className="grid items-center gap-10 lg:grid-cols-[1.5fr_1fr]">
-            {/* Left: message + search — this is the primary information hierarchy */}
+            {/* Left: message + search - this is the primary information hierarchy */}
             <div>
               {/* Brand mark small */}
               <div className="mb-6 flex items-center gap-3">
@@ -126,7 +126,7 @@ export function HomeView() {
                 </div>
               </div>
 
-              {/* Primary positioning — strongest hierarchy */}
+              {/* Primary positioning - strongest hierarchy */}
               <h1 className="font-display-bn text-4xl font-bold leading-[1.1] text-[var(--fg-primary)] sm:text-5xl lg:text-6xl">
                 {t("brand.tagline")}
               </h1>
@@ -134,7 +134,7 @@ export function HomeView() {
                 {t("brand.subtagline")}
               </p>
 
-              {/* Search bar — discovery is the PRIMARY action */}
+              {/* Search bar - discovery is the PRIMARY action */}
               <form onSubmit={onSubmit} className="mt-7">
                 <label htmlFor="jh-search-input" className="font-body-bn mb-2 block text-sm font-semibold text-[var(--fg-primary)]">
                   {t("search.title")}
@@ -180,7 +180,7 @@ export function HomeView() {
               </div>
             </div>
 
-            {/* Right: JHAMELA hero artwork — nicely contained in crisp brutalist card */}
+            {/* Right: JHAMELA hero artwork - nicely contained in crisp brutalist card */}
             <div className="hidden lg:block">
               <div className="brutal-card overflow-hidden shadow-hard border-brutal bg-[var(--bg-surface)]">
                 <ParallaxHero />

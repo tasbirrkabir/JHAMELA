@@ -1,4 +1,4 @@
-// JHAMELA — Telegram Moderation for Workplace Experiences
+// JHAMELA - Telegram Moderation for Workplace Experiences
 // Dedicated notification and inline review channel for workplace reports.
 
 import { db } from "@/lib/db";
@@ -37,6 +37,20 @@ export function formatDepartmentBn(dept: string): string {
   return map[dept] || dept;
 }
 
+export function formatDepartmentEn(dept: string): string {
+  const map: Record<string, string> = {
+    engineering: "Engineering / Tech",
+    design: "Design / Creative",
+    marketing: "Marketing / Content",
+    sales: "Sales / Business Dev",
+    operations: "Operations / Logistics",
+    support: "Customer Support / Admin",
+    finance_hr: "Finance / HR",
+    other: "Other",
+  };
+  return map[dept] || dept;
+}
+
 export function formatReasonBn(reason: string): string {
   const map: Record<string, string> = {
     salary_delay: "বেতন বিলম্ব / বকেয়া",
@@ -50,13 +64,37 @@ export function formatReasonBn(reason: string): string {
   return map[reason] || reason;
 }
 
+export function formatReasonEn(reason: string): string {
+  const map: Record<string, string> = {
+    salary_delay: "Salary Delay / Unpaid Wages",
+    toxic_leadership: "Toxic Management / Verbal Abuse",
+    excessive_workload: "Excessive Workload / Unpaid Overtime",
+    bond_trap: "Unreasonable Bond / Blank Cheque Trap",
+    stagnation: "Stagnation / No Promotion",
+    relocation: "Relocation / Personal Reasons",
+    other: "Other",
+  };
+  return map[reason] || reason;
+}
+
 export function formatTenureBn(tenure: string): string {
   const map: Record<string, string> = {
     under_3m: "৩ মাসের কম",
-    "3_to_6m": "৩ – ৬ মাস",
-    "6_to_12m": "৬ – ১২ মাস",
-    "1_to_2y": "১ – ২ বছর",
+    "3_to_6m": "৩ - ৬ মাস",
+    "6_to_12m": "৬ - ১২ মাস",
+    "1_to_2y": "১ - ২ বছর",
     over_2y: "২ বছরের বেশি",
+  };
+  return map[tenure] || tenure;
+}
+
+export function formatTenureEn(tenure: string): string {
+  const map: Record<string, string> = {
+    under_3m: "Under 3 months",
+    "3_to_6m": "3 - 6 months",
+    "6_to_12m": "6 - 12 months",
+    "1_to_2y": "1 - 2 years",
+    over_2y: "Over 2 years",
   };
   return map[tenure] || tenure;
 }

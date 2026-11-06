@@ -1,4 +1,4 @@
-// GET /api/categories — list categories + their services (for discovery / report flow)
+// GET /api/categories - list categories + their services (for discovery / report flow)
 // With withServices=true and withCounts=true, includes approved report counts per service.
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
       }, 200, { "cache-control": "public, s-maxage=60, stale-while-revalidate=300" });
     }
 
-    // No services requested — return categories only
+    // No services requested - return categories only
     const categories = await db.category.findMany({
       where: { active: true },
       orderBy: { nameEn: "asc" },

@@ -1,4 +1,4 @@
-// GET /api/clusters/[slug] — detail of an issue cluster with timeline and reports
+// GET /api/clusters/[slug] - detail of an issue cluster with timeline and reports
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { recalculateCluster } from "@/lib/clustering";

@@ -1,4 +1,4 @@
-# JHAMELA — Workplace Experiences: Trust, Safety, Privacy, & Legal Framework
+# JHAMELA - Workplace Experiences: Trust, Safety, Privacy, & Legal Framework
 
 **Document ID:** SEC-WE-001  
 **Status:** Architecture & Safety Policy Standard  
@@ -66,16 +66,16 @@ The author's identity is completely compromised within 5 seconds of the founder 
 * **Rule:** Exact dates of joining, resignation, or specific incident days are strictly prohibited in structured fields.
 * **Enforcement:** Submissions accept only broad tenure intervals:
   - `< 3 months`
-  - `3 – 6 months`
-  - `6 – 12 months`
-  - `1 – 2 years`
+  - `3 - 6 months`
+  - `6 - 12 months`
+  - `1 - 2 years`
   - `2+ years`
 * Incident timeframe is generalized to: *This Year, Last Year, or Earlier*.
 
 #### Gate 3: The k-Anonymity Threshold (Staging Rule)
 * **Rule:** An individual narrative is never published in isolation for an organization.
 * **Threshold:** Until an employer accumulates **at least 3 independent, approved submissions** (from distinct IP hashes and temporal windows), the individual story texts remain in **Private Moderation Staging**.
-* **Public Display:** The public company page displays a preliminary aggregate counter only (*"২টি অভিজ্ঞতা জমা হয়েছে — ৩টি জমা হলে বিস্তারিত উন্মুক্ত হবে"*). This prevents a founder from identifying a single recent departure.
+* **Public Display:** The public company page displays a preliminary aggregate counter only (*"২টি অভিজ্ঞতা জমা হয়েছে - ৩টি জমা হলে বিস্তারিত উন্মুক্ত হবে"*). This prevents a founder from identifying a single recent departure.
 
 #### Gate 4: Stylometry and Identifying Detail Guidance
 * During the submission flow, an interactive neo-brutalist alert warns the user:
@@ -123,7 +123,7 @@ Every workplace submission must adhere to the **JHAMELA Workplace Experience Gui
 
 ### 4.1 Permitted & Encouraged Content
 * ✅ First-person accounts of working conditions, management culture, and contractual execution.
-* ✅ Objective timelines of salary delays (e.g., *"বেতন নিয়মিত মাসের ২০–২৫ তারিখে পেত"*).
+* ✅ Objective timelines of salary delays (e.g., *"বেতন নিয়মিত মাসের ২০-২৫ তারিখে পেত"*).
 * ✅ Documentation of contractual bond practices, blank check demands, or original certificate withholding.
 * ✅ Workload reality: expectations regarding overtime, weekend calls, and leave approvals.
 * ✅ Constructive guidance for prospective applicants: *"ইন্টারভিউতে প্রজেক্টের বাজেট ও টিম সাইজ পরিষ্কারভাবে জেনে নিন।"*

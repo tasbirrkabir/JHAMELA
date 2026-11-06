@@ -13,15 +13,21 @@ import {
 import type { GatedStoryDTO } from "@/lib/workplace-aggregation";
 import {
   formatDepartmentBn,
+  formatDepartmentEn,
   formatReasonBn,
+  formatReasonEn,
   formatTenureBn,
+  formatTenureEn,
 } from "@/lib/telegram-workplace";
+import { useLocale } from "@/components/locale-provider";
 
 interface ExitStoryCardProps {
   story: GatedStoryDTO;
 }
 
 export function ExitStoryCard({ story }: ExitStoryCardProps) {
+  const { locale } = useLocale();
+  const isEn = locale === "en";
   const [affirmed, setAffirmed] = useState(false);
   const [count, setCount] = useState(story.sameExperienceCount);
   const [loading, setLoading] = useState(false);
@@ -48,21 +54,41 @@ export function ExitStoryCard({ story }: ExitStoryCardProps) {
     }
   };
 
+  const statusLabel = isEn
+    ? story.employmentStatus === "former"
+      ? "Former Employee"
+      : "Current Employee"
+    : story.employmentStatus === "former"
+    ? "প্রাক্তন কর্মী"
+    : "বর্তমান কর্মী";
+
+  const tenureLabel = isEn
+    ? formatTenureEn(story.tenureRange)
+    : formatTenureBn(story.tenureRange);
+
+  const deptLabel = isEn
+    ? formatDepartmentEn(story.department)
+    : formatDepartmentBn(story.department);
+
+  const reasonLabel = isEn
+    ? formatReasonEn(story.primaryReason)
+    : formatReasonBn(story.primaryReason);
+
   return (
     <div className="bg-[var(--bg-surface)] border-[2.5px] border-black p-5 rounded-lg shadow-[4px_4px_0px_#000] space-y-4 transition-transform hover:-translate-y-0.5">
       {/* Top Meta Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-0.5 bg-black text-white text-xs font-bold font-body-bn rounded">
-            {formatDepartmentBn(story.department)}
+            {deptLabel}
           </span>
           <span className="text-xs font-semibold text-[var(--fg-muted)] font-body-bn">
-            {story.employmentStatus === "former" ? "প্রাক্তন কর্মী" : "বর্তমান কর্মী"} • {formatTenureBn(story.tenureRange)}
+            {statusLabel} • {tenureLabel}
           </span>
         </div>
 
         <span className="text-xs font-bold bg-red-100 text-red-900 border border-red-300 px-2.5 py-0.5 rounded font-body-bn">
-          মূল কারণ: {formatReasonBn(story.primaryReason)}
+          {isEn ? "Primary reason:" : "মূল কারণ:"} {reasonLabel}
         </span>
       </div>
 
@@ -70,22 +96,22 @@ export function ExitStoryCard({ story }: ExitStoryCardProps) {
       <div className="flex flex-wrap gap-1.5 text-[11px] font-bold font-body-bn">
         {story.salaryDelayed && (
           <span className="bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded flex items-center gap-1">
-            <Clock className="w-3 h-3 text-red-600" /> বেতন বিলম্ব
+            <Clock className="w-3 h-3 text-red-600" /> {isEn ? "Salary Delay" : "বেতন বিলম্ব"}
           </span>
         )}
         {story.bondOrCheckRequired && (
           <span className="bg-red-50 text-red-800 border border-red-200 px-2 py-0.5 rounded flex items-center gap-1">
-            <AlertCircle className="w-3 h-3 text-red-600" /> বন্ড / চেক বাধ্যবাধকতা
+            <AlertCircle className="w-3 h-3 text-red-600" /> {isEn ? "Bond / Cheque Trap" : "বন্ড / চেক বাধ্যবাধকতা"}
           </span>
         )}
         {story.forcedUnpaidOvertime && (
           <span className="bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded flex items-center gap-1">
-            <Briefcase className="w-3 h-3 text-amber-600" /> অবৈতনিক ওভারটাইম
+            <Briefcase className="w-3 h-3 text-amber-600" /> {isEn ? "Unpaid Overtime" : "অবৈতনিক ওভারটাইম"}
           </span>
         )}
         {story.releaseLetterDisputed && (
           <span className="bg-zinc-100 text-zinc-900 border border-zinc-300 px-2 py-0.5 rounded flex items-center gap-1">
-            <FileText className="w-3 h-3 text-zinc-600" /> রিলিজ লেটার বিরোধ
+            <FileText className="w-3 h-3 text-zinc-600" /> {isEn ? "Disputed Release Letter" : "রিলিজ লেটার বিরোধ"}
           </span>
         )}
       </div>
@@ -100,7 +126,9 @@ export function ExitStoryCard({ story }: ExitStoryCardProps) {
         <div className="bg-emerald-50 border border-emerald-300 p-3 rounded text-xs font-body-bn text-emerald-950 flex items-start gap-2">
           <Lightbulb className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
           <div>
-            <strong className="font-bold">ভবিষ্যতে যারা আবেদন করবেন তাদের জন্য পরামর্শ:</strong>{" "}
+            <strong className="font-bold">
+              {isEn ? "Advice for future applicants:" : "ভবিষ্যতে যারা আবেদন করবেন তাদের জন্য পরামর্শ:"}
+            </strong>{" "}
             {story.wishIKnew}
           </div>
         </div>
@@ -123,14 +151,22 @@ export function ExitStoryCard({ story }: ExitStoryCardProps) {
           ) : (
             <ThumbsUp className="w-3.5 h-3.5 text-[var(--brand-accent)]" />
           )}
-          <span>{affirmed ? "সমর্থন দেওয়া হয়েছে" : "আমিও এর শিকার (This happened to me too)"}</span>
+          <span>
+            {affirmed
+              ? isEn
+                ? "Affirmed"
+                : "সমর্থন দেওয়া হয়েছে"
+              : isEn
+              ? "This happened to me too"
+              : "আমিও এর শিকার (This happened to me too)"}
+          </span>
           <span className="ml-1 bg-black text-white px-1.5 py-0.2 rounded font-mono text-[10px]">
             {count}
           </span>
         </button>
 
         <span className="text-[11px] font-semibold text-[var(--fg-muted)] font-mono">
-          {new Date(story.submittedAt).toLocaleDateString("bn-BD")}
+          {new Date(story.submittedAt).toLocaleDateString(isEn ? "en-US" : "bn-BD")}
         </span>
       </div>
     </div>

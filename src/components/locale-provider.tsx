@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, type Locale, translate } from "@/lib/i18n";
 
 interface LocaleContextValue {
@@ -27,6 +28,7 @@ function writeCookie(name: string, value: string, days: number = 365) {
 }
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [locale, setLocaleState] = React.useState<Locale>(DEFAULT_LOCALE);
 
   // Hydrate from cookie on mount
@@ -43,7 +45,8 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     if (typeof document !== "undefined") {
       document.documentElement.lang = l === "bn" ? "bn" : "en";
     }
-  }, []);
+    router.refresh();
+  }, [router]);
 
   const toggleLocale = React.useCallback(() => {
     setLocaleState((prev) => {
@@ -54,7 +57,8 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
-  }, []);
+    router.refresh();
+  }, [router]);
 
   const t = React.useCallback(
     (key: string, params?: Record<string, string | number>) => translate(locale, key, params),
